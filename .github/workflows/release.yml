@@ -147,6 +147,7 @@ jobs:
             '--outputDir', 'Releases',
             '--tag', "${{ steps.version.outputs.tag }}",
             '--releaseName', "$env:PACK_TITLE ${{ steps.version.outputs.tag }}",
+            '--merge',
             '--publish'
           )
 

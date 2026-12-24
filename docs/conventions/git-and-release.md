@@ -1,8 +1,8 @@
 ---
-description: Git workflow, branching, Conventional Commits, Changesets, local Git hooks, CI gates, and automated Velopack releases.
+description: Git workflow, branching, Conventional Commits, Release Please, CI gates, and automated Velopack releases.
 ---
 
-# Repository, Git, Changesets & Velopack Release Conventions
+# Repository, Git, Release Please & Velopack Release Conventions
 
 ---
 
@@ -38,32 +38,17 @@ Every commit message must follow **Conventional Commits** in English:
 
 ---
 
-## 3. Changesets & Local Git Hooks (`.changesets/` + `.githooks/`)
+## 3. Release Please (Versioning & Changelog)
 
-SimpleAudio uses a zero-dependency **Changesets** workflow powered by [`scripts/versioning.py`](../../scripts/versioning.py):
+SimpleAudio uses **[Release Please](https://github.com/googleapis/release-please-action)** configured via:
 
-- **Adding a changeset manually:**
-  ```bash
-  # Linux / WSL / Git Bash
-  ./scripts/new-changeset.sh patch "Fix slider volume glitch on Windows 11"
+- [`release-please-config.json`](../../release-please-config.json) — `release-type: "simple"`, updating `<Version>` in `src/SimpleAudio.App/SimpleAudio.App.csproj` via the XML updater (`//Project/PropertyGroup/Version`) and maintaining [`CHANGELOG.md`](../../CHANGELOG.md).
+- [`.release-please-manifest.json`](../../.release-please-manifest.json) — tracks the latest released SemVer version.
 
-  # Windows PowerShell
-  .\scripts\new-changeset.ps1 minor "Add per-app multi-output mirroring"
-  ```
-- **Enabling repository Git hooks (one-time per clone):**
-  ```bash
-  # Interactive prompt on push/merge (default)
-  ./scripts/install-hooks.sh
-
-  # Fully automatic changeset creation & push without prompting
-  ./scripts/install-hooks.sh --auto-bump
-  ```
-  *(On Windows PowerShell: `.\scripts\install-hooks.ps1` or `.\scripts\install-hooks.ps1 -AutoBump`.)*
-- **How the hooks behave:**
-  - **`.githooks/pre-push`**: checks every push (direct commits or merged branches) for either a `.changesets/*.md` file or an explicit `<Version>` bump in `SimpleAudio.App.csproj`. If missing:
-    - With `simpleaudio.autoBump=true` (or `AUTO_VERSION_BUMP=1`), automatically derives the SemVer bump from Conventional Commits (`!:` / `BREAKING CHANGE:` → `major`, `feat` → `minor`, otherwise `patch`), creates and commits the changeset, and pushes automatically.
-    - Otherwise prompts interactively (`[Y=suggested / p=patch / m=minor / M=major / n=cancel]`) and auto-commits + pushes when approved.
-  - **`.githooks/post-merge`**: runs after local `git merge` and offers (or auto-creates when `simpleaudio.autoBump=true`) a changeset if the merged branch did not include one.
+### How it works
+1. Merge PRs or push commits following **Conventional Commits** (`feat:`, `fix:`, `feat!:` / `BREAKING CHANGE:`).
+2. [`.github/workflows/release-please.yml`](../../.github/workflows/release-please.yml) automatically opens and updates a **Release PR** containing the version bump and changelog entries.
+3. Merging the Release PR creates the `vX.Y.Z` tag and GitHub Release, then chains into [`.github/workflows/release.yml`](../../.github/workflows/release.yml) to build and upload the Velopack installer and delta packages (`--merge`).
 
 ---
 
@@ -73,20 +58,17 @@ SimpleAudio uses a zero-dependency **Changesets** workflow powered by [`scripts/
 - Automated CI ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) runs on `windows-latest` and enforces:
   1. `dotnet build` across `SimpleAudio.Core`, `SimpleAudio.Audio.Windows`, and `SimpleAudio.App` (`x64`) with **`-p:TreatWarningsAsErrors=true`**.
   2. `dotnet test` across `tests/SimpleAudio.Core.Tests` with 100% pass rate.
-  3. **`changeset-check`** on PRs verifying a changeset, explicit `<Version>` bump, or releasable Conventional Commit.
 - Code ownership is tracked in [`.github/CODEOWNERS`](../../.github/CODEOWNERS); dependencies are updated weekly via [`.github/dependabot.yml`](../../.github/dependabot.yml).
 
 ---
 
-## 5. Automatic Versioning & Velopack Releases on `main`
+## 5. Automated Velopack Releases on `main`
 
 - Releases strictly follow **SemVer 2.0** (`vMAJOR.MINOR.PATCH`). Never use 4-part versions (`1.0.0.0`).
 - **Version alignment invariant:** `Velopack` in [`Directory.Packages.props`](../../Directory.Packages.props) and `VELOPACK_VERSION` in [`.github/workflows/release.yml`](../../.github/workflows/release.yml) **must always match** (`1.2.161`).
-- **Automated flow on every push or PR merge into `main`:**
-  1. [`.github/workflows/auto-version.yml`](../../.github/workflows/auto-version.yml) runs `python3 scripts/versioning.py apply --auto-from-commits`.
-  2. It consumes all pending `.changesets/*.md` files (selecting the highest bump: `major` > `minor` > `patch`) — or falls back to inferring the bump from Conventional Commits when a PR/commit was merged without a changeset.
-  3. It updates `<Version>` in `src/SimpleAudio.App/SimpleAudio.App.csproj`, prepends entries to [`CHANGELOG.md`](../../CHANGELOG.md), commits `chore(release): vX.Y.Z [skip ci]`, and pushes tag `vX.Y.Z`.
-  4. Immediately chains into [`.github/workflows/release.yml`](../../.github/workflows/release.yml) via `workflow_call`, which publishes a self-contained `win-x64` build, downloads the previous release for delta patches, packs `SimpleAudio-win-Setup.exe` via `vpk pack`, and publishes the GitHub Release via `vpk upload github`.
+- **Automated flow when merging a Release Please PR into `main`:**
+  1. [`.github/workflows/release-please.yml`](../../.github/workflows/release-please.yml) creates tag `vX.Y.Z` and the GitHub Release with generated notes.
+  2. Immediately chains into [`.github/workflows/release.yml`](../../.github/workflows/release.yml) via `workflow_call`, which publishes a self-contained `win-x64` build, downloads the previous release for delta patches, packs `SimpleAudio-win-Setup.exe` via `vpk pack`, and attaches the assets to the existing GitHub Release via `vpk upload github --merge --publish`.
 - Manual releases remain supported via pushing a `v*.*.*` tag or triggering **Actions → Release (Velopack) → Run workflow**.
 
 ---
