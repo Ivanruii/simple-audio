@@ -38,5 +38,15 @@ jobs:
           dotnet build src/SimpleAudio.Audio.Windows/SimpleAudio.Audio.Windows.csproj -c Release --no-restore -p:TreatWarningsAsErrors=true
           dotnet build src/SimpleAudio.App/SimpleAudio.App.csproj -c Release -p:Platform=x64 --no-restore -p:TreatWarningsAsErrors=true
 
+      - name: Verify XAML resources (PRI) are generated
+        shell: pwsh
+        run: |
+          $pri = Get-ChildItem -Path src/SimpleAudio.App/bin -Recurse -Filter '*.pri' -File | Where-Object { $_.Name -in @('SimpleAudio.App.pri', 'resources.pri') }
+          if (-not $pri) {
+            Write-Error 'App PRI (SimpleAudio.App.pri / resources.pri) missing under src/SimpleAudio.App/bin; WinUI XAML would fail to load at runtime.'
+            exit 1
+          }
+          Write-Host "Found PRI: $($pri.FullName -join ', ')"
+
       - name: Run unit tests
         run: dotnet test tests/SimpleAudio.Core.Tests/SimpleAudio.Core.Tests.csproj -c Release --no-restore -p:TreatWarningsAsErrors=true --verbosity normal

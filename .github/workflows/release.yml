@@ -101,6 +101,17 @@ jobs:
             -p:TreatWarningsAsErrors=true `
             -o publish
 
+      - name: Verify XAML resources (PRI) are in publish output
+        shell: pwsh
+        run: |
+          $pri = Get-ChildItem -Path publish -Filter '*.pri' -File | Where-Object { $_.Name -in @('SimpleAudio.App.pri', 'resources.pri') }
+          if (-not $pri) {
+            Write-Error 'App PRI (SimpleAudio.App.pri / resources.pri) missing from publish output; WinUI XAML would fail to load at runtime.'
+            exit 1
+          }
+          Write-Host "Found PRI: $($pri.Name -join ', ')"
+          Get-ChildItem -Path publish -Recurse -Filter '*.xbf' | ForEach-Object { Write-Host "XBF: $($_.FullName)" }
+
       - name: Install Velopack CLI (vpk)
         shell: pwsh
         run: |

@@ -66,6 +66,7 @@ SimpleAudio uses **[Release Please](https://github.com/googleapis/release-please
 
 - Releases strictly follow **SemVer 2.0** (`vMAJOR.MINOR.PATCH`). Never use 4-part versions (`1.0.0.0`).
 - **Version alignment invariant:** `Velopack` in [`Directory.Packages.props`](../../Directory.Packages.props) and `VELOPACK_VERSION` in [`.github/workflows/release.yml`](../../.github/workflows/release.yml) **must always match** (`1.2.161`).
+- **Unpackaged XAML resource invariant:** `<EnableMsixTooling>true</EnableMsixTooling>` is required in [`SimpleAudio.App.csproj`](../../src/SimpleAudio.App/SimpleAudio.App.csproj) for unpackaged `dotnet` CLI builds so the app `.pri` resource index is generated and published; both CI and release workflows fail if `SimpleAudio.App.pri` / `resources.pri` is missing.
 - **Automated flow when merging a Release Please PR into `main`:**
   1. [`.github/workflows/release-please.yml`](../../.github/workflows/release-please.yml) creates tag `vX.Y.Z` and the GitHub Release with generated notes.
   2. Immediately chains into [`.github/workflows/release.yml`](../../.github/workflows/release.yml) via `workflow_call`, which publishes a self-contained `win-x64` build, downloads the previous release for delta patches, packs `SimpleAudio-win-Setup.exe` via `vpk pack`, and attaches the assets to the existing GitHub Release via `vpk upload github --merge --publish`.
