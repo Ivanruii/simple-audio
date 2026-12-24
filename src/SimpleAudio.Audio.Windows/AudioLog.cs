@@ -43,4 +43,13 @@ internal static partial class AudioLog
 
     [LoggerMessage(EventId = 1013, Level = LogLevel.Information, Message = "Routed process {ProcessId} to audio endpoint '{DeviceId}'.")]
     public static partial void PerAppRouted(ILogger logger, uint processId, string deviceId);
+
+    [LoggerMessage(EventId = 1014, Level = LogLevel.Information, Message = "Equalizer APO detected at '{ConfigDirectory}'.")]
+    public static partial void EqualizerApoDetected(ILogger logger, string configDirectory);
+
+    [LoggerMessage(EventId = 1015, Level = LogLevel.Information, Message = "Updated Equalizer APO boost config with {RuleCount} active rule(s).")]
+    public static partial void EqualizerApoRulesUpdated(ILogger logger, int ruleCount);
+
+    [LoggerMessage(EventId = 1016, Level = LogLevel.Warning, Message = "Failed to update Equalizer APO boost configuration: {ErrorMessage}")]
+    public static partial void EqualizerApoWriteWarning(ILogger logger, string errorMessage);
 }

@@ -12112,7 +12112,7 @@
           "type": "frame",
           "id": "tqnjJ",
           "x": 0,
-          "y": 880,
+          "y": 1040,
           "name": "Perfiles",
           "theme": {
             "mode": "dark"
@@ -13127,14 +13127,49 @@
                                   ]
                                 },
                                 {
-                                  "type": "text",
-                                  "id": "D1JZ5",
-                                  "name": "Master Tag",
-                                  "fill": "$text-secondary",
-                                  "fontFamily": "$font-ui",
-                                  "fontSize": 11,
-                                  "fontWeight": "normal",
-                                  "content": "Maestro"
+                                  "type": "frame",
+                                  "id": "vrmdL",
+                                  "name": "Flyout A1 Right Meta",
+                                  "gap": 6,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "D1JZ5",
+                                      "name": "Master Tag",
+                                      "fill": "$text-secondary",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "Maestro"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "U6pc2x",
+                                      "name": "Flyout A1 Boost Pill",
+                                      "height": 20,
+                                      "fill": "$accent",
+                                      "cornerRadius": 4,
+                                      "padding": [
+                                        0,
+                                        6
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "qv3Zc",
+                                          "name": "Flyout A1 Boost Pill Label",
+                                          "fill": "$text-on-accent",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 11,
+                                          "fontWeight": "600",
+                                          "content": "+4 dB"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -13291,6 +13326,34 @@
                                       "content": "A2 · Altavoces"
                                     }
                                   ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "JfV7A",
+                                  "name": "Flyout A2 Boost Pill",
+                                  "height": 20,
+                                  "stroke": "$stroke-control",
+                                  "strokeWidth": 1,
+                                  "fill": "$bg-control",
+                                  "cornerRadius": 4,
+                                  "padding": [
+                                    0,
+                                    6
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "ZtVQg",
+                                      "name": "Flyout A2 Boost Pill Label",
+                                      "fill": "$text-tertiary",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "+0 dB"
+                                    }
+                                  ]
                                 }
                               ]
                             },
@@ -13445,6 +13508,34 @@
                                       "fontSize": 13,
                                       "fontWeight": "normal",
                                       "content": "B1 · Virtual"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "e5LXf",
+                                  "name": "Flyout B1 Boost Pill",
+                                  "height": 20,
+                                  "stroke": "$stroke-control",
+                                  "strokeWidth": 1,
+                                  "fill": "$bg-control",
+                                  "cornerRadius": 4,
+                                  "padding": [
+                                    0,
+                                    6
+                                  ],
+                                  "justifyContent": "center",
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "id": "MgusJ",
+                                      "name": "Flyout B1 Boost Pill Label",
+                                      "fill": "$text-tertiary",
+                                      "fontFamily": "$font-ui",
+                                      "fontSize": 11,
+                                      "fontWeight": "normal",
+                                      "content": "+0 dB"
                                     }
                                   ]
                                 }
@@ -13607,28 +13698,65 @@
                                   "type": "frame",
                                   "id": "Z9UqC",
                                   "name": "Micrófono ID",
+                                  "width": "fill_container",
                                   "gap": 8,
+                                  "justifyContent": "space_between",
                                   "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "icon",
-                                      "id": "x5Veu",
-                                      "name": "Micrófono Icon",
-                                      "width": 13,
-                                      "height": 13,
-                                      "library": "lucide",
-                                      "icon": "mic",
-                                      "fill": "$text-primary"
+                                      "type": "frame",
+                                      "id": "dEHkz",
+                                      "name": "Flyout Micrófono ID Group",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "x5Veu",
+                                          "name": "Micrófono Icon",
+                                          "width": 13,
+                                          "height": 13,
+                                          "library": "lucide",
+                                          "icon": "mic",
+                                          "fill": "$text-primary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "NhBIn",
+                                          "name": "Micrófono Name",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "Micrófono"
+                                        }
+                                      ]
                                     },
                                     {
-                                      "type": "text",
-                                      "id": "NhBIn",
-                                      "name": "Micrófono Name",
-                                      "fill": "$text-primary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 13,
-                                      "fontWeight": "normal",
-                                      "content": "Micrófono"
+                                      "type": "frame",
+                                      "id": "jfoRp",
+                                      "name": "Flyout Micrófono Boost Pill",
+                                      "height": 20,
+                                      "fill": "$accent",
+                                      "cornerRadius": 4,
+                                      "padding": [
+                                        0,
+                                        6
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "FPAhx",
+                                          "name": "Flyout Micrófono Boost Pill Label",
+                                          "fill": "$text-on-accent",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 11,
+                                          "fontWeight": "600",
+                                          "content": "+3 dB"
+                                        }
+                                      ]
                                     }
                                   ]
                                 },
@@ -13745,28 +13873,65 @@
                                   "type": "frame",
                                   "id": "MXWvl",
                                   "name": "Discord ID",
+                                  "width": "fill_container",
                                   "gap": 8,
+                                  "justifyContent": "space_between",
                                   "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "icon",
-                                      "id": "vDbrf",
-                                      "name": "Discord Icon",
-                                      "width": 13,
-                                      "height": 13,
-                                      "library": "lucide",
-                                      "icon": "headphones",
-                                      "fill": "$text-primary"
+                                      "type": "frame",
+                                      "id": "d7Y9E",
+                                      "name": "Flyout Discord ID Group",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "vDbrf",
+                                          "name": "Discord Icon",
+                                          "width": 13,
+                                          "height": 13,
+                                          "library": "lucide",
+                                          "icon": "headphones",
+                                          "fill": "$text-primary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "M2ioh",
+                                          "name": "Discord Name",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "Discord"
+                                        }
+                                      ]
                                     },
                                     {
-                                      "type": "text",
-                                      "id": "M2ioh",
-                                      "name": "Discord Name",
-                                      "fill": "$text-primary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 13,
-                                      "fontWeight": "normal",
-                                      "content": "Discord"
+                                      "type": "frame",
+                                      "id": "Z02h2",
+                                      "name": "Flyout Discord Boost Pill",
+                                      "height": 20,
+                                      "fill": "$accent",
+                                      "cornerRadius": 4,
+                                      "padding": [
+                                        0,
+                                        6
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "URNH7",
+                                          "name": "Flyout Discord Boost Pill Label",
+                                          "fill": "$text-on-accent",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 11,
+                                          "fontWeight": "600",
+                                          "content": "+6 dB"
+                                        }
+                                      ]
                                     }
                                   ]
                                 },
@@ -13803,7 +13968,7 @@
                                           "x": 0,
                                           "y": 5,
                                           "name": "Track Fill",
-                                          "width": 263,
+                                          "width": 286,
                                           "height": 4,
                                           "fill": "$accent",
                                           "cornerRadius": 2
@@ -13811,7 +13976,7 @@
                                         {
                                           "type": "ellipse",
                                           "id": "mbsxt",
-                                          "x": 256,
+                                          "x": 272,
                                           "y": 0,
                                           "name": "Thumb Outer",
                                           "width": 14,
@@ -13823,7 +13988,7 @@
                                         {
                                           "type": "ellipse",
                                           "id": "v6SV9d",
-                                          "x": 259.5,
+                                          "x": 275.5,
                                           "y": 3.5,
                                           "name": "Thumb Inner",
                                           "width": 7,
@@ -13883,28 +14048,67 @@
                                   "type": "frame",
                                   "id": "d69a7",
                                   "name": "Spotify ID",
+                                  "width": "fill_container",
                                   "gap": 8,
+                                  "justifyContent": "space_between",
                                   "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "icon",
-                                      "id": "qmJ0R",
-                                      "name": "Spotify Icon",
-                                      "width": 13,
-                                      "height": 13,
-                                      "library": "lucide",
-                                      "icon": "music",
-                                      "fill": "$text-primary"
+                                      "type": "frame",
+                                      "id": "l2lFuR",
+                                      "name": "Flyout Spotify ID Group",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "qmJ0R",
+                                          "name": "Spotify Icon",
+                                          "width": 13,
+                                          "height": 13,
+                                          "library": "lucide",
+                                          "icon": "music",
+                                          "fill": "$text-primary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "v9Clf",
+                                          "name": "Spotify Name",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "Spotify"
+                                        }
+                                      ]
                                     },
                                     {
-                                      "type": "text",
-                                      "id": "v9Clf",
-                                      "name": "Spotify Name",
-                                      "fill": "$text-primary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 13,
-                                      "fontWeight": "normal",
-                                      "content": "Spotify"
+                                      "type": "frame",
+                                      "id": "VvzK1",
+                                      "name": "Flyout Spotify Boost Pill",
+                                      "height": 20,
+                                      "stroke": "$stroke-control",
+                                      "strokeWidth": 1,
+                                      "fill": "$bg-control",
+                                      "cornerRadius": 4,
+                                      "padding": [
+                                        0,
+                                        6
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "p7J320",
+                                          "name": "Flyout Spotify Boost Pill Label",
+                                          "fill": "$text-tertiary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal",
+                                          "content": "+0 dB"
+                                        }
+                                      ]
                                     }
                                   ]
                                 },
@@ -14021,28 +14225,67 @@
                                   "type": "frame",
                                   "id": "xlPF0",
                                   "name": "Sistema ID",
+                                  "width": "fill_container",
                                   "gap": 8,
+                                  "justifyContent": "space_between",
                                   "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "icon",
-                                      "id": "hkPN7",
-                                      "name": "Sistema Icon",
-                                      "width": 13,
-                                      "height": 13,
-                                      "library": "lucide",
-                                      "icon": "globe",
-                                      "fill": "$text-primary"
+                                      "type": "frame",
+                                      "id": "BwI3H",
+                                      "name": "Flyout Sistema ID Group",
+                                      "gap": 8,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "hkPN7",
+                                          "name": "Sistema Icon",
+                                          "width": 13,
+                                          "height": 13,
+                                          "library": "lucide",
+                                          "icon": "globe",
+                                          "fill": "$text-primary"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "J21uk",
+                                          "name": "Sistema Name",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "Sistema"
+                                        }
+                                      ]
                                     },
                                     {
-                                      "type": "text",
-                                      "id": "J21uk",
-                                      "name": "Sistema Name",
-                                      "fill": "$text-primary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 13,
-                                      "fontWeight": "normal",
-                                      "content": "Sistema"
+                                      "type": "frame",
+                                      "id": "DLY4g",
+                                      "name": "Flyout Sistema Boost Pill",
+                                      "height": 20,
+                                      "stroke": "$stroke-control",
+                                      "strokeWidth": 1,
+                                      "fill": "$bg-control",
+                                      "cornerRadius": 4,
+                                      "padding": [
+                                        0,
+                                        6
+                                      ],
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "PQC1l",
+                                          "name": "Flyout Sistema Boost Pill Label",
+                                          "fill": "$text-tertiary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 11,
+                                          "fontWeight": "normal",
+                                          "content": "+0 dB"
+                                        }
+                                      ]
                                     }
                                   ]
                                 },
@@ -14184,6 +14427,324 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "frame",
+              "id": "MHuUK",
+              "x": 636,
+              "y": 272,
+              "name": "Boost Popover Flyout",
+              "width": 252,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#00000073",
+                "offset": {
+                  "x": 0,
+                  "y": 8
+                },
+                "blur": 24
+              },
+              "stroke": "$stroke-card",
+              "strokeWidth": 1,
+              "fill": "$bg-flyout",
+              "cornerRadius": 8,
+              "layout": "vertical",
+              "gap": 10,
+              "padding": 14,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "BCX2D",
+                  "name": "Boost Popover Header",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "P9L4S",
+                      "name": "Boost Popover Title",
+                      "fill": "$text-primary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Ganancia extra · A1"
+                    },
+                    {
+                      "type": "text",
+                      "id": "mPqW6",
+                      "name": "Boost Popover Value",
+                      "fill": "$accent-text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "+4,0 dB"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "IdqjN",
+                  "name": "Boost Popover Slider Group",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vidhJ",
+                      "name": "Boost Popover Track Wrap",
+                      "width": 224,
+                      "height": 14,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "yAuZb",
+                          "x": 0,
+                          "y": 5,
+                          "name": "Boost Popover Track Bg",
+                          "width": 224,
+                          "height": 4,
+                          "fill": "$meter-track",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "b7Saq",
+                          "x": 0,
+                          "y": 5,
+                          "name": "Boost Popover Track Fill",
+                          "width": 75,
+                          "height": 4,
+                          "fill": "$accent",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "s6E1I",
+                          "x": 68,
+                          "y": 0,
+                          "name": "Boost Popover Thumb Outer",
+                          "width": 14,
+                          "height": 14,
+                          "stroke": "$stroke-control",
+                          "strokeWidth": 1,
+                          "fill": "$bg-card"
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "d3Xpf",
+                          "x": 71.5,
+                          "y": 3.5,
+                          "name": "Boost Popover Thumb Inner",
+                          "width": 7,
+                          "height": 7,
+                          "fill": "$accent"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "PBvbm",
+                      "name": "Boost Popover Scale Row",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "QjXx6",
+                          "name": "Pop Tick 0",
+                          "fill": "$text-tertiary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "0 dB"
+                        },
+                        {
+                          "type": "text",
+                          "id": "hEwIR",
+                          "name": "Pop Tick 6",
+                          "fill": "$text-tertiary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "+6 dB"
+                        },
+                        {
+                          "type": "text",
+                          "id": "h3cObH",
+                          "name": "Pop Tick 12",
+                          "fill": "$text-tertiary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "+12 dB"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "bpIa4",
+                  "name": "Boost Popover Presets Row",
+                  "width": "fill_container",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "v2DvAX",
+                      "name": "Boost Popover Preset 0 dB",
+                      "width": "fill_container",
+                      "height": 26,
+                      "stroke": "$stroke-control",
+                      "strokeWidth": 1,
+                      "fill": "$bg-control",
+                      "cornerRadius": 4,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "G83Qg",
+                          "name": "Boost Popover Preset 0 dB Label",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "0 dB"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "J8LWJI",
+                      "name": "Boost Popover Preset +3 dB",
+                      "width": "fill_container",
+                      "height": 26,
+                      "stroke": "$stroke-control",
+                      "strokeWidth": 1,
+                      "fill": "$bg-control",
+                      "cornerRadius": 4,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "FfZKT",
+                          "name": "Boost Popover Preset +3 dB Label",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "+3 dB"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "sMhmC",
+                      "name": "Boost Popover Preset +6 dB",
+                      "width": "fill_container",
+                      "height": 26,
+                      "stroke": "$stroke-control",
+                      "strokeWidth": 1,
+                      "fill": "$bg-control",
+                      "cornerRadius": 4,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Am7p6",
+                          "name": "Boost Popover Preset +6 dB Label",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "+6 dB"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "aVWwf",
+                      "name": "Boost Popover Preset +12 dB",
+                      "width": "fill_container",
+                      "height": 26,
+                      "stroke": "$stroke-control",
+                      "strokeWidth": 1,
+                      "fill": "$bg-control",
+                      "cornerRadius": 4,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bIOs6",
+                          "name": "Boost Popover Preset +12 dB Label",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "+12 dB"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "r4hXH",
+                  "name": "Boost Popover Footer",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "sO81u",
+                      "name": "Boost Popover Limiter Note",
+                      "fill": "$text-tertiary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 11,
+                      "fontWeight": "normal",
+                      "content": "Limitador suave activo"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "DN4Yp",
+                      "name": "Boost Popover Reset Button",
+                      "height": 24,
+                      "stroke": "$stroke-control",
+                      "strokeWidth": 1,
+                      "fill": "$bg-control",
+                      "cornerRadius": 4,
+                      "padding": [
+                        0,
+                        8
+                      ],
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "yspvB",
+                          "name": "Boost Popover Reset Label",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "0 dB"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -14197,7 +14758,7 @@
             "mode": "dark"
           },
           "width": 1280,
-          "height": 800,
+          "height": 960,
           "fill": "$bg-window",
           "layout": "vertical",
           "clip": true,
@@ -14364,14 +14925,14 @@
               "id": "khYTk",
               "name": "Mezclador Body",
               "width": "fill_container",
-              "height": "fill_container",
+              "height": 916,
               "children": [
                 {
                   "type": "frame",
                   "id": "JYf9e",
                   "name": "NavigationView Pane",
                   "width": 240,
-                  "height": "fill_container",
+                  "height": 916,
                   "fill": "$bg-sidebar",
                   "layout": "vertical",
                   "gap": 8,
@@ -14689,7 +15250,7 @@
                   "id": "elIrX",
                   "name": "Mezclador Content",
                   "width": "fill_container",
-                  "height": "fill_container",
+                  "height": 916,
                   "layout": "vertical",
                   "gap": 16,
                   "padding": [
@@ -15064,29 +15625,64 @@
                                   "children": [
                                     {
                                       "type": "frame",
-                                      "id": "S36IGv",
-                                      "name": "Solo Button",
-                                      "height": 28,
-                                      "stroke": "$stroke-control",
-                                      "strokeWidth": 1,
-                                      "fill": "$bg-control",
-                                      "cornerRadius": 4,
-                                      "padding": [
-                                        0,
-                                        12
-                                      ],
-                                      "justifyContent": "center",
+                                      "id": "v4XpHB",
+                                      "name": "A1 Boost Pill Actions",
+                                      "gap": 6,
                                       "alignItems": "center",
                                       "children": [
                                         {
-                                          "type": "text",
-                                          "id": "wlRkm",
-                                          "name": "Solo Label",
-                                          "fill": "$text-primary",
-                                          "fontFamily": "$font-ui",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "content": "Solo"
+                                          "type": "frame",
+                                          "id": "S36IGv",
+                                          "name": "Solo Button",
+                                          "height": 28,
+                                          "stroke": "$stroke-control",
+                                          "strokeWidth": 1,
+                                          "fill": "$bg-control",
+                                          "cornerRadius": 4,
+                                          "padding": [
+                                            0,
+                                            12
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "wlRkm",
+                                              "name": "Solo Label",
+                                              "fill": "$text-primary",
+                                              "fontFamily": "$font-ui",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "content": "Solo"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "EgafU",
+                                          "name": "A1 Boost Pill",
+                                          "height": 28,
+                                          "fill": "$accent",
+                                          "cornerRadius": 4,
+                                          "padding": [
+                                            0,
+                                            8
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "LTnW6",
+                                              "name": "A1 Boost Pill Label",
+                                              "fill": "$text-on-accent",
+                                              "fontFamily": "$font-ui",
+                                              "fontSize": 12,
+                                              "fontWeight": "600",
+                                              "content": "+4 dB"
+                                            }
+                                          ]
                                         }
                                       ]
                                     },
@@ -15310,29 +15906,66 @@
                                   "children": [
                                     {
                                       "type": "frame",
-                                      "id": "Efh4R",
-                                      "name": "Solo Button",
-                                      "height": 28,
-                                      "stroke": "$stroke-control",
-                                      "strokeWidth": 1,
-                                      "fill": "$bg-control",
-                                      "cornerRadius": 4,
-                                      "padding": [
-                                        0,
-                                        12
-                                      ],
-                                      "justifyContent": "center",
+                                      "id": "xRHjE",
+                                      "name": "A2 Boost Pill Actions",
+                                      "gap": 6,
                                       "alignItems": "center",
                                       "children": [
                                         {
-                                          "type": "text",
-                                          "id": "g4XrNP",
-                                          "name": "Solo Label",
-                                          "fill": "$text-primary",
-                                          "fontFamily": "$font-ui",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "content": "Solo"
+                                          "type": "frame",
+                                          "id": "Efh4R",
+                                          "name": "Solo Button",
+                                          "height": 28,
+                                          "stroke": "$stroke-control",
+                                          "strokeWidth": 1,
+                                          "fill": "$bg-control",
+                                          "cornerRadius": 4,
+                                          "padding": [
+                                            0,
+                                            12
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "g4XrNP",
+                                              "name": "Solo Label",
+                                              "fill": "$text-primary",
+                                              "fontFamily": "$font-ui",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "content": "Solo"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "OYeGu",
+                                          "name": "A2 Boost Pill",
+                                          "height": 28,
+                                          "stroke": "$stroke-control",
+                                          "strokeWidth": 1,
+                                          "fill": "$bg-control",
+                                          "cornerRadius": 4,
+                                          "padding": [
+                                            0,
+                                            8
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "WKeMC",
+                                              "name": "A2 Boost Pill Label",
+                                              "fill": "$text-secondary",
+                                              "fontFamily": "$font-ui",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "content": "+0 dB"
+                                            }
+                                          ]
                                         }
                                       ]
                                     },
@@ -15556,29 +16189,66 @@
                                   "children": [
                                     {
                                       "type": "frame",
-                                      "id": "IbsuV",
-                                      "name": "Solo Button",
-                                      "height": 28,
-                                      "stroke": "$stroke-control",
-                                      "strokeWidth": 1,
-                                      "fill": "$bg-control",
-                                      "cornerRadius": 4,
-                                      "padding": [
-                                        0,
-                                        12
-                                      ],
-                                      "justifyContent": "center",
+                                      "id": "p5gkMA",
+                                      "name": "B1 Boost Pill Actions",
+                                      "gap": 6,
                                       "alignItems": "center",
                                       "children": [
                                         {
-                                          "type": "text",
-                                          "id": "iFTAL",
-                                          "name": "Solo Label",
-                                          "fill": "$text-primary",
-                                          "fontFamily": "$font-ui",
-                                          "fontSize": 12,
-                                          "fontWeight": "normal",
-                                          "content": "Solo"
+                                          "type": "frame",
+                                          "id": "IbsuV",
+                                          "name": "Solo Button",
+                                          "height": 28,
+                                          "stroke": "$stroke-control",
+                                          "strokeWidth": 1,
+                                          "fill": "$bg-control",
+                                          "cornerRadius": 4,
+                                          "padding": [
+                                            0,
+                                            12
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "iFTAL",
+                                              "name": "Solo Label",
+                                              "fill": "$text-primary",
+                                              "fontFamily": "$font-ui",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "content": "Solo"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "c0t1ZU",
+                                          "name": "B1 Boost Pill",
+                                          "height": 28,
+                                          "stroke": "$stroke-control",
+                                          "strokeWidth": 1,
+                                          "fill": "$bg-control",
+                                          "cornerRadius": 4,
+                                          "padding": [
+                                            0,
+                                            8
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "DuMAR",
+                                              "name": "B1 Boost Pill Label",
+                                              "fill": "$text-secondary",
+                                              "fontFamily": "$font-ui",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "content": "+0 dB"
+                                            }
+                                          ]
                                         }
                                       ]
                                     },
@@ -15724,7 +16394,7 @@
                                       "type": "frame",
                                       "id": "GGyRV",
                                       "name": "Wide Slider Group",
-                                      "width": 340,
+                                      "width": 288,
                                       "layout": "vertical",
                                       "gap": 5,
                                       "children": [
@@ -15732,7 +16402,7 @@
                                           "type": "frame",
                                           "id": "DoDgg",
                                           "name": "Track Wrap",
-                                          "width": 340,
+                                          "width": 288,
                                           "height": 16,
                                           "layout": "none",
                                           "children": [
@@ -15742,7 +16412,7 @@
                                               "x": 0,
                                               "y": 6,
                                               "name": "Track Bg",
-                                              "width": 340,
+                                              "width": 288,
                                               "height": 4,
                                               "fill": "$meter-track",
                                               "cornerRadius": 2
@@ -15753,7 +16423,7 @@
                                               "x": 0,
                                               "y": 6,
                                               "name": "Track Fill",
-                                              "width": 299,
+                                              "width": 253,
                                               "height": 4,
                                               "fill": "$accent",
                                               "cornerRadius": 2
@@ -15761,7 +16431,7 @@
                                             {
                                               "type": "ellipse",
                                               "id": "sXR5H",
-                                              "x": 291,
+                                              "x": 245,
                                               "y": 0,
                                               "name": "Thumb Outer",
                                               "width": 16,
@@ -15773,7 +16443,7 @@
                                             {
                                               "type": "ellipse",
                                               "id": "O10wf",
-                                              "x": 295,
+                                              "x": 249,
                                               "y": 4,
                                               "name": "Thumb Inner",
                                               "width": 8,
@@ -15786,7 +16456,7 @@
                                           "type": "frame",
                                           "id": "jIEH6",
                                           "name": "Meter Track",
-                                          "width": 340,
+                                          "width": 288,
                                           "height": 3,
                                           "fill": "$meter-track",
                                           "cornerRadius": 1.5,
@@ -15798,7 +16468,7 @@
                                               "x": 0,
                                               "y": 0,
                                               "name": "Meter Fill",
-                                              "width": 184,
+                                              "width": 187,
                                               "height": 3,
                                               "fill": "$accent",
                                               "cornerRadius": 1.5
@@ -15819,6 +16489,29 @@
                                       "textAlign": "right",
                                       "content": "88",
                                       "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Yip7X",
+                                      "name": "Micrófono Boost Pill",
+                                      "width": 52,
+                                      "height": 28,
+                                      "fill": "$accent",
+                                      "cornerRadius": 4,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "hqPBX",
+                                          "name": "Micrófono Boost Pill Label",
+                                          "fill": "$text-on-accent",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "600",
+                                          "content": "+3 dB"
+                                        }
+                                      ]
                                     },
                                     {
                                       "type": "frame",
@@ -16033,7 +16726,7 @@
                                       "type": "frame",
                                       "id": "hg3zu",
                                       "name": "Wide Slider Group",
-                                      "width": 340,
+                                      "width": 288,
                                       "layout": "vertical",
                                       "gap": 5,
                                       "children": [
@@ -16041,7 +16734,7 @@
                                           "type": "frame",
                                           "id": "UNNoo",
                                           "name": "Track Wrap",
-                                          "width": 340,
+                                          "width": 288,
                                           "height": 16,
                                           "layout": "none",
                                           "children": [
@@ -16051,7 +16744,7 @@
                                               "x": 0,
                                               "y": 6,
                                               "name": "Track Bg",
-                                              "width": 340,
+                                              "width": 288,
                                               "height": 4,
                                               "fill": "$meter-track",
                                               "cornerRadius": 2
@@ -16062,7 +16755,7 @@
                                               "x": 0,
                                               "y": 6,
                                               "name": "Track Fill",
-                                              "width": 272,
+                                              "width": 230,
                                               "height": 4,
                                               "fill": "$accent",
                                               "cornerRadius": 2
@@ -16070,7 +16763,7 @@
                                             {
                                               "type": "ellipse",
                                               "id": "j0eIx",
-                                              "x": 264,
+                                              "x": 222,
                                               "y": 0,
                                               "name": "Thumb Outer",
                                               "width": 16,
@@ -16082,7 +16775,7 @@
                                             {
                                               "type": "ellipse",
                                               "id": "nKqVs",
-                                              "x": 268,
+                                              "x": 226,
                                               "y": 4,
                                               "name": "Thumb Inner",
                                               "width": 8,
@@ -16095,7 +16788,7 @@
                                           "type": "frame",
                                           "id": "I0zl9",
                                           "name": "Meter Track",
-                                          "width": 340,
+                                          "width": 288,
                                           "height": 3,
                                           "fill": "$meter-track",
                                           "cornerRadius": 1.5,
@@ -16107,7 +16800,7 @@
                                               "x": 0,
                                               "y": 0,
                                               "name": "Meter Fill",
-                                              "width": 143,
+                                              "width": 161,
                                               "height": 3,
                                               "fill": "$accent",
                                               "cornerRadius": 1.5
@@ -16128,6 +16821,31 @@
                                       "textAlign": "right",
                                       "content": "80",
                                       "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "Y4giw",
+                                      "name": "Sistema Boost Pill",
+                                      "width": 52,
+                                      "height": 28,
+                                      "stroke": "$stroke-control",
+                                      "strokeWidth": 1,
+                                      "fill": "$bg-control",
+                                      "cornerRadius": 4,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "PMEka",
+                                          "name": "Sistema Boost Pill Label",
+                                          "fill": "$text-secondary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "+0 dB"
+                                        }
+                                      ]
                                     },
                                     {
                                       "type": "frame",
@@ -16227,196 +16945,197 @@
                               "id": "biggf",
                               "name": "Discord Row",
                               "width": "fill_container",
-                              "height": 64,
                               "stroke": "$stroke-card",
                               "strokeWidth": 1,
                               "fill": "$bg-card",
                               "cornerRadius": 8,
-                              "gap": 16,
-                              "padding": [
-                                0,
-                                16
-                              ],
-                              "justifyContent": "space_between",
-                              "alignItems": "center",
+                              "layout": "vertical",
+                              "clip": true,
                               "children": [
                                 {
                                   "type": "frame",
-                                  "id": "WCxpc",
-                                  "name": "Discord Identity",
-                                  "width": 220,
-                                  "gap": 12,
+                                  "id": "CTAvJ",
+                                  "name": "Discord Header Row",
+                                  "width": "fill_container",
+                                  "height": 64,
+                                  "padding": [
+                                    0,
+                                    16
+                                  ],
+                                  "justifyContent": "space_between",
                                   "alignItems": "center",
                                   "children": [
                                     {
-                                      "type": "icon",
-                                      "id": "dNmef",
-                                      "name": "Discord Icon",
-                                      "width": 16,
-                                      "height": 16,
-                                      "library": "lucide",
-                                      "icon": "headphones",
-                                      "fill": "$text-primary"
+                                      "type": "frame",
+                                      "id": "WCxpc",
+                                      "name": "Discord Identity",
+                                      "width": 220,
+                                      "gap": 12,
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "icon",
+                                          "id": "dNmef",
+                                          "name": "Discord Icon",
+                                          "width": 16,
+                                          "height": 16,
+                                          "library": "lucide",
+                                          "icon": "headphones",
+                                          "fill": "$text-primary"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "y78gi",
+                                          "name": "Discord Text",
+                                          "layout": "vertical",
+                                          "gap": 2,
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "n5jXi",
+                                              "name": "Discord Title",
+                                              "fill": "$text-primary",
+                                              "fontFamily": "$font-ui",
+                                              "fontSize": 14,
+                                              "fontWeight": "500",
+                                              "content": "Discord"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "GFyvA",
+                                              "name": "Discord Sub",
+                                              "fill": "$text-secondary",
+                                              "fontFamily": "$font-ui",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "content": "Aplicación"
+                                            }
+                                          ]
+                                        }
+                                      ]
                                     },
                                     {
                                       "type": "frame",
-                                      "id": "y78gi",
-                                      "name": "Discord Text",
-                                      "layout": "vertical",
-                                      "gap": 2,
+                                      "id": "w59Xn",
+                                      "name": "Discord Controls",
+                                      "gap": 12,
+                                      "alignItems": "center",
                                       "children": [
                                         {
-                                          "type": "text",
-                                          "id": "n5jXi",
-                                          "name": "Discord Title",
-                                          "fill": "$text-primary",
-                                          "fontFamily": "$font-ui",
-                                          "fontSize": 14,
-                                          "fontWeight": "500",
-                                          "content": "Discord"
+                                          "type": "icon",
+                                          "id": "x4mmYg",
+                                          "name": "Mute Icon",
+                                          "width": 15,
+                                          "height": 15,
+                                          "library": "lucide",
+                                          "icon": "volume-2",
+                                          "fill": "$text-primary"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "ffjP3",
+                                          "name": "Wide Slider Group",
+                                          "width": 288,
+                                          "layout": "vertical",
+                                          "gap": 5,
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "BAQ0l",
+                                              "name": "Track Wrap",
+                                              "width": 288,
+                                              "height": 16,
+                                              "layout": "none",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "id": "akXzT",
+                                                  "x": 0,
+                                                  "y": 6,
+                                                  "name": "Track Bg",
+                                                  "width": 288,
+                                                  "height": 4,
+                                                  "fill": "$meter-track",
+                                                  "cornerRadius": 2
+                                                },
+                                                {
+                                                  "type": "rectangle",
+                                                  "id": "MwNWN",
+                                                  "x": 0,
+                                                  "y": 6,
+                                                  "name": "Track Fill",
+                                                  "width": 288,
+                                                  "height": 4,
+                                                  "fill": "$accent",
+                                                  "cornerRadius": 2
+                                                },
+                                                {
+                                                  "type": "ellipse",
+                                                  "id": "HYRs2",
+                                                  "x": 272,
+                                                  "y": 0,
+                                                  "name": "Thumb Outer",
+                                                  "width": 16,
+                                                  "height": 16,
+                                                  "stroke": "$stroke-control",
+                                                  "strokeWidth": 1,
+                                                  "fill": "$bg-card"
+                                                },
+                                                {
+                                                  "type": "ellipse",
+                                                  "id": "p5Vcs",
+                                                  "x": 276,
+                                                  "y": 4,
+                                                  "name": "Thumb Inner",
+                                                  "width": 8,
+                                                  "height": 8,
+                                                  "fill": "$accent"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "W5myM",
+                                              "name": "Meter Track",
+                                              "width": 288,
+                                              "height": 3,
+                                              "fill": "$meter-track",
+                                              "cornerRadius": 1.5,
+                                              "layout": "none",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "id": "YYt94",
+                                                  "x": 0,
+                                                  "y": 0,
+                                                  "name": "Meter Fill",
+                                                  "width": 196,
+                                                  "height": 3,
+                                                  "fill": "$accent",
+                                                  "cornerRadius": 1.5
+                                                }
+                                              ]
+                                            }
+                                          ]
                                         },
                                         {
                                           "type": "text",
-                                          "id": "GFyvA",
-                                          "name": "Discord Sub",
+                                          "id": "Q5MDfT",
+                                          "name": "Vol Pct",
+                                          "width": 24,
                                           "fill": "$text-secondary",
                                           "fontFamily": "$font-ui",
                                           "fontSize": 12,
                                           "fontWeight": "normal",
-                                          "content": "Aplicación"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "frame",
-                                  "id": "w59Xn",
-                                  "name": "Discord Controls",
-                                  "gap": 12,
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "icon",
-                                      "id": "x4mmYg",
-                                      "name": "Mute Icon",
-                                      "width": 15,
-                                      "height": 15,
-                                      "library": "lucide",
-                                      "icon": "volume-2",
-                                      "fill": "$text-primary"
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "ffjP3",
-                                      "name": "Wide Slider Group",
-                                      "width": 340,
-                                      "layout": "vertical",
-                                      "gap": 5,
-                                      "children": [
-                                        {
-                                          "type": "frame",
-                                          "id": "BAQ0l",
-                                          "name": "Track Wrap",
-                                          "width": 340,
-                                          "height": 16,
-                                          "layout": "none",
-                                          "children": [
-                                            {
-                                              "type": "rectangle",
-                                              "id": "akXzT",
-                                              "x": 0,
-                                              "y": 6,
-                                              "name": "Track Bg",
-                                              "width": 340,
-                                              "height": 4,
-                                              "fill": "$meter-track",
-                                              "cornerRadius": 2
-                                            },
-                                            {
-                                              "type": "rectangle",
-                                              "id": "MwNWN",
-                                              "x": 0,
-                                              "y": 6,
-                                              "name": "Track Fill",
-                                              "width": 313,
-                                              "height": 4,
-                                              "fill": "$accent",
-                                              "cornerRadius": 2
-                                            },
-                                            {
-                                              "type": "ellipse",
-                                              "id": "HYRs2",
-                                              "x": 305,
-                                              "y": 0,
-                                              "name": "Thumb Outer",
-                                              "width": 16,
-                                              "height": 16,
-                                              "stroke": "$stroke-control",
-                                              "strokeWidth": 1,
-                                              "fill": "$bg-card"
-                                            },
-                                            {
-                                              "type": "ellipse",
-                                              "id": "p5Vcs",
-                                              "x": 309,
-                                              "y": 4,
-                                              "name": "Thumb Inner",
-                                              "width": 8,
-                                              "height": 8,
-                                              "fill": "$accent"
-                                            }
-                                          ]
+                                          "textAlign": "right",
+                                          "content": "100",
+                                          "textGrowth": "fixed-width"
                                         },
                                         {
                                           "type": "frame",
-                                          "id": "W5myM",
-                                          "name": "Meter Track",
-                                          "width": 340,
-                                          "height": 3,
-                                          "fill": "$meter-track",
-                                          "cornerRadius": 1.5,
-                                          "layout": "none",
-                                          "children": [
-                                            {
-                                              "type": "rectangle",
-                                              "id": "YYt94",
-                                              "x": 0,
-                                              "y": 0,
-                                              "name": "Meter Fill",
-                                              "width": 231,
-                                              "height": 3,
-                                              "fill": "$accent",
-                                              "cornerRadius": 1.5
-                                            }
-                                          ]
-                                        }
-                                      ]
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "Q5MDfT",
-                                      "name": "Vol Pct",
-                                      "width": 24,
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 12,
-                                      "fontWeight": "normal",
-                                      "textAlign": "right",
-                                      "content": "92",
-                                      "textGrowth": "fixed-width"
-                                    },
-                                    {
-                                      "type": "frame",
-                                      "id": "NZvwL",
-                                      "name": "Routing Toggles",
-                                      "gap": 4,
-                                      "children": [
-                                        {
-                                          "type": "frame",
-                                          "id": "bzUxV",
-                                          "name": "Discord A1",
-                                          "width": 38,
+                                          "id": "KowNn",
+                                          "name": "Discord Boost Pill",
+                                          "width": 52,
                                           "height": 28,
                                           "fill": "$accent",
                                           "cornerRadius": 4,
@@ -16425,77 +17144,330 @@
                                           "children": [
                                             {
                                               "type": "text",
-                                              "id": "Et33j",
-                                              "name": "A1 Label",
+                                              "id": "NtH2E",
+                                              "name": "Discord Boost Pill Label",
                                               "fill": "$text-on-accent",
                                               "fontFamily": "$font-ui",
                                               "fontSize": 12,
                                               "fontWeight": "600",
-                                              "content": "A1"
+                                              "content": "+6 dB"
                                             }
                                           ]
                                         },
                                         {
                                           "type": "frame",
-                                          "id": "iBqCd",
-                                          "name": "Discord A2",
-                                          "width": 38,
-                                          "height": 28,
-                                          "stroke": "$stroke-control",
-                                          "strokeWidth": 1,
-                                          "fill": "$bg-control",
-                                          "cornerRadius": 4,
-                                          "justifyContent": "center",
-                                          "alignItems": "center",
+                                          "id": "NZvwL",
+                                          "name": "Routing Toggles",
+                                          "gap": 4,
+                                          "children": [
+                                            {
+                                              "type": "frame",
+                                              "id": "bzUxV",
+                                              "name": "Discord A1",
+                                              "width": 38,
+                                              "height": 28,
+                                              "fill": "$accent",
+                                              "cornerRadius": 4,
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "Et33j",
+                                                  "name": "A1 Label",
+                                                  "fill": "$text-on-accent",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "600",
+                                                  "content": "A1"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "iBqCd",
+                                              "name": "Discord A2",
+                                              "width": 38,
+                                              "height": 28,
+                                              "stroke": "$stroke-control",
+                                              "strokeWidth": 1,
+                                              "fill": "$bg-control",
+                                              "cornerRadius": 4,
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "qUNve",
+                                                  "name": "A2 Label",
+                                                  "fill": "$text-primary",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "600",
+                                                  "content": "A2"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "cyaVY",
+                                              "name": "Discord B1",
+                                              "width": 38,
+                                              "height": 28,
+                                              "stroke": "$stroke-control",
+                                              "strokeWidth": 1,
+                                              "fill": "$bg-control",
+                                              "cornerRadius": 4,
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "j5zq6",
+                                                  "name": "B1 Label",
+                                                  "fill": "$text-primary",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "600",
+                                                  "content": "B1"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "k8hJ4",
+                                          "name": "Expand Chevron",
+                                          "width": 14,
+                                          "height": 14,
+                                          "library": "lucide",
+                                          "icon": "chevron-up",
+                                          "fill": "$text-secondary"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "rectangle",
+                                  "id": "RRbOo",
+                                  "name": "Discord Expander Divider",
+                                  "width": "fill_container",
+                                  "height": 1,
+                                  "fill": "$stroke-divider"
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "p2dsGZ",
+                                  "name": "Discord Expanded Panel",
+                                  "width": "fill_container",
+                                  "fill": "$bg-card-secondary",
+                                  "layout": "vertical",
+                                  "gap": 10,
+                                  "padding": [
+                                    12,
+                                    16
+                                  ],
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "n8uaoB",
+                                      "name": "Discord Boost Gain Row",
+                                      "width": "fill_container",
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "frame",
+                                          "id": "GV04J",
+                                          "name": "Discord Boost Gain Text",
+                                          "layout": "vertical",
+                                          "gap": 2,
                                           "children": [
                                             {
                                               "type": "text",
-                                              "id": "qUNve",
-                                              "name": "A2 Label",
+                                              "id": "f6DZpf",
+                                              "name": "Discord Boost Gain Title",
                                               "fill": "$text-primary",
                                               "fontFamily": "$font-ui",
+                                              "fontSize": 13,
+                                              "fontWeight": "500",
+                                              "content": "Ganancia extra (+dB)"
+                                            },
+                                            {
+                                              "type": "text",
+                                              "id": "T8fVQ4",
+                                              "name": "Discord Boost Gain Desc",
+                                              "fill": "$text-secondary",
+                                              "fontFamily": "$font-ui",
                                               "fontSize": 12,
-                                              "fontWeight": "600",
-                                              "content": "A2"
+                                              "fontWeight": "normal",
+                                              "content": "Amplificación digital con limitador suave · DSP / Equalizer APO"
                                             }
                                           ]
                                         },
                                         {
                                           "type": "frame",
-                                          "id": "cyaVY",
-                                          "name": "Discord B1",
-                                          "width": 38,
-                                          "height": 28,
-                                          "stroke": "$stroke-control",
-                                          "strokeWidth": 1,
-                                          "fill": "$bg-control",
-                                          "cornerRadius": 4,
-                                          "justifyContent": "center",
+                                          "id": "bGZP0",
+                                          "name": "Discord Boost Gain Controls",
+                                          "gap": 12,
                                           "alignItems": "center",
                                           "children": [
                                             {
+                                              "type": "frame",
+                                              "id": "y5blL",
+                                              "name": "Discord Boost Slider Wrap",
+                                              "width": 180,
+                                              "height": 16,
+                                              "layout": "none",
+                                              "children": [
+                                                {
+                                                  "type": "rectangle",
+                                                  "id": "Q19r8",
+                                                  "x": 0,
+                                                  "y": 6,
+                                                  "name": "Boost Track Bg",
+                                                  "width": 180,
+                                                  "height": 4,
+                                                  "fill": "$meter-track",
+                                                  "cornerRadius": 2
+                                                },
+                                                {
+                                                  "type": "rectangle",
+                                                  "id": "F7pTLU",
+                                                  "x": 0,
+                                                  "y": 6,
+                                                  "name": "Boost Track Fill",
+                                                  "width": 90,
+                                                  "height": 4,
+                                                  "fill": "$accent",
+                                                  "cornerRadius": 2
+                                                },
+                                                {
+                                                  "type": "ellipse",
+                                                  "id": "WptYp",
+                                                  "x": 82,
+                                                  "y": 0,
+                                                  "name": "Boost Thumb Outer",
+                                                  "width": 16,
+                                                  "height": 16,
+                                                  "stroke": "$stroke-control",
+                                                  "strokeWidth": 1,
+                                                  "fill": "$bg-card"
+                                                },
+                                                {
+                                                  "type": "ellipse",
+                                                  "id": "COCaS",
+                                                  "x": 86,
+                                                  "y": 4,
+                                                  "name": "Boost Thumb Inner",
+                                                  "width": 8,
+                                                  "height": 8,
+                                                  "fill": "$accent"
+                                                }
+                                              ]
+                                            },
+                                            {
                                               "type": "text",
-                                              "id": "j5zq6",
-                                              "name": "B1 Label",
-                                              "fill": "$text-primary",
+                                              "id": "SvALS",
+                                              "name": "Discord Boost Value",
+                                              "width": 50,
+                                              "fill": "$accent-text",
                                               "fontFamily": "$font-ui",
                                               "fontSize": 12,
                                               "fontWeight": "600",
-                                              "content": "B1"
+                                              "textAlign": "right",
+                                              "content": "+6,0 dB",
+                                              "textGrowth": "fixed-width"
+                                            },
+                                            {
+                                              "type": "frame",
+                                              "id": "OC4wI",
+                                              "name": "Discord Boost Reset Button",
+                                              "height": 28,
+                                              "stroke": "$stroke-control",
+                                              "strokeWidth": 1,
+                                              "fill": "$bg-control",
+                                              "cornerRadius": 4,
+                                              "padding": [
+                                                0,
+                                                10
+                                              ],
+                                              "justifyContent": "center",
+                                              "alignItems": "center",
+                                              "children": [
+                                                {
+                                                  "type": "text",
+                                                  "id": "M269qB",
+                                                  "name": "Discord Boost Reset Label",
+                                                  "fill": "$text-primary",
+                                                  "fontFamily": "$font-ui",
+                                                  "fontSize": 12,
+                                                  "fontWeight": "normal",
+                                                  "content": "0 dB"
+                                                }
+                                              ]
                                             }
                                           ]
                                         }
                                       ]
                                     },
                                     {
-                                      "type": "icon",
-                                      "id": "k8hJ4",
-                                      "name": "Expand Chevron",
-                                      "width": 14,
-                                      "height": 14,
-                                      "library": "lucide",
-                                      "icon": "chevron-down",
-                                      "fill": "$text-secondary"
+                                      "type": "rectangle",
+                                      "id": "s2UwY",
+                                      "name": "Discord Expanded Divider 2",
+                                      "width": "fill_container",
+                                      "height": 1,
+                                      "fill": "$stroke-divider"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "n0Qx0y",
+                                      "name": "Discord Effective Level Row",
+                                      "width": "fill_container",
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "blbBg",
+                                          "name": "Discord Effective Level Text",
+                                          "fill": "$text-secondary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "Nivel efectivo: +6,0 dB"
+                                        },
+                                        {
+                                          "type": "frame",
+                                          "id": "E8kOf",
+                                          "name": "Discord Channel Reset Button",
+                                          "height": 28,
+                                          "stroke": "$stroke-control",
+                                          "strokeWidth": 1,
+                                          "fill": "$bg-control",
+                                          "cornerRadius": 4,
+                                          "padding": [
+                                            0,
+                                            12
+                                          ],
+                                          "justifyContent": "center",
+                                          "alignItems": "center",
+                                          "children": [
+                                            {
+                                              "type": "text",
+                                              "id": "jfihN",
+                                              "name": "Discord Channel Reset Label",
+                                              "fill": "$text-primary",
+                                              "fontFamily": "$font-ui",
+                                              "fontSize": 12,
+                                              "fontWeight": "normal",
+                                              "content": "Restablecer canal"
+                                            }
+                                          ]
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -16589,7 +17561,7 @@
                                       "type": "frame",
                                       "id": "enpAX",
                                       "name": "Wide Slider Group",
-                                      "width": 340,
+                                      "width": 288,
                                       "layout": "vertical",
                                       "gap": 5,
                                       "children": [
@@ -16597,7 +17569,7 @@
                                           "type": "frame",
                                           "id": "YiM3C",
                                           "name": "Track Wrap",
-                                          "width": 340,
+                                          "width": 288,
                                           "height": 16,
                                           "layout": "none",
                                           "children": [
@@ -16607,7 +17579,7 @@
                                               "x": 0,
                                               "y": 6,
                                               "name": "Track Bg",
-                                              "width": 340,
+                                              "width": 288,
                                               "height": 4,
                                               "fill": "$meter-track",
                                               "cornerRadius": 2
@@ -16618,7 +17590,7 @@
                                               "x": 0,
                                               "y": 6,
                                               "name": "Track Fill",
-                                              "width": 211,
+                                              "width": 179,
                                               "height": 4,
                                               "fill": "$accent",
                                               "cornerRadius": 2
@@ -16626,7 +17598,7 @@
                                             {
                                               "type": "ellipse",
                                               "id": "WgFWp",
-                                              "x": 203,
+                                              "x": 171,
                                               "y": 0,
                                               "name": "Thumb Outer",
                                               "width": 16,
@@ -16638,7 +17610,7 @@
                                             {
                                               "type": "ellipse",
                                               "id": "LBVAX",
-                                              "x": 207,
+                                              "x": 175,
                                               "y": 4,
                                               "name": "Thumb Inner",
                                               "width": 8,
@@ -16651,7 +17623,7 @@
                                           "type": "frame",
                                           "id": "wBhjM",
                                           "name": "Meter Track",
-                                          "width": 340,
+                                          "width": 288,
                                           "height": 3,
                                           "fill": "$meter-track",
                                           "cornerRadius": 1.5,
@@ -16663,7 +17635,7 @@
                                               "x": 0,
                                               "y": 0,
                                               "name": "Meter Fill",
-                                              "width": 129,
+                                              "width": 115,
                                               "height": 3,
                                               "fill": "$accent",
                                               "cornerRadius": 1.5
@@ -16684,6 +17656,31 @@
                                       "textAlign": "right",
                                       "content": "62",
                                       "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "bDYuW",
+                                      "name": "Spotify Boost Pill",
+                                      "width": 52,
+                                      "height": 28,
+                                      "stroke": "$stroke-control",
+                                      "strokeWidth": 1,
+                                      "fill": "$bg-control",
+                                      "cornerRadius": 4,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "pzDPx",
+                                          "name": "Spotify Boost Pill Label",
+                                          "fill": "$text-secondary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "+0 dB"
+                                        }
+                                      ]
                                     },
                                     {
                                       "type": "frame",
@@ -16866,7 +17863,7 @@
                                       "type": "frame",
                                       "id": "En0fD",
                                       "name": "Wide Slider Group",
-                                      "width": 340,
+                                      "width": 288,
                                       "layout": "vertical",
                                       "gap": 5,
                                       "children": [
@@ -16874,7 +17871,7 @@
                                           "type": "frame",
                                           "id": "ZGTAR",
                                           "name": "Track Wrap",
-                                          "width": 340,
+                                          "width": 288,
                                           "height": 16,
                                           "layout": "none",
                                           "children": [
@@ -16884,7 +17881,7 @@
                                               "x": 0,
                                               "y": 6,
                                               "name": "Track Bg",
-                                              "width": 340,
+                                              "width": 288,
                                               "height": 4,
                                               "fill": "$meter-track",
                                               "cornerRadius": 2
@@ -16895,7 +17892,7 @@
                                               "x": 0,
                                               "y": 6,
                                               "name": "Track Fill",
-                                              "width": 238,
+                                              "width": 202,
                                               "height": 4,
                                               "fill": "$accent",
                                               "cornerRadius": 2
@@ -16903,7 +17900,7 @@
                                             {
                                               "type": "ellipse",
                                               "id": "YYHwK",
-                                              "x": 230,
+                                              "x": 194,
                                               "y": 0,
                                               "name": "Thumb Outer",
                                               "width": 16,
@@ -16915,7 +17912,7 @@
                                             {
                                               "type": "ellipse",
                                               "id": "sSx6j",
-                                              "x": 234,
+                                              "x": 198,
                                               "y": 4,
                                               "name": "Thumb Inner",
                                               "width": 8,
@@ -16928,7 +17925,7 @@
                                           "type": "frame",
                                           "id": "Sbb6g",
                                           "name": "Meter Track",
-                                          "width": 340,
+                                          "width": 288,
                                           "height": 3,
                                           "fill": "$meter-track",
                                           "cornerRadius": 1.5,
@@ -16940,7 +17937,7 @@
                                               "x": 0,
                                               "y": 0,
                                               "name": "Meter Fill",
-                                              "width": 170,
+                                              "width": 144,
                                               "height": 3,
                                               "fill": "$accent",
                                               "cornerRadius": 1.5
@@ -16961,6 +17958,31 @@
                                       "textAlign": "right",
                                       "content": "70",
                                       "textGrowth": "fixed-width"
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "EpClM",
+                                      "name": "Juego Boost Pill",
+                                      "width": 52,
+                                      "height": 28,
+                                      "stroke": "$stroke-control",
+                                      "strokeWidth": 1,
+                                      "fill": "$bg-control",
+                                      "cornerRadius": 4,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "EVzNH",
+                                          "name": "Juego Boost Pill Label",
+                                          "fill": "$text-secondary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "+0 dB"
+                                        }
+                                      ]
                                     },
                                     {
                                       "type": "frame",
@@ -17077,14 +18099,16 @@
           "width": 1280,
           "height": 800,
           "fill": "$bg-window",
-          "layout": "vertical",
+          "layout": "none",
           "clip": true,
           "children": [
             {
               "type": "frame",
               "id": "LWO3N",
+              "x": 0,
+              "y": 0,
               "name": "Mezclador Avanzado TitleBar",
-              "width": "fill_container",
+              "width": 1280,
               "height": 44,
               "fill": "$bg-window",
               "padding": [
@@ -17240,9 +18264,11 @@
             {
               "type": "frame",
               "id": "UpgBD",
+              "x": 0,
+              "y": 44,
               "name": "Mezclador Avanzado Body",
-              "width": "fill_container",
-              "height": "fill_container",
+              "width": 1280,
+              "height": 756,
               "children": [
                 {
                   "type": "frame",
@@ -17763,65 +18789,109 @@
                                   "name": "Entradas Shared dB Scale",
                                   "width": 24,
                                   "height": "fill_container",
-                                  "layout": "vertical",
-                                  "padding": [
-                                    56,
-                                    0,
-                                    95,
-                                    0
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "end",
+                                  "layout": "none",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "AxrCu",
-                                      "name": "Tick +6",
-                                      "fill": "$text-tertiary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "+6"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "NPlS4",
-                                      "name": "Tick 0",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "0"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "ZWQ8b",
-                                      "name": "Tick -12",
-                                      "fill": "$text-tertiary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "-12"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "O1Wigh",
-                                      "name": "Tick -24",
-                                      "fill": "$text-tertiary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "-24"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "d8WtL",
-                                      "name": "Tick -∞",
-                                      "fill": "$text-tertiary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "-∞"
+                                      "type": "frame",
+                                      "id": "gn3td",
+                                      "x": 0,
+                                      "y": 50,
+                                      "name": "Entradas Shared dB Scale Marks",
+                                      "width": 24,
+                                      "height": 434,
+                                      "layout": "none",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "t9iW74",
+                                          "x": 0,
+                                          "y": 1,
+                                          "name": "Tick +12",
+                                          "width": 24,
+                                          "fill": "$accent-text",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "+12",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "mFvqA",
+                                          "x": 0,
+                                          "y": 84,
+                                          "name": "Tick +6",
+                                          "width": 24,
+                                          "fill": "$accent-text",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "+6",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "skCld",
+                                          "x": 0,
+                                          "y": 168,
+                                          "name": "Tick 0",
+                                          "width": 24,
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "600",
+                                          "textAlign": "right",
+                                          "content": "0",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "cn9zs",
+                                          "x": 0,
+                                          "y": 294,
+                                          "name": "Tick -12",
+                                          "width": 24,
+                                          "fill": "$text-tertiary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "-12",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "I5Bby",
+                                          "x": 0,
+                                          "y": 358,
+                                          "name": "Tick -24",
+                                          "width": 24,
+                                          "fill": "$text-tertiary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "-24",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "O1MFs3",
+                                          "x": 0,
+                                          "y": 416,
+                                          "name": "Tick -∞",
+                                          "width": 24,
+                                          "fill": "$text-tertiary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "-∞",
+                                          "textGrowth": "fixed-width"
+                                        }
+                                      ]
                                     }
                                   ]
                                 },
@@ -17898,6 +18968,16 @@
                                           "children": [
                                             {
                                               "type": "rectangle",
+                                              "id": "E0nAl",
+                                              "x": 2,
+                                              "y": 168,
+                                              "name": "Micrófono Slider Slot Unity 0dB Tick",
+                                              "width": 16,
+                                              "height": 1,
+                                              "fill": "$stroke-control"
+                                            },
+                                            {
+                                              "type": "rectangle",
                                               "id": "n1CGf",
                                               "x": 8,
                                               "y": 0,
@@ -17911,10 +18991,10 @@
                                               "type": "rectangle",
                                               "id": "E9jE8e",
                                               "x": 8,
-                                              "y": 75,
+                                              "y": 126,
                                               "name": "Micrófono Fill",
                                               "width": 4,
-                                              "height": 346,
+                                              "height": 295,
                                               "fill": "$accent",
                                               "cornerRadius": 2
                                             },
@@ -17922,7 +19002,7 @@
                                               "type": "frame",
                                               "id": "auqjk",
                                               "x": 1,
-                                              "y": 66,
+                                              "y": 117,
                                               "name": "Micrófono Thumb",
                                               "width": 18,
                                               "height": 18,
@@ -18005,11 +19085,11 @@
                                       "type": "text",
                                       "id": "uYvlF",
                                       "name": "Micrófono dB",
-                                      "fill": "$text-secondary",
+                                      "fill": "$accent-text",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 11.5,
-                                      "fontWeight": "500",
-                                      "content": "+1 dB"
+                                      "fontWeight": "600",
+                                      "content": "+3 dB"
                                     },
                                     {
                                       "type": "frame",
@@ -18176,65 +19256,109 @@
                                   "name": "Aplicaciones Shared dB Scale",
                                   "width": 24,
                                   "height": "fill_container",
-                                  "layout": "vertical",
-                                  "padding": [
-                                    56,
-                                    0,
-                                    95,
-                                    0
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "end",
+                                  "layout": "none",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "XRQaV",
-                                      "name": "Tick +6",
-                                      "fill": "$text-tertiary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "+6"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "mlSRa",
-                                      "name": "Tick 0",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "0"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "U7EUeM",
-                                      "name": "Tick -12",
-                                      "fill": "$text-tertiary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "-12"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "eFjaq",
-                                      "name": "Tick -24",
-                                      "fill": "$text-tertiary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "-24"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "WJ9RC",
-                                      "name": "Tick -∞",
-                                      "fill": "$text-tertiary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "-∞"
+                                      "type": "frame",
+                                      "id": "I6rr0i",
+                                      "x": 0,
+                                      "y": 50,
+                                      "name": "Aplicaciones Shared dB Scale Marks",
+                                      "width": 24,
+                                      "height": 434,
+                                      "layout": "none",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "idXcg",
+                                          "x": 0,
+                                          "y": 1,
+                                          "name": "Tick +12",
+                                          "width": 24,
+                                          "fill": "$accent-text",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "+12",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "i7lnA",
+                                          "x": 0,
+                                          "y": 84,
+                                          "name": "Tick +6",
+                                          "width": 24,
+                                          "fill": "$accent-text",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "+6",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "yhx2p",
+                                          "x": 0,
+                                          "y": 168,
+                                          "name": "Tick 0",
+                                          "width": 24,
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "600",
+                                          "textAlign": "right",
+                                          "content": "0",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "wOcmC",
+                                          "x": 0,
+                                          "y": 294,
+                                          "name": "Tick -12",
+                                          "width": 24,
+                                          "fill": "$text-tertiary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "-12",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "d83Yg",
+                                          "x": 0,
+                                          "y": 358,
+                                          "name": "Tick -24",
+                                          "width": 24,
+                                          "fill": "$text-tertiary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "-24",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "RpDXZ",
+                                          "x": 0,
+                                          "y": 416,
+                                          "name": "Tick -∞",
+                                          "width": 24,
+                                          "fill": "$text-tertiary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "-∞",
+                                          "textGrowth": "fixed-width"
+                                        }
+                                      ]
                                     }
                                   ]
                                 },
@@ -18311,6 +19435,16 @@
                                           "children": [
                                             {
                                               "type": "rectangle",
+                                              "id": "R28t0m",
+                                              "x": 2,
+                                              "y": 168,
+                                              "name": "Sistema Slider Slot Unity 0dB Tick",
+                                              "width": 16,
+                                              "height": 1,
+                                              "fill": "$stroke-control"
+                                            },
+                                            {
+                                              "type": "rectangle",
                                               "id": "u0Vyy7",
                                               "x": 8,
                                               "y": 0,
@@ -18324,10 +19458,10 @@
                                               "type": "rectangle",
                                               "id": "O0ugK",
                                               "x": 8,
-                                              "y": 117,
+                                              "y": 198,
                                               "name": "Sistema Fill",
                                               "width": 4,
-                                              "height": 304,
+                                              "height": 223,
                                               "fill": "$accent",
                                               "cornerRadius": 2
                                             },
@@ -18335,7 +19469,7 @@
                                               "type": "frame",
                                               "id": "G35Nwf",
                                               "x": 1,
-                                              "y": 108,
+                                              "y": 189,
                                               "name": "Sistema Thumb",
                                               "width": 18,
                                               "height": 18,
@@ -18609,6 +19743,16 @@
                                           "children": [
                                             {
                                               "type": "rectangle",
+                                              "id": "gnjAE",
+                                              "x": 2,
+                                              "y": 168,
+                                              "name": "Discord Slider Slot Unity 0dB Tick",
+                                              "width": 16,
+                                              "height": 1,
+                                              "fill": "$stroke-control"
+                                            },
+                                            {
+                                              "type": "rectangle",
                                               "id": "JXWbe",
                                               "x": 8,
                                               "y": 0,
@@ -18622,10 +19766,10 @@
                                               "type": "rectangle",
                                               "id": "MCQwV",
                                               "x": 8,
-                                              "y": 59,
+                                              "y": 84,
                                               "name": "Discord Fill",
                                               "width": 4,
-                                              "height": 362,
+                                              "height": 337,
                                               "fill": "$accent",
                                               "cornerRadius": 2
                                             },
@@ -18633,7 +19777,7 @@
                                               "type": "frame",
                                               "id": "xlpaW",
                                               "x": 1,
-                                              "y": 50,
+                                              "y": 75,
                                               "name": "Discord Thumb",
                                               "width": 18,
                                               "height": 18,
@@ -18713,14 +19857,39 @@
                                       ]
                                     },
                                     {
-                                      "type": "text",
-                                      "id": "x3KFJV",
-                                      "name": "Discord dB",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 11.5,
-                                      "fontWeight": "500",
-                                      "content": "+2 dB"
+                                      "type": "rectangle",
+                                      "id": "sTg2k",
+                                      "name": "Discord dB Flow Spacer",
+                                      "width": 1,
+                                      "height": 14
+                                    },
+                                    {
+                                      "type": "frame",
+                                      "id": "uNQon",
+                                      "x": 21,
+                                      "y": 490,
+                                      "name": "Discord dB Trigger",
+                                      "layoutPosition": "absolute",
+                                      "width": 53,
+                                      "height": 22,
+                                      "stroke": "$stroke-control",
+                                      "strokeWidth": 1,
+                                      "fill": "$bg-control",
+                                      "cornerRadius": 4,
+                                      "justifyContent": "center",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "x3KFJV",
+                                          "name": "Discord dB",
+                                          "fill": "$accent-text",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 11.5,
+                                          "fontWeight": "600",
+                                          "content": "+6 dB"
+                                        }
+                                      ]
                                     },
                                     {
                                       "type": "frame",
@@ -18907,6 +20076,16 @@
                                           "children": [
                                             {
                                               "type": "rectangle",
+                                              "id": "gUI4P",
+                                              "x": 2,
+                                              "y": 168,
+                                              "name": "Spotify Slider Slot Unity 0dB Tick",
+                                              "width": 16,
+                                              "height": 1,
+                                              "fill": "$stroke-control"
+                                            },
+                                            {
+                                              "type": "rectangle",
                                               "id": "b39H5A",
                                               "x": 8,
                                               "y": 0,
@@ -18920,10 +20099,10 @@
                                               "type": "rectangle",
                                               "id": "d21G5K",
                                               "x": 8,
-                                              "y": 177,
+                                              "y": 266,
                                               "name": "Spotify Fill",
                                               "width": 4,
-                                              "height": 244,
+                                              "height": 155,
                                               "fill": "$accent",
                                               "cornerRadius": 2
                                             },
@@ -18931,7 +20110,7 @@
                                               "type": "frame",
                                               "id": "sGka1",
                                               "x": 1,
-                                              "y": 168,
+                                              "y": 257,
                                               "name": "Spotify Thumb",
                                               "width": 18,
                                               "height": 18,
@@ -19205,6 +20384,16 @@
                                           "children": [
                                             {
                                               "type": "rectangle",
+                                              "id": "zgQ1a",
+                                              "x": 2,
+                                              "y": 168,
+                                              "name": "Juego Slider Slot Unity 0dB Tick",
+                                              "width": 16,
+                                              "height": 1,
+                                              "fill": "$stroke-control"
+                                            },
+                                            {
+                                              "type": "rectangle",
                                               "id": "HVOz0",
                                               "x": 8,
                                               "y": 0,
@@ -19218,10 +20407,10 @@
                                               "type": "rectangle",
                                               "id": "j1fdl",
                                               "x": 8,
-                                              "y": 143,
+                                              "y": 232,
                                               "name": "Juego Fill",
                                               "width": 4,
-                                              "height": 278,
+                                              "height": 189,
                                               "fill": "$accent",
                                               "cornerRadius": 2
                                             },
@@ -19229,7 +20418,7 @@
                                               "type": "frame",
                                               "id": "jUoiX",
                                               "x": 1,
-                                              "y": 134,
+                                              "y": 223,
                                               "name": "Juego Thumb",
                                               "width": 18,
                                               "height": 18,
@@ -19483,65 +20672,109 @@
                                   "name": "Salidas Shared dB Scale",
                                   "width": 24,
                                   "height": "fill_container",
-                                  "layout": "vertical",
-                                  "padding": [
-                                    56,
-                                    0,
-                                    95,
-                                    0
-                                  ],
-                                  "justifyContent": "space_between",
-                                  "alignItems": "end",
+                                  "layout": "none",
                                   "children": [
                                     {
-                                      "type": "text",
-                                      "id": "Iii2M",
-                                      "name": "Tick +6",
-                                      "fill": "$text-tertiary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "+6"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "fFSNG",
-                                      "name": "Tick 0",
-                                      "fill": "$text-secondary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "0"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "Rjd2E",
-                                      "name": "Tick -12",
-                                      "fill": "$text-tertiary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "-12"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "n7I7t",
-                                      "name": "Tick -24",
-                                      "fill": "$text-tertiary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "-24"
-                                    },
-                                    {
-                                      "type": "text",
-                                      "id": "p6Hy4",
-                                      "name": "Tick -∞",
-                                      "fill": "$text-tertiary",
-                                      "fontFamily": "$font-ui",
-                                      "fontSize": 10,
-                                      "fontWeight": "normal",
-                                      "content": "-∞"
+                                      "type": "frame",
+                                      "id": "pRO5m",
+                                      "x": 0,
+                                      "y": 50,
+                                      "name": "Salidas Shared dB Scale Marks",
+                                      "width": 24,
+                                      "height": 434,
+                                      "layout": "none",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "swXon",
+                                          "x": 0,
+                                          "y": 1,
+                                          "name": "Tick +12",
+                                          "width": 24,
+                                          "fill": "$accent-text",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "+12",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "LEwXF",
+                                          "x": 0,
+                                          "y": 84,
+                                          "name": "Tick +6",
+                                          "width": 24,
+                                          "fill": "$accent-text",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "+6",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "Lfcfp",
+                                          "x": 0,
+                                          "y": 168,
+                                          "name": "Tick 0",
+                                          "width": 24,
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "600",
+                                          "textAlign": "right",
+                                          "content": "0",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "oS6XP",
+                                          "x": 0,
+                                          "y": 294,
+                                          "name": "Tick -12",
+                                          "width": 24,
+                                          "fill": "$text-tertiary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "-12",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "I5YMn",
+                                          "x": 0,
+                                          "y": 358,
+                                          "name": "Tick -24",
+                                          "width": 24,
+                                          "fill": "$text-tertiary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "-24",
+                                          "textGrowth": "fixed-width"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "QcXI9",
+                                          "x": 0,
+                                          "y": 416,
+                                          "name": "Tick -∞",
+                                          "width": 24,
+                                          "fill": "$text-tertiary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 10,
+                                          "fontWeight": "normal",
+                                          "textAlign": "right",
+                                          "content": "-∞",
+                                          "textGrowth": "fixed-width"
+                                        }
+                                      ]
                                     }
                                   ]
                                 },
@@ -19637,6 +20870,16 @@
                                           "children": [
                                             {
                                               "type": "rectangle",
+                                              "id": "ZwzCP",
+                                              "x": 2,
+                                              "y": 168,
+                                              "name": "A1 Slider Slot Unity 0dB Tick",
+                                              "width": 16,
+                                              "height": 1,
+                                              "fill": "$stroke-control"
+                                            },
+                                            {
+                                              "type": "rectangle",
                                               "id": "C73sJW",
                                               "x": 8,
                                               "y": 0,
@@ -19650,10 +20893,10 @@
                                               "type": "rectangle",
                                               "id": "rIgi7",
                                               "x": 8,
-                                              "y": 101,
+                                              "y": 112,
                                               "name": "A1 Fill",
                                               "width": 4,
-                                              "height": 320,
+                                              "height": 309,
                                               "fill": "$accent",
                                               "cornerRadius": 2
                                             },
@@ -19661,7 +20904,7 @@
                                               "type": "frame",
                                               "id": "XJtjY",
                                               "x": 1,
-                                              "y": 92,
+                                              "y": 103,
                                               "name": "A1 Thumb",
                                               "width": 18,
                                               "height": 18,
@@ -19744,11 +20987,11 @@
                                       "type": "text",
                                       "id": "qy86B",
                                       "name": "A1 dB",
-                                      "fill": "$text-secondary",
+                                      "fill": "$accent-text",
                                       "fontFamily": "$font-ui",
                                       "fontSize": 11.5,
-                                      "fontWeight": "500",
-                                      "content": "-2 dB"
+                                      "fontWeight": "600",
+                                      "content": "+4 dB"
                                     },
                                     {
                                       "type": "frame",
@@ -19895,6 +21138,16 @@
                                           "children": [
                                             {
                                               "type": "rectangle",
+                                              "id": "hhivO",
+                                              "x": 2,
+                                              "y": 168,
+                                              "name": "A2 Slider Slot Unity 0dB Tick",
+                                              "width": 16,
+                                              "height": 1,
+                                              "fill": "$stroke-control"
+                                            },
+                                            {
+                                              "type": "rectangle",
                                               "id": "ZD2gH",
                                               "x": 8,
                                               "y": 0,
@@ -19908,10 +21161,10 @@
                                               "type": "rectangle",
                                               "id": "y3xl4e",
                                               "x": 8,
-                                              "y": 232,
+                                              "y": 278,
                                               "name": "A2 Fill",
                                               "width": 4,
-                                              "height": 189,
+                                              "height": 143,
                                               "fill": "$text-tertiary",
                                               "cornerRadius": 2
                                             },
@@ -19919,7 +21172,7 @@
                                               "type": "frame",
                                               "id": "qMD7m",
                                               "x": 1,
-                                              "y": 223,
+                                              "y": 269,
                                               "name": "A2 Thumb",
                                               "width": 18,
                                               "height": 18,
@@ -20153,6 +21406,16 @@
                                           "children": [
                                             {
                                               "type": "rectangle",
+                                              "id": "mXICX",
+                                              "x": 2,
+                                              "y": 168,
+                                              "name": "B1 Slider Slot Unity 0dB Tick",
+                                              "width": 16,
+                                              "height": 1,
+                                              "fill": "$stroke-control"
+                                            },
+                                            {
+                                              "type": "rectangle",
                                               "id": "TdG87",
                                               "x": 8,
                                               "y": 0,
@@ -20166,10 +21429,10 @@
                                               "type": "rectangle",
                                               "id": "eJIhv",
                                               "x": 8,
-                                              "y": 75,
+                                              "y": 186,
                                               "name": "B1 Fill",
                                               "width": 4,
-                                              "height": 346,
+                                              "height": 235,
                                               "fill": "$accent",
                                               "cornerRadius": 2
                                             },
@@ -20177,7 +21440,7 @@
                                               "type": "frame",
                                               "id": "jG2FX",
                                               "x": 1,
-                                              "y": 66,
+                                              "y": 177,
                                               "name": "B1 Thumb",
                                               "width": 18,
                                               "height": 18,
@@ -20328,6 +21591,374 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "frame",
+              "id": "FuSeV",
+              "x": 682,
+              "y": 468,
+              "name": "Console Gain Context Flyout",
+              "width": 248,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "#00000073",
+                "offset": {
+                  "x": 0,
+                  "y": 8
+                },
+                "blur": 24
+              },
+              "stroke": "$stroke-card",
+              "strokeWidth": 1,
+              "fill": "$bg-flyout",
+              "cornerRadius": 8,
+              "layout": "vertical",
+              "gap": 10,
+              "padding": 12,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "byuny",
+                  "name": "Console Gain Header",
+                  "width": "fill_container",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "aapOz",
+                      "name": "Console Gain Title",
+                      "fill": "$text-primary",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "Ganancia · Discord"
+                    },
+                    {
+                      "type": "text",
+                      "id": "k1jrf",
+                      "name": "Console Gain Value",
+                      "fill": "$accent-text",
+                      "fontFamily": "$font-ui",
+                      "fontSize": 12,
+                      "fontWeight": "600",
+                      "content": "+6,0 dB"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Ps7Bn",
+                  "name": "Console Gain Slider Group",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "A8wn4",
+                      "name": "Console Gain Track Wrap",
+                      "width": 224,
+                      "height": 14,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "rectangle",
+                          "id": "jM0RS",
+                          "x": 0,
+                          "y": 5,
+                          "name": "Console Gain Track Bg",
+                          "width": 224,
+                          "height": 4,
+                          "fill": "$meter-track",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "Y6k5N3",
+                          "x": 0,
+                          "y": 5,
+                          "name": "Console Gain Track Fill",
+                          "width": 112,
+                          "height": 4,
+                          "fill": "$accent",
+                          "cornerRadius": 2
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "I2AZ7",
+                          "x": 105,
+                          "y": 0,
+                          "name": "Console Gain Thumb Outer",
+                          "width": 14,
+                          "height": 14,
+                          "stroke": "$stroke-control",
+                          "strokeWidth": 1,
+                          "fill": "$bg-card"
+                        },
+                        {
+                          "type": "ellipse",
+                          "id": "u7Qilo",
+                          "x": 108.5,
+                          "y": 3.5,
+                          "name": "Console Gain Thumb Inner",
+                          "width": 7,
+                          "height": 7,
+                          "fill": "$accent"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UVopK",
+                      "name": "Console Gain Scale Row",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "FwdZw",
+                          "name": "Console Tick 0",
+                          "fill": "$text-tertiary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "0 dB"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Q59N2I",
+                          "name": "Console Tick 6",
+                          "fill": "$text-tertiary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "+6 dB"
+                        },
+                        {
+                          "type": "text",
+                          "id": "S3gWgF",
+                          "name": "Console Tick 12",
+                          "fill": "$text-tertiary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 10,
+                          "fontWeight": "normal",
+                          "content": "+12 dB"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "FEIuj",
+                  "name": "Console Gain Presets Row",
+                  "width": "fill_container",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "aiMq7",
+                      "name": "Console Gain Preset 0 dB",
+                      "width": "fill_container",
+                      "height": 26,
+                      "stroke": "$stroke-control",
+                      "strokeWidth": 1,
+                      "fill": "$bg-control",
+                      "cornerRadius": 4,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "hSqH5",
+                          "name": "Console Gain Preset 0 dB Label",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "0 dB"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "c9jubB",
+                      "name": "Console Gain Preset +3 dB",
+                      "width": "fill_container",
+                      "height": 26,
+                      "stroke": "$stroke-control",
+                      "strokeWidth": 1,
+                      "fill": "$bg-control",
+                      "cornerRadius": 4,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "l1d80y",
+                          "name": "Console Gain Preset +3 dB Label",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "+3 dB"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "i0YSt",
+                      "name": "Console Gain Preset +6 dB",
+                      "width": "fill_container",
+                      "height": 26,
+                      "fill": "$accent",
+                      "cornerRadius": 4,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "bRS74",
+                          "name": "Console Gain Preset +6 dB Label",
+                          "fill": "$text-on-accent",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11,
+                          "fontWeight": "600",
+                          "content": "+6 dB"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "f0Um1r",
+                      "name": "Console Gain Preset +12 dB",
+                      "width": "fill_container",
+                      "height": 26,
+                      "stroke": "$stroke-control",
+                      "strokeWidth": 1,
+                      "fill": "$bg-control",
+                      "cornerRadius": 4,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "LxxLW",
+                          "name": "Console Gain Preset +12 dB Label",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 11,
+                          "fontWeight": "normal",
+                          "content": "+12 dB"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "rectangle",
+                  "id": "F9RGe3",
+                  "name": "Console Gain Divider",
+                  "width": "fill_container",
+                  "height": 1,
+                  "fill": "$stroke-divider"
+                },
+                {
+                  "type": "frame",
+                  "id": "wID2S",
+                  "name": "Console Gain Menu Actions",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "l3qU1",
+                      "name": "Reset Gain Action",
+                      "width": "fill_container",
+                      "height": 28,
+                      "cornerRadius": 4,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        8
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "i6PR4",
+                          "name": "Reset Gain Action Icon",
+                          "width": 13,
+                          "height": 13,
+                          "library": "lucide",
+                          "icon": "rotate-ccw",
+                          "fill": "$text-secondary"
+                        },
+                        {
+                          "type": "text",
+                          "id": "AacUt",
+                          "name": "Reset Gain Action Label",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "Restablecer a 0 dB"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "GRvov",
+                      "name": "Mute Channel Action",
+                      "width": "fill_container",
+                      "height": 28,
+                      "cornerRadius": 4,
+                      "gap": 8,
+                      "padding": [
+                        0,
+                        8
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "gcDGm",
+                          "name": "Mute Channel Action Icon",
+                          "width": 13,
+                          "height": 13,
+                          "library": "lucide",
+                          "icon": "volume-x",
+                          "fill": "$text-secondary"
+                        },
+                        {
+                          "type": "text",
+                          "id": "pNFxY",
+                          "name": "Mute Channel Action Label",
+                          "fill": "$text-primary",
+                          "fontFamily": "$font-ui",
+                          "fontSize": 12,
+                          "fontWeight": "normal",
+                          "content": "Silenciar canal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "j0vJx",
+                  "name": "Console Gain Limiter Note",
+                  "fill": "$text-tertiary",
+                  "fontFamily": "$font-ui",
+                  "fontSize": 11,
+                  "fontWeight": "normal",
+                  "content": "Limitador suave activo"
+                }
+              ]
             }
           ]
         },
@@ -20341,7 +21972,7 @@
             "mode": "dark"
           },
           "width": 1280,
-          "height": 1060,
+          "height": 1132,
           "fill": "$bg-window",
           "layout": "vertical",
           "clip": true,
@@ -20508,14 +22139,14 @@
               "id": "PXKlq",
               "name": "Ajustes Body",
               "width": "fill_container",
-              "height": "fill_container",
+              "height": 1088,
               "children": [
                 {
                   "type": "frame",
                   "id": "eNSNy",
                   "name": "NavigationView Pane",
                   "width": 240,
-                  "height": "fill_container",
+                  "height": 1088,
                   "fill": "$bg-sidebar",
                   "layout": "vertical",
                   "gap": 8,
@@ -20833,7 +22464,7 @@
                   "id": "VTdON",
                   "name": "Ajustes Content",
                   "width": "fill_container",
-                  "height": "fill_container",
+                  "height": 1088,
                   "layout": "vertical",
                   "gap": 16,
                   "padding": [
@@ -21278,6 +22909,111 @@
                                           "width": 12,
                                           "height": 12,
                                           "fill": "$text-on-accent"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "frame",
+                              "id": "PTc3M",
+                              "name": "Amplificación de ganancia (+dB) Card",
+                              "width": "fill_container",
+                              "height": 68,
+                              "stroke": "$stroke-card",
+                              "strokeWidth": 1,
+                              "fill": "$bg-card",
+                              "cornerRadius": 8,
+                              "padding": [
+                                0,
+                                18
+                              ],
+                              "justifyContent": "space_between",
+                              "alignItems": "center",
+                              "children": [
+                                {
+                                  "type": "frame",
+                                  "id": "Vwqws",
+                                  "name": "Amplificación de ganancia (+dB) Left",
+                                  "gap": 14,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "eeaJl",
+                                      "name": "Amplificación de ganancia (+dB) Text",
+                                      "layout": "vertical",
+                                      "gap": 2,
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "n9Hga",
+                                          "name": "Amplificación de ganancia (+dB) Title",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 14,
+                                          "fontWeight": "500",
+                                          "content": "Amplificación de ganancia (+dB)"
+                                        },
+                                        {
+                                          "type": "text",
+                                          "id": "W89go",
+                                          "name": "Amplificación de ganancia (+dB) Desc",
+                                          "fill": "$text-secondary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 12,
+                                          "fontWeight": "normal",
+                                          "content": "Motor híbrido (DSP con limitador suave + Equalizer APO) · Hasta +12 dB"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "frame",
+                                  "id": "eC3t6",
+                                  "name": "Amplificación de ganancia (+dB) Actions",
+                                  "gap": 12,
+                                  "alignItems": "center",
+                                  "children": [
+                                    {
+                                      "type": "frame",
+                                      "id": "xwggg",
+                                      "name": "Automático (DSP + APO) Combo",
+                                      "width": 220,
+                                      "height": 32,
+                                      "stroke": "$stroke-control",
+                                      "strokeWidth": 1,
+                                      "fill": "$bg-control",
+                                      "cornerRadius": 4,
+                                      "padding": [
+                                        0,
+                                        12
+                                      ],
+                                      "justifyContent": "space_between",
+                                      "alignItems": "center",
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "id": "IULjI",
+                                          "name": "Automático (DSP + APO) Value",
+                                          "fill": "$text-primary",
+                                          "fontFamily": "$font-ui",
+                                          "fontSize": 13,
+                                          "fontWeight": "normal",
+                                          "content": "Automático (DSP + APO)"
+                                        },
+                                        {
+                                          "type": "icon",
+                                          "id": "n1kjt",
+                                          "name": "Automático (DSP + APO) Chevron",
+                                          "width": 12,
+                                          "height": 12,
+                                          "library": "lucide",
+                                          "icon": "chevron-down",
+                                          "fill": "$text-secondary"
                                         }
                                       ]
                                     }
@@ -22006,7 +23742,7 @@
           "type": "frame",
           "id": "dzJgb",
           "x": 1360,
-          "y": 2020,
+          "y": 2092,
           "name": "Actualizaciones (Estados)",
           "theme": {
             "mode": "dark"

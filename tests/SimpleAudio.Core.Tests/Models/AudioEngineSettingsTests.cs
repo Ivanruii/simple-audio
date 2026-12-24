@@ -20,6 +20,7 @@ public sealed class AudioEngineSettingsTests
         Assert.Equal(256, settings.BufferSizeSamples);
         Assert.False(settings.IsAdvancedMixerMode);
         Assert.True(settings.AutoCheckForUpdates);
+        Assert.Equal(GainBoostBackendMode.Automatic, settings.GainBoostMode);
         Assert.InRange(settings.NominalLatencyMilliseconds, 5.33, 5.34);
     }
 

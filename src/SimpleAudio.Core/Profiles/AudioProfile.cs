@@ -40,7 +40,8 @@ public sealed record AudioProfile
                 output.Id,
                 output.Volume.Percent,
                 output.IsMuted,
-                output.IsEnabled));
+                output.IsEnabled,
+                output.GainBoost.Decibels));
         }
 
         List<SourceProfileEntry> sourceEntries = new(snapshot.Sources.Count);
@@ -52,7 +53,8 @@ public sealed record AudioProfile
                 source.Volume.Percent,
                 source.IsMuted,
                 source.IsDirectMonitoringEnabled,
-                routedOutputs));
+                routedOutputs,
+                source.GainBoost.Decibels));
         }
 
         string resolvedIcon = string.IsNullOrWhiteSpace(iconGlyph)
@@ -77,11 +79,13 @@ public sealed record OutputProfileEntry(
     OutputBusId BusId,
     int VolumePercent,
     bool IsMuted,
-    bool IsEnabled);
+    bool IsEnabled,
+    float GainBoostDecibels = GainBoost.MinDecibels);
 
 public sealed record SourceProfileEntry(
     SourceId SourceId,
     int VolumePercent,
     bool IsMuted,
     bool IsDirectMonitoringEnabled,
-    IReadOnlyList<OutputBusId> RoutedOutputs);
+    IReadOnlyList<OutputBusId> RoutedOutputs,
+    float GainBoostDecibels = GainBoost.MinDecibels);

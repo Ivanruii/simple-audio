@@ -145,6 +145,7 @@ public sealed class RoutingSnapshot
 
         AudioSource source = _sourcesById[sourceId];
         OutputBus output = _outputsById[outputId];
-        return source.Volume.LinearGain * output.Volume.LinearGain;
+        return ChannelGainMath.ComputeEffectiveLinearGain(source.Volume, source.GainBoost) *
+            ChannelGainMath.ComputeEffectiveLinearGain(output.Volume, output.GainBoost);
     }
 }

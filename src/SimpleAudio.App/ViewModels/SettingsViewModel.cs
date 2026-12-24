@@ -20,6 +20,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     private const int ClockSyncSoftIndex = 0;
     private const int ClockSyncStrictIndex = 1;
 
+    private const int GainBoostAutoIndex = 0;
+    private const int GainBoostDspOnlyIndex = 1;
+    private const int GainBoostApoOnlyIndex = 2;
+
     private const string SampleRate44100Label = "44 100 Hz";
     private const string SampleRate48000Label = "48 000 Hz (Recomendado)";
     private const string SampleRate96000Label = "96 000 Hz";
@@ -30,6 +34,14 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private const string ClockSyncSoftLabel = "Automática (Suave)";
     private const string ClockSyncStrictLabel = "Estricta";
+
+    private const string GainBoostAutoLabel = "Automático (DSP + APO)";
+    private const string GainBoostDspOnlyLabel = "Solo DSP (Puentes / Virtual)";
+    private const string GainBoostApoOnlyLabel = "Solo Equalizer APO";
+
+    private const string DefaultGainBoostDescription = "Motor híbrido (DSP con limitador suave + Equalizer APO) · Hasta +12 dB";
+    private const string ApoDetectedGainBoostDescription = "Equalizer APO detectado · Amplificación directa + DSP con limitador suave hasta +12 dB";
+    private const string ApoMissingGainBoostDescription = "Equalizer APO no detectado · Usará DSP con limitador suave en puentes y canales compatibles";
 
     private const string DefaultStatusDescription = "Funcionando correctamente · 0 cortes detectados";
     private const string RestartingStatusDescription = "Reiniciando motor de audio...";
@@ -94,6 +106,13 @@ public sealed partial class SettingsViewModel : ObservableObject
         ClockSyncStrictLabel,
     ];
 
+    public IReadOnlyList<string> GainBoostModeOptions { get; } =
+    [
+        GainBoostAutoLabel,
+        GainBoostDspOnlyLabel,
+        GainBoostApoOnlyLabel,
+    ];
+
     [ObservableProperty]
     public partial int SelectedSampleRateIndex { get; set; }
 
@@ -102,6 +121,12 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty]
     public partial int SelectedClockSyncIndex { get; set; }
+
+    [ObservableProperty]
+    public partial int SelectedGainBoostModeIndex { get; set; }
+
+    [ObservableProperty]
+    public partial string GainBoostDescription { get; set; }
 
     [ObservableProperty]
     public partial bool AutoReconnectUsb { get; set; }
@@ -186,6 +211,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _uiDispatcher = uiDispatcher;
 
         EngineStatusDescription = DefaultStatusDescription;
+        GainBoostDescription = DefaultGainBoostDescription;
         UpdateHeader = UpToDateHeader;
         UpdateDescription = EmptyText;
         UpdateIconGlyph = CompletedGlyph;
@@ -203,6 +229,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     partial void OnSelectedSampleRateIndexChanged(int value) => PushSettings();
     partial void OnSelectedBufferSizeIndexChanged(int value) => PushSettings();
     partial void OnSelectedClockSyncIndexChanged(int value) => PushSettings();
+    partial void OnSelectedGainBoostModeIndexChanged(int value) => PushSettings();
     partial void OnAutoReconnectUsbChanged(bool value) => PushSettings();
 
     partial void OnLaunchOnStartupMinimizedChanged(bool value)
@@ -289,6 +316,12 @@ public sealed partial class SettingsViewModel : ObservableObject
             SelectedClockSyncIndex = settings.ClockSyncMode == ClockSyncMode.Strict
                 ? ClockSyncStrictIndex
                 : ClockSyncSoftIndex;
+            SelectedGainBoostModeIndex = settings.GainBoostMode switch
+            {
+                GainBoostBackendMode.DspOnly => GainBoostDspOnlyIndex,
+                GainBoostBackendMode.EqualizerApoOnly => GainBoostApoOnlyIndex,
+                _ => GainBoostAutoIndex,
+            };
             AutoReconnectUsb = settings.AutoReconnectUsb;
             LaunchOnStartupMinimized = _startupRegistration.IsRegistered();
             ShowLevelMeters = settings.ShowLevelMeters;
@@ -322,6 +355,13 @@ public sealed partial class SettingsViewModel : ObservableObject
             _ => AudioEngineSettings.BufferSize256Samples,
         };
 
+        GainBoostBackendMode gainBoostMode = SelectedGainBoostModeIndex switch
+        {
+            GainBoostDspOnlyIndex => GainBoostBackendMode.DspOnly,
+            GainBoostApoOnlyIndex => GainBoostBackendMode.EqualizerApoOnly,
+            _ => GainBoostBackendMode.Automatic,
+        };
+
         AudioEngineSettings next = new()
         {
             SampleRateHz = sampleRate,
@@ -332,6 +372,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             ShowLevelMeters = ShowLevelMeters,
             IsAdvancedMixerMode = IsAdvancedMixerMode,
             AutoCheckForUpdates = AutoCheckForUpdates,
+            GainBoostMode = gainBoostMode,
         };
 
         _ = _settingsCoordinator.UpdateSettingsAsync(next);
@@ -346,6 +387,9 @@ public sealed partial class SettingsViewModel : ObservableObject
             EngineHealthState.Stopped => StoppedStatusDescription,
             _ => $"{RunningStatusPrefix}{telemetry.DropoutCount}{RunningStatusSuffix}",
         };
+        GainBoostDescription = telemetry.IsEqualizerApoAvailable
+            ? ApoDetectedGainBoostDescription
+            : ApoMissingGainBoostDescription;
     }
 
     private void ApplyUpdateState(AppUpdateState state)

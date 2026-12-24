@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using SimpleAudio.Audio.Windows.Clock;
+using SimpleAudio.Audio.Windows.Dsp;
 using SimpleAudio.Audio.Windows.Metering;
 using SimpleAudio.Audio.Windows.SystemIntegration;
 using SimpleAudio.Audio.Windows.Wasapi;
@@ -22,6 +23,7 @@ public static class WindowsAudioServiceCollectionExtensions
         services.AddSingleton<WasapiAudioSessionService>();
         services.AddSingleton<IAudioSessionService>(sp => sp.GetRequiredService<WasapiAudioSessionService>());
         services.AddSingleton<WindowsPerAppAudioRouter>();
+        services.AddSingleton<EqualizerApoGainBoostAdapter>();
 
         services.AddSingleton<WindowsAudioMeterFeed>();
         services.AddSingleton<IAudioMeterFeed>(sp => sp.GetRequiredService<WindowsAudioMeterFeed>());

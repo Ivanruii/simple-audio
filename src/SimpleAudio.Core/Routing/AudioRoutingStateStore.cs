@@ -94,6 +94,16 @@ public sealed class AudioRoutingStateStore : IRoutingController, IVolumeControll
     public OperationResult SetSourceVolume(SourceId sourceId, VolumeLevel volume) =>
         UpdateSource(sourceId, source => source.Volume == volume ? source : source with { Volume = volume });
 
+    public OperationResult SetSourceGainBoost(SourceId sourceId, GainBoost gainBoost) =>
+        UpdateSource(sourceId, source => source.GainBoost == gainBoost ? source : source with { GainBoost = gainBoost });
+
+    public OperationResult SetSourceVolumeAndBoost(SourceId sourceId, VolumeLevel volume, GainBoost gainBoost) =>
+        UpdateSource(
+            sourceId,
+            source => source.Volume == volume && source.GainBoost == gainBoost
+                ? source
+                : source with { Volume = volume, GainBoost = gainBoost });
+
     public OperationResult SetSourceMuted(SourceId sourceId, bool isMuted) =>
         UpdateSource(sourceId, source => source.IsMuted == isMuted ? source : source with { IsMuted = isMuted });
 
@@ -107,9 +117,9 @@ public sealed class AudioRoutingStateStore : IRoutingController, IVolumeControll
     public OperationResult ResetSourceVolume(SourceId sourceId) =>
         UpdateSource(
             sourceId,
-            source => source.Volume == VolumeLevel.Full && !source.IsMuted
+            source => source.Volume == VolumeLevel.Full && source.GainBoost == GainBoost.None && !source.IsMuted
                 ? source
-                : source with { Volume = VolumeLevel.Full, IsMuted = false });
+                : source with { Volume = VolumeLevel.Full, GainBoost = GainBoost.None, IsMuted = false });
 
     public OperationResult SetSourceEnabled(SourceId sourceId, bool isEnabled) =>
         UpdateSource(
@@ -173,6 +183,23 @@ public sealed class AudioRoutingStateStore : IRoutingController, IVolumeControll
 
     public OperationResult SetOutputVolume(OutputBusId outputId, VolumeLevel volume) =>
         UpdateOutput(outputId, output => output.Volume == volume ? output : output with { Volume = volume });
+
+    public OperationResult SetOutputGainBoost(OutputBusId outputId, GainBoost gainBoost) =>
+        UpdateOutput(outputId, output => output.GainBoost == gainBoost ? output : output with { GainBoost = gainBoost });
+
+    public OperationResult SetOutputVolumeAndBoost(OutputBusId outputId, VolumeLevel volume, GainBoost gainBoost) =>
+        UpdateOutput(
+            outputId,
+            output => output.Volume == volume && output.GainBoost == gainBoost
+                ? output
+                : output with { Volume = volume, GainBoost = gainBoost });
+
+    public OperationResult ResetOutputVolume(OutputBusId outputId) =>
+        UpdateOutput(
+            outputId,
+            output => output.Volume == VolumeLevel.Full && output.GainBoost == GainBoost.None && !output.IsMuted
+                ? output
+                : output with { Volume = VolumeLevel.Full, GainBoost = GainBoost.None, IsMuted = false });
 
     public OperationResult SetOutputMuted(OutputBusId outputId, bool isMuted) =>
         UpdateOutput(outputId, output => output.IsMuted == isMuted ? output : output with { IsMuted = isMuted });
@@ -499,6 +526,7 @@ public sealed class AudioRoutingStateStore : IRoutingController, IVolumeControll
                     updated = updated with
                     {
                         Volume = VolumeLevel.FromPercent(entry.VolumePercent),
+                        GainBoost = GainBoost.FromDecibels(entry.GainBoostDecibels),
                         IsMuted = entry.IsMuted,
                         IsEnabled = entry.IsEnabled,
                     };
@@ -524,6 +552,7 @@ public sealed class AudioRoutingStateStore : IRoutingController, IVolumeControll
                     nextSources.Add(source with
                     {
                         Volume = VolumeLevel.FromPercent(entry.VolumePercent),
+                        GainBoost = GainBoost.FromDecibels(entry.GainBoostDecibels),
                         IsMuted = entry.IsMuted,
                         IsSolo = false,
                         IsDirectMonitoringEnabled = entry.IsDirectMonitoringEnabled,

@@ -57,3 +57,10 @@ public enum DeviceFilterKind
     Inputs = 2,
     VirtualChannels = 3,
 }
+
+public enum GainBoostBackendMode
+{
+    Automatic = 0,
+    DspOnly = 1,
+    EqualizerApoOnly = 2,
+}

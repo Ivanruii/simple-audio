@@ -14,17 +14,51 @@ public sealed class SmoothGainRampTests
     }
 
     [Fact]
-    public void SetTarget_ClampsValuesToUnitRange()
+    public void SetTarget_ClampsValuesToMaxBoostHeadroom()
     {
         // Arrange
-        SmoothGainRamp ramp = new(48_000);
+        SmoothGainRamp ramp = new(48_000, maxGain: 4.0f);
 
         // Act & Assert
-        ramp.SetTarget(2.5f);
-        Assert.Equal(1.0f, ramp.TargetGain);
+        ramp.SetTarget(10.0f);
+        Assert.Equal(4.0f, ramp.TargetGain);
 
         ramp.SetTarget(-0.75f);
         Assert.Equal(0.0f, ramp.TargetGain);
+
+        ramp.SetTarget(float.NaN);
+        Assert.Equal(0.0f, ramp.TargetGain);
+    }
+
+    [Fact]
+    public void SoftLimitSample_LeavesHeadroomTransparentAndBoundsHotPeaks()
+    {
+        // Act & Assert: transparent below threshold
+        Assert.Equal(0.5f, SmoothGainRamp.SoftLimitSample(0.5f));
+        Assert.Equal(-0.85f, SmoothGainRamp.SoftLimitSample(-0.85f));
+
+        // Hot positive & negative peaks stay smoothly bounded inside (-1, 1)
+        float limitedPositive = SmoothGainRamp.SoftLimitSample(3.5f);
+        float limitedNegative = SmoothGainRamp.SoftLimitSample(-3.5f);
+        Assert.InRange(limitedPositive, SmoothGainRamp.SoftLimitThreshold, 0.9999f);
+        Assert.InRange(limitedNegative, -0.9999f, -SmoothGainRamp.SoftLimitThreshold);
+    }
+
+    [Fact]
+    public void ApplyInPlace_WhenBoostedAboveUnity_AmplifiesAndSoftLimitsWithoutHardClipping()
+    {
+        // Arrange: +6 dB (~2x) applied to quiet (0.2) and hot (0.8) stereo samples
+        SmoothGainRamp ramp = new(48_000, rampMilliseconds: 10.0, initialGain: 2.0f);
+        float[] samples = [0.2f, -0.2f, 0.8f, -0.8f];
+
+        // Act
+        ramp.ApplyInPlace(samples, channelCount: 2);
+
+        // Assert: quiet sample doubles cleanly; hot sample compresses smoothly below 1.0
+        Assert.Equal(0.4f, samples[0], precision: 4);
+        Assert.Equal(-0.4f, samples[1], precision: 4);
+        Assert.InRange(samples[2], SmoothGainRamp.SoftLimitThreshold, 0.9999f);
+        Assert.InRange(samples[3], -0.9999f, -SmoothGainRamp.SoftLimitThreshold);
     }
 
     [Fact]

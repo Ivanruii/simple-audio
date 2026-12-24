@@ -51,6 +51,7 @@ public sealed class JsonFileSettingsStoreTests : IDisposable
             ShowLevelMeters = false,
             IsAdvancedMixerMode = true,
             AutoCheckForUpdates = false,
+            GainBoostMode = GainBoostBackendMode.DspOnly,
         };
 
         // Act
@@ -90,6 +91,7 @@ public sealed class JsonFileSettingsStoreTests : IDisposable
         Assert.True(result.IsSuccess);
         Assert.NotNull(result.Value);
         Assert.True(result.Value.AutoCheckForUpdates);
+        Assert.Equal(GainBoostBackendMode.Automatic, result.Value.GainBoostMode);
     }
 
     [Fact]

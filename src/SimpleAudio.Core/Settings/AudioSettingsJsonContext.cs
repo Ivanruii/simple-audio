@@ -12,7 +12,8 @@ internal sealed record AudioEngineSettingsDto(
     bool LaunchOnStartupMinimized,
     bool ShowLevelMeters,
     bool IsAdvancedMixerMode,
-    bool? AutoCheckForUpdates = null);
+    bool? AutoCheckForUpdates = null,
+    GainBoostBackendMode? GainBoostMode = null);
 
 [JsonSourceGenerationOptions(
     WriteIndented = true,

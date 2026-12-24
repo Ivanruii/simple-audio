@@ -1,7 +1,10 @@
+using SimpleAudio.Core.Models;
+
 namespace SimpleAudio.Core.Audio;
 
 /// <summary>
-/// Click-free linear gain smoother for real-time audio callbacks (zero allocations, lock-free target updates).
+/// Click-free linear gain smoother with positive boost headroom and a transparent soft-clipping limiter
+/// for real-time audio callbacks (zero allocations, lock-free target updates).
 /// </summary>
 public sealed class SmoothGainRamp
 {
@@ -9,6 +12,10 @@ public sealed class SmoothGainRamp
     public const float SilentGain = 0.0f;
     public const float UnityGain = 1.0f;
     public const int DefaultChannelCount = 2;
+    public const float SoftLimitThreshold = 0.90f;
+    public const float SoftLimitHeadroom = 0.099f;
+
+    public static readonly float DefaultMaxGain = GainBoost.MaxLinearGain * GainBoost.MaxLinearGain;
 
     private const int MinimumSampleRateExclusive = 0;
     private const int MinimumRampSamples = 1;
@@ -17,16 +24,19 @@ public sealed class SmoothGainRamp
     private const double MillisecondsPerSecond = 1000.0;
     private const float GainConvergenceEpsilon = 1e-5f;
     private const float ZeroDelta = 0.0f;
+    private const float ZeroSample = 0.0f;
     private const int StartIndex = 0;
 
     private readonly int _rampSamples;
+    private readonly float _maxGain;
     private float _currentGain;
     private float _targetGain;
 
     public SmoothGainRamp(
         int sampleRateHz,
         double rampMilliseconds = DefaultRampMilliseconds,
-        float initialGain = UnityGain)
+        float initialGain = UnityGain,
+        float maxGain = float.NaN)
     {
         if (sampleRateHz <= MinimumSampleRateExclusive)
         {
@@ -35,7 +45,8 @@ public sealed class SmoothGainRamp
 
         double clampedRampMs = Math.Max(MinimumRampMilliseconds, rampMilliseconds);
         _rampSamples = Math.Max(MinimumRampSamples, (int)Math.Round(sampleRateHz * clampedRampMs / MillisecondsPerSecond));
-        float clampedGain = Math.Clamp(initialGain, SilentGain, UnityGain);
+        _maxGain = float.IsNaN(maxGain) ? DefaultMaxGain : Math.Max(UnityGain, maxGain);
+        float clampedGain = Math.Clamp(initialGain, SilentGain, _maxGain);
         _currentGain = clampedGain;
         _targetGain = clampedGain;
     }
@@ -44,13 +55,33 @@ public sealed class SmoothGainRamp
 
     public float TargetGain => Volatile.Read(ref _targetGain);
 
+    public float MaxGain => _maxGain;
+
     public void SetTarget(float targetGain)
     {
-        Volatile.Write(ref _targetGain, Math.Clamp(targetGain, SilentGain, UnityGain));
+        float safeTarget = float.IsNaN(targetGain) ? SilentGain : targetGain;
+        Volatile.Write(ref _targetGain, Math.Clamp(safeTarget, SilentGain, _maxGain));
+    }
+
+    /// <summary>
+    /// Transparent soft-knee limiter that leaves samples within [-0.90, 0.90] untouched and smoothly compresses peaks toward +/-0.999.
+    /// </summary>
+    public static float SoftLimitSample(float sample)
+    {
+        float magnitude = MathF.Abs(sample);
+        if (magnitude <= SoftLimitThreshold)
+        {
+            return sample;
+        }
+
+        float excess = (magnitude - SoftLimitThreshold) / SoftLimitHeadroom;
+        float limited = SoftLimitThreshold + (SoftLimitHeadroom * MathF.Tanh(excess));
+        return sample >= ZeroSample ? limited : -limited;
     }
 
     /// <summary>
     /// Applies smoothly ramped gain in-place across interleaved float samples without heap allocations.
+    /// Engages soft-clipping protection automatically whenever gain exceeds unity (1.0f).
     /// </summary>
     public void ApplyInPlace(Span<float> samples, int channelCount = DefaultChannelCount)
     {
@@ -79,6 +110,16 @@ public sealed class SmoothGainRamp
                 return;
             }
 
+            if (current > UnityGain)
+            {
+                for (int index = StartIndex; index < samples.Length; index++)
+                {
+                    samples[index] = SoftLimitSample(samples[index] * current);
+                }
+
+                return;
+            }
+
             for (int index = StartIndex; index < samples.Length; index++)
             {
                 samples[index] *= current;
@@ -87,7 +128,8 @@ public sealed class SmoothGainRamp
             return;
         }
 
-        float stepPerFrame = UnityGain / _rampSamples;
+        float stepScale = MathF.Max(UnityGain, MathF.Max(current, target));
+        float stepPerFrame = stepScale / _rampSamples;
         int frameCount = samples.Length / channels;
 
         for (int frame = StartIndex; frame < frameCount; frame++)
@@ -102,10 +144,12 @@ public sealed class SmoothGainRamp
                 current += delta > ZeroDelta ? stepPerFrame : -stepPerFrame;
             }
 
+            bool applyLimiter = current > UnityGain;
             int offset = frame * channels;
             for (int channel = StartIndex; channel < channels; channel++)
             {
-                samples[offset + channel] *= current;
+                float scaled = samples[offset + channel] * current;
+                samples[offset + channel] = applyLimiter ? SoftLimitSample(scaled) : scaled;
             }
         }
 

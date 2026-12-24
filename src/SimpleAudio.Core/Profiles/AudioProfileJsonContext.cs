@@ -20,14 +20,16 @@ internal sealed record OutputProfileEntryDto(
     string BusId,
     int VolumePercent,
     bool IsMuted,
-    bool IsEnabled);
+    bool IsEnabled,
+    float? GainBoostDecibels = null);
 
 internal sealed record SourceProfileEntryDto(
     string SourceId,
     int VolumePercent,
     bool IsMuted,
     bool IsDirectMonitoringEnabled,
-    IReadOnlyList<string> RoutedOutputs);
+    IReadOnlyList<string> RoutedOutputs,
+    float? GainBoostDecibels = null);
 
 [JsonSourceGenerationOptions(
     WriteIndented = true,

@@ -401,4 +401,48 @@ public sealed class AudioRoutingStateStoreTests
         Assert.False(discord?.IsSolo);
         Assert.False(store.CurrentSnapshot.IsSourceEffectivelyMuted(s_spotifyId));
     }
+
+    [Fact]
+    public void SetGainBoost_AppliesPositiveMultiplierToEffectiveGainAndResetsCleanly()
+    {
+        // Arrange
+        AudioRoutingStateStore store = CreateSeededStore();
+        store.SetOutputVolume(OutputBusId.A1, VolumeLevel.Full);
+
+        // Act
+        OperationResult sourceBoostResult = store.SetSourceGainBoost(s_discordId, GainBoost.FromDecibels(6.0f));
+        OperationResult outputBoostResult = store.SetOutputGainBoost(OutputBusId.A1, GainBoost.FromDecibels(3.0f));
+        float combinedGain = store.CurrentSnapshot.GetEffectiveGainLinear(s_discordId, OutputBusId.A1);
+
+        OperationResult resetSource = store.ResetSourceVolume(s_discordId);
+        OperationResult resetOutput = store.ResetOutputVolume(OutputBusId.A1);
+        float resetGain = store.CurrentSnapshot.GetEffectiveGainLinear(s_discordId, OutputBusId.A1);
+
+        // Assert
+        Assert.True(sourceBoostResult.IsSuccess);
+        Assert.True(outputBoostResult.IsSuccess);
+        Assert.InRange(combinedGain, 2.81f, 2.83f); // +9 dB combined
+        Assert.True(resetSource.IsSuccess);
+        Assert.True(resetOutput.IsSuccess);
+        Assert.Equal(1.0f, resetGain, precision: 5);
+    }
+
+    [Fact]
+    public void SetVolumeAndBoost_UpdatesBothAtomicallyWithSingleNotification()
+    {
+        // Arrange
+        AudioRoutingStateStore store = CreateSeededStore();
+        int notifications = 0;
+        store.StateChanged += (_, _) => notifications++;
+
+        // Act
+        OperationResult result = store.SetSourceVolumeAndBoost(s_discordId, VolumeLevel.Full, GainBoost.FromDecibels(4.5f));
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.Equal(1, notifications);
+        Assert.True(store.CurrentSnapshot.TryGetSource(s_discordId, out AudioSource? discord));
+        Assert.Equal(VolumeLevel.Full, discord?.Volume);
+        Assert.Equal(4.5f, discord?.GainBoost.Decibels);
+    }
 }

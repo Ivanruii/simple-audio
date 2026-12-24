@@ -105,6 +105,7 @@ public sealed class JsonFileSettingsStore : ISettingsStore, IDisposable
                 ShowLevelMeters = dto.ShowLevelMeters,
                 IsAdvancedMixerMode = dto.IsAdvancedMixerMode,
                 AutoCheckForUpdates = dto.AutoCheckForUpdates ?? DefaultAutoCheckForUpdates,
+                GainBoostMode = dto.GainBoostMode ?? GainBoostBackendMode.Automatic,
             };
 
             OperationResult validation = settings.Validate();
@@ -158,7 +159,8 @@ public sealed class JsonFileSettingsStore : ISettingsStore, IDisposable
             settings.LaunchOnStartupMinimized,
             settings.ShowLevelMeters,
             settings.IsAdvancedMixerMode,
-            settings.AutoCheckForUpdates);
+            settings.AutoCheckForUpdates,
+            settings.GainBoostMode);
 
         string tempPath = $"{_filePath}.{Guid.NewGuid():N}{TempFileExtension}";
 

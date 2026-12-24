@@ -47,6 +47,7 @@ public sealed class JsonFileProfileStoreTests : IDisposable
                     DisplayName = "Headphones",
                     HardwareDeviceName = "Focusrite",
                     Volume = VolumeLevel.FromPercent(78),
+                    GainBoost = GainBoost.FromDecibels(4.0f),
                     IsMasterClock = true,
                 },
             ],
@@ -57,6 +58,7 @@ public sealed class JsonFileProfileStoreTests : IDisposable
                     DisplayName = "Mic",
                     Subtitle = "USB",
                     Volume = VolumeLevel.FromPercent(88),
+                    GainBoost = GainBoost.FromDecibels(6.0f),
                     IsDirectMonitoringEnabled = true,
                 },
             ],
@@ -87,7 +89,9 @@ public sealed class JsonFileProfileStoreTests : IDisposable
         Assert.Equal("Ctrl+Alt+1", loaded.Shortcut);
         Assert.Equal(OutputBusId.A1, loaded.MasterClockBusId);
         Assert.Equal(78, loaded.Outputs[0].VolumePercent);
+        Assert.Equal(4.0f, loaded.Outputs[0].GainBoostDecibels);
         Assert.Equal(88, loaded.Sources[0].VolumePercent);
+        Assert.Equal(6.0f, loaded.Sources[0].GainBoostDecibels);
         Assert.True(loaded.Sources[0].IsDirectMonitoringEnabled);
         Assert.Equal([OutputBusId.A1], loaded.Sources[0].RoutedOutputs);
     }
