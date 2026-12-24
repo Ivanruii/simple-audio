@@ -105,7 +105,6 @@ jobs:
         shell: pwsh
         run: |
           dotnet tool install -g vpk --version $env:VELOPACK_VERSION
-          vpk --version
 
       - name: Download previous release baseline for delta updates
         shell: pwsh
