@@ -96,7 +96,7 @@
           BorderThickness="1"
           CornerRadius="8"
           Command="{x:Bind ViewModel.HandleUpdateAlertCommand}"
-          Visibility="{x:Bind ViewModel.IsUpdateAlertVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+          Visibility="{x:Bind BoolToVisibility(ViewModel.IsUpdateAlertVisible), Mode=OneWay}"
           AutomationProperties.Name="Actualización disponible">
           <StackPanel Spacing="6">
             <Grid ColumnSpacing="8">
@@ -128,11 +128,11 @@
                 FontSize="12"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                 VerticalAlignment="Center"
-                Visibility="{x:Bind ViewModel.IsUpdateDownloading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                Visibility="{x:Bind BoolToVisibility(ViewModel.IsUpdateDownloading), Mode=OneWay}" />
             </Grid>
 
             <Grid
-              Visibility="{x:Bind ViewModel.IsUpdateDownloading, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+              Visibility="{x:Bind InverseBoolToVisibility(ViewModel.IsUpdateDownloading), Mode=OneWay}">
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -170,7 +170,7 @@
               Value="{x:Bind ViewModel.UpdateDownloadProgress, Mode=OneWay}"
               Height="3"
               HorizontalAlignment="Stretch"
-              Visibility="{x:Bind ViewModel.IsUpdateDownloading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+              Visibility="{x:Bind BoolToVisibility(ViewModel.IsUpdateDownloading), Mode=OneWay}" />
           </StackPanel>
         </Button>
       </NavigationView.PaneFooter>
