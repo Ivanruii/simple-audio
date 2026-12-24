@@ -4,6 +4,10 @@ All notable changes to SimpleAudio are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-12-24 (patch)
+
+- Fix WinUI 3 Program.cs entry point lambda discard for Release builds
+
 ## [0.1.1] - 2026-12-24 (patch)
 
 - Add Changesets-style automatic versioning, push/merge Git hooks, and chained Velopack releases
