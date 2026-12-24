@@ -4,6 +4,13 @@ All notable changes to SimpleAudio are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.4](https://github.com/Ivanruii/simple-audio/compare/v0.1.3...v0.1.4) (2026-12-24)
+
+
+### Bug Fixes
+
+* **app:** enable MSIX tooling so unpackaged publish includes the app PRI ([f785ffb](https://github.com/Ivanruii/simple-audio/commit/f785ffbc8450c9a283f392819904ddf59d8083c1))
+
 ## [0.1.3] - 2026-12-24 (patch)
 
 - Log detailed exception message, HResult, and inner exceptions on XAML load failures
