@@ -4,6 +4,13 @@ All notable changes to SimpleAudio are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.5](https://github.com/Ivanruii/simple-audio/compare/v0.1.4...v0.1.5) (2026-12-24)
+
+
+### Features
+
+* **app:** split mixer sources into inputs and applications sections ([486f979](https://github.com/Ivanruii/simple-audio/commit/486f9796a31524e35f5f14c7fc1a189a0459b64f))
+
 ## [0.1.4](https://github.com/Ivanruii/simple-audio/compare/v0.1.3...v0.1.4) (2026-12-24)
 
 
