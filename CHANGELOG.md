@@ -4,6 +4,13 @@ All notable changes to SimpleAudio are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.7](https://github.com/Ivanruii/simple-audio/compare/v0.1.6...v0.1.7) (2026-12-24)
+
+
+### Features
+
+* **app:** add in-app updates via Velopack and sidebar update alert ([#13](https://github.com/Ivanruii/simple-audio/issues/13)) ([e640081](https://github.com/Ivanruii/simple-audio/commit/e6400819940c2906f771fc71ce75945206741f37))
+
 ## [0.1.6](https://github.com/Ivanruii/simple-audio/compare/v0.1.5...v0.1.6) (2026-12-24)
 
 
