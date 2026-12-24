@@ -4,6 +4,18 @@ All notable changes to SimpleAudio are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.9](https://github.com/Ivanruii/simple-audio/compare/v0.1.8...v0.1.9) (2026-12-24)
+
+
+### Features
+
+* **app:** add dynamic tooltips for mixer mute and solo buttons ([#19](https://github.com/Ivanruii/simple-audio/issues/19)) ([769a2cc](https://github.com/Ivanruii/simple-audio/commit/769a2ccee95afeca38ed0744143be23db853137b))
+
+
+### Bug Fixes
+
+* **ci:** pass --repo to gh pr merge in release-please workflow ([#21](https://github.com/Ivanruii/simple-audio/issues/21)) ([325ffed](https://github.com/Ivanruii/simple-audio/commit/325ffed139727768e1b9943a4317634392e4e5b4))
+
 ## [0.1.8](https://github.com/Ivanruii/simple-audio/compare/v0.1.7...v0.1.8) (2026-12-24)
 
 
