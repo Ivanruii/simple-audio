@@ -10,11 +10,16 @@ public sealed partial class OutputBusItemViewModel : ObservableObject
 {
     private const int InitialRoutedSourceCount = 0;
     private const int SingularSourceCount = 1;
+    private const int ZeroRoundedDecibels = 0;
     private const double MutedMeterLevel = 0.0;
     private const double HertzPerKilohertz = 1000.0;
     private const string DisplayCultureName = "es-ES";
     private const string OneDecimalFormat = "0.0";
     private const string KilohertzFormat = "0.#";
+    private const string ZeroDecibelsText = "0,0 dB";
+    private const string ZeroCompactDecibelsText = "0 dB";
+    private const string NegativeInfinityDecibelsText = "-∞ dB";
+    private const string DecibelsUnitSuffix = " dB";
     private const string MetadataSeparator = " · ";
     private const string MasterClockSuffix = " · Reloj maestro";
     private const string SingularSourceLabel = "1 entrada";
@@ -54,6 +59,9 @@ public sealed partial class OutputBusItemViewModel : ObservableObject
     public partial string HardwareSubtitle { get; set; }
 
     [ObservableProperty]
+    public partial string HardwareDeviceName { get; set; }
+
+    [ObservableProperty]
     public partial string DeviceSpecs { get; set; }
 
     [ObservableProperty]
@@ -64,6 +72,12 @@ public sealed partial class OutputBusItemViewModel : ObservableObject
 
     [ObservableProperty]
     public partial double VolumeValue { get; set; }
+
+    [ObservableProperty]
+    public partial string DecibelsText { get; set; }
+
+    [ObservableProperty]
+    public partial string CompactDecibelsText { get; set; }
 
     [ObservableProperty]
     public partial bool IsMuted { get; set; }
@@ -102,6 +116,12 @@ public sealed partial class OutputBusItemViewModel : ObservableObject
     public partial double MeterLevel { get; set; }
 
     [ObservableProperty]
+    public partial double MeterLevelLeft { get; set; }
+
+    [ObservableProperty]
+    public partial double MeterLevelRight { get; set; }
+
+    [ObservableProperty]
     public partial bool IsClipping { get; set; }
 
     [ObservableProperty]
@@ -130,8 +150,11 @@ public sealed partial class OutputBusItemViewModel : ObservableObject
         DisplayName = string.Empty;
         Title = string.Empty;
         HardwareSubtitle = string.Empty;
+        HardwareDeviceName = string.Empty;
         DeviceSpecs = string.Empty;
         Glyph = HeadphonesGlyph;
+        DecibelsText = ZeroDecibelsText;
+        CompactDecibelsText = ZeroCompactDecibelsText;
         RoutedSourceCountLabel = string.Empty;
 
         SyncFromModel(
@@ -158,6 +181,7 @@ public sealed partial class OutputBusItemViewModel : ObservableObject
             Code = model.Id.Value;
             DisplayName = model.DisplayName;
             Title = $"{model.Id.Value}{MetadataSeparator}{model.DisplayName}";
+            HardwareDeviceName = model.HardwareDeviceName;
             HardwareSubtitle = model.IsMasterClock
                 ? $"{model.HardwareDeviceName}{MasterClockSuffix}"
                 : model.HardwareDeviceName;
@@ -169,6 +193,9 @@ public sealed partial class OutputBusItemViewModel : ObservableObject
             {
                 VolumeValue = model.Volume.Percent;
             }
+
+            DecibelsText = FormatDecibels(model.Volume);
+            CompactDecibelsText = FormatCompactDecibels(model.Volume);
 
             IsMuted = model.IsMuted;
             IsEffectivelyMuted = isEffectivelyMuted;
@@ -193,6 +220,8 @@ public sealed partial class OutputBusItemViewModel : ObservableObject
     public void UpdateMeter(MeterReading reading)
     {
         MeterLevel = IsEffectivelyMuted ? MutedMeterLevel : reading.PeakCombined;
+        MeterLevelLeft = IsEffectivelyMuted ? MutedMeterLevel : reading.PeakLeft;
+        MeterLevelRight = IsEffectivelyMuted ? MutedMeterLevel : reading.PeakRight;
         IsClipping = !IsEffectivelyMuted && reading.IsClipping;
     }
 
@@ -200,13 +229,16 @@ public sealed partial class OutputBusItemViewModel : ObservableObject
     {
         int rounded = Math.Clamp((int)Math.Round(value), VolumeLevel.MinPercent, VolumeLevel.MaxPercent);
         VolumePercent = rounded;
+        VolumeLevel level = VolumeLevel.FromPercent(rounded);
+        DecibelsText = FormatDecibels(level);
+        CompactDecibelsText = FormatCompactDecibels(level);
 
         if (_isSyncing)
         {
             return;
         }
 
-        _volumeController.SetOutputVolume(Id, VolumeLevel.FromPercent(rounded));
+        _volumeController.SetOutputVolume(Id, level);
     }
 
     partial void OnIsEnabledChanged(bool value)
@@ -230,6 +262,27 @@ public sealed partial class OutputBusItemViewModel : ObservableObject
 
     [RelayCommand]
     private void SetMasterClock() => _masterClockService.SetMasterClock(Id);
+
+    private static string FormatDecibels(VolumeLevel level)
+    {
+        if (float.IsNegativeInfinity(level.Decibels))
+        {
+            return NegativeInfinityDecibelsText;
+        }
+
+        return $"{level.Decibels.ToString(OneDecimalFormat, s_displayCulture)}{DecibelsUnitSuffix}";
+    }
+
+    private static string FormatCompactDecibels(VolumeLevel level)
+    {
+        if (float.IsNegativeInfinity(level.Decibels))
+        {
+            return NegativeInfinityDecibelsText;
+        }
+
+        int rounded = (int)MathF.Round(level.Decibels);
+        return rounded == ZeroRoundedDecibels ? ZeroCompactDecibelsText : $"{rounded}{DecibelsUnitSuffix}";
+    }
 
     private static string FormatSpecs(OutputBus model, int sampleRateHz)
     {

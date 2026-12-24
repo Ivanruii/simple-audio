@@ -18,7 +18,22 @@ public sealed class AudioEngineSettingsTests
         Assert.True(validation.IsSuccess);
         Assert.Equal(48_000, settings.SampleRateHz);
         Assert.Equal(256, settings.BufferSizeSamples);
+        Assert.False(settings.IsAdvancedMixerMode);
         Assert.InRange(settings.NominalLatencyMilliseconds, 5.33, 5.34);
+    }
+
+    [Fact]
+    public void IsAdvancedMixerMode_WhenEnabled_RemainsValid()
+    {
+        // Arrange
+        AudioEngineSettings settings = new() { IsAdvancedMixerMode = true };
+
+        // Act
+        OperationResult validation = settings.Validate();
+
+        // Assert
+        Assert.True(validation.IsSuccess);
+        Assert.True(settings.IsAdvancedMixerMode);
     }
 
     [Fact]

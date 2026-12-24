@@ -42,6 +42,7 @@ public sealed record AudioEngineSettings
     public bool AutoReconnectUsb { get; init; } = true;
     public bool LaunchOnStartupMinimized { get; init; } = true;
     public bool ShowLevelMeters { get; init; } = true;
+    public bool IsAdvancedMixerMode { get; init; }
 
     public double NominalLatencyMilliseconds =>
         SampleRateHz > MinimumSampleRateExclusive

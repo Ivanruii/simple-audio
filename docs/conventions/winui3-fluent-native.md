@@ -6,9 +6,11 @@ description: Strict MVVM, WinUI 3, XAML, and native Windows 11 (Fluent Design 2)
 
 ---
 
-## 1. Strict Native Windows 11 Visual Fidelity (Final Stitch Reference: `docs/stitch/final/`)
+## 1. Strict Native Windows 11 Visual Fidelity (Canonical Design: `docs/design/simple-audio.pen`)
 
-The UI must match the finalized Google Stitch screens under `docs/stitch/final/` and look **100% indistinguishable from a built-in Windows 11 app** (*Windows 11 Settings* and *Volume mixer*):
+**Design-first rule (mandatory):** Before implementing any task that touches the UI, layout, navigation, controls, or visual design, **first update [`docs/design/simple-audio.pen`](../design/simple-audio.pen)** (via pen.dev) and **wait for explicit user confirmation** before writing or modifying any application code.
+
+The UI must match the canonical pen.dev design file under [`docs/design/simple-audio.pen`](../design/simple-audio.pen) (migrated from `docs/stitch/final/` and kept aligned with the current app state) and look **100% indistinguishable from a built-in Windows 11 app** (*Windows 11 Settings* and *Volume mixer*):
 
 - **Zero external branding:** never place logos or third-party brand marks in the main window, sidebar, or system tray flyout.
 - **Native WinUI 3 TitleBar with centered search (no empty title bar strip):** `MainWindow` uses `ExtendsContentIntoTitleBar = true` with `MicaBackdrop` and the native WinUI 3 `TitleBar` layout:
@@ -16,12 +18,12 @@ The UI must match the finalized Google Stitch screens under `docs/stitch/final/`
   - Center: pill-shaped `AutoSuggestBox` search bar (`Buscar una configuración`) directly inside the title bar so zero top space is wasted.
   - Right: standard Windows `— ▢ ✕` caption buttons.
   - Below: left `NavigationView` (3 main items: `Mezclador`, `Dispositivos`, `Perfiles`, plus footer `Ajustes` / Settings tab) and main content pane.
-- **5 Approved Views (`docs/stitch/final/`):**
-  1. `mezclador_windows_11` — Header (`Mezclador`, telemetry `48 kHz · 256 muestras`, profile `ComboBox`), 3-column `Salidas` cards (`A1`, `A2`, `B1` with `Solo` + source count link), and separate `Entradas` (with `+ Añadir`) then `Aplicaciones` sections, each a `4px`-gap `SettingsExpander` stack with `A1`/`A2`/`B1` toggle buttons.
-  2. `dispositivos_windows_11` — Filter pills (`Todos`/`Salidas`/`Entradas`/`Canales virtuales`), grouped `Salidas` & `Entradas` `SettingsCard` rows (`Reloj maestro` tag, `Usar como maestro`, `ToggleSwitch`, chevron), and bottom `Estado del motor de audio` card (`Reiniciar motor`).
-  3. `perfiles_windows_11` — Primary accent `Guardar estado actual` button (dialog includes name, description, and Segoe Fluent Icons picker), and `Perfiles guardados` `SettingsCard` list (`Activo` / `Aplicar` / `...`) seeded with a single standard `Predeterminado` profile (no automatic process switching).
-  4. `motor_de_audio_windows_11` (hosted as the `Ajustes` / Settings tab) — `Motor de audio` (`Frecuencia de muestreo`, `Tamaño de búfer`, `Sincronización de reloj`, `Reconexión automática de USB`, `Estado del motor`) and `Sistema` (`Tema y colores` launching `ms-settings:colors`, `Iniciar con Windows`, `Mostrar medidores de nivel`).
-  5. `control_de_volumen_windows_11` — System tray Quick Sound Flyout anchored above the taskbar (profile `ComboBox` + expand/settings icons, `Salidas`, `Aplicaciones`, and footer with `Silenciar todo` + `Más opciones de volumen`).
+- **5 Approved Views (`docs/design/simple-audio.pen`):**
+  1. `Mezclador` — Header (`Mezclador`, telemetry `48 kHz · 256 muestras`, dual view-mode switcher between **Vista estándar** and **Mezclador (Avanzado)**, and profile `ComboBox` defaulting to `Predeterminado`). Standard view shows 3-column `Salidas` cards (`A1`, `A2`, `B1` with `Solo` + source count link), and separate `Entradas` (with `+ Añadir`) then `Aplicaciones` sections (`4px`-gap `SettingsExpander` stack with `A1`/`A2`/`B1` toggle buttons). Advanced console view shows 3 side-by-side panels (`Entradas`, `Aplicaciones`, `Salidas`) with vertical faders, shared dB scale, stereo L/R meters, `A1`/`A2`/`B1` route toggles, and per-strip Mute/`Solo`.
+  2. `Dispositivos` — Filter pills (`Todos`/`Salidas`/`Entradas`/`Canales virtuales`), grouped `Salidas` & `Entradas` `SettingsCard` rows (`Reloj maestro` tag, `Usar como maestro`, `ToggleSwitch`, chevron), and bottom `Estado del motor de audio` card (`Reiniciar motor`).
+  3. `Perfiles` — Primary accent `Guardar estado actual` button (dialog includes name, description, and Segoe Fluent Icons picker), and `Perfiles guardados` `SettingsCard` list (`Activo` / `Aplicar` / `...`) seeded with a single standard `Predeterminado` profile (no automatic process switching).
+  4. `Ajustes` (footer navigation item) — `Motor de audio` (`Frecuencia de muestreo`, `Tamaño de búfer`, `Sincronización de reloj`, `Reconexión automática de USB`, `Estado del motor`) and `Sistema` (`Tema y colores` launching `ms-settings:colors`, `Iniciar con Windows`, `Mostrar medidores de nivel`, `Modo avanzado del mezclador`).
+  5. `Control de volumen (Tray Flyout)` — System tray Quick Sound Flyout anchored above the taskbar (profile `ComboBox` + expand/settings icons, `Salidas`, `Aplicaciones`, and footer with `Silenciar todo` + `Más opciones de volumen`).
 - **100% Windows system theme & accent colors:**
   - **FORBIDDEN:** setting `RequestedTheme="Dark"` or `RequestedTheme="Light"` in `App.xaml` or pages — omit it so the app automatically tracks the user's Windows Light/Dark theme.
   - **FORBIDDEN:** hardcoding hex brand colors, multicolor per-bus badges, gold badges, or neon green/yellow/red VU meters. Use **exclusively** WinUI 3 system `ThemeResource` brushes:

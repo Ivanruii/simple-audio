@@ -12,6 +12,7 @@ public sealed class RoutingSnapshot
     private readonly FrozenDictionary<SourceId, AudioSource> _sourcesById;
     private readonly FrozenDictionary<SourceId, FrozenSet<OutputBusId>> _routesBySource;
     private readonly bool _hasAnySoloOutput;
+    private readonly bool _hasAnySoloSource;
 
     public IReadOnlyList<OutputBus> Outputs { get; }
     public IReadOnlyList<AudioSource> Sources { get; }
@@ -38,6 +39,7 @@ public sealed class RoutingSnapshot
         _outputsById = Outputs.ToFrozenDictionary(static output => output.Id);
         _sourcesById = Sources.ToFrozenDictionary(static source => source.Id);
         _hasAnySoloOutput = Outputs.Any(static output => output.IsSolo && output.CanReceiveAudio);
+        _hasAnySoloSource = Sources.Any(static source => source.IsSolo && source.CanEmitAudio);
 
         OutputBus? master = Outputs.FirstOrDefault(static output => output.IsMasterClock && output.IsEnabled);
         MasterClockBusId = master?.Id;
@@ -117,7 +119,12 @@ public sealed class RoutingSnapshot
             return true;
         }
 
-        return IsGlobalMuted || !source.CanEmitAudio || source.IsMuted;
+        if (IsGlobalMuted || !source.CanEmitAudio || source.IsMuted)
+        {
+            return true;
+        }
+
+        return _hasAnySoloSource && !source.IsSolo;
     }
 
     /// <summary>

@@ -100,6 +100,16 @@
               MinWidth="0"
               IsOn="{x:Bind ViewModel.ShowLevelMeters, Mode=TwoWay}" />
           </controls:SettingsCard>
+
+          <controls:SettingsCard
+            Header="Modo avanzado del mezclador"
+            Description="Muestra una vista de consola vertical con faders, medidores estéreo y buses">
+            <ToggleSwitch
+              OnContent=""
+              OffContent=""
+              MinWidth="0"
+              IsOn="{x:Bind ViewModel.IsAdvancedMixerMode, Mode=TwoWay}" />
+          </controls:SettingsCard>
         </StackPanel>
       </StackPanel>
 

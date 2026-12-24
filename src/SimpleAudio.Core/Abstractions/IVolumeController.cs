@@ -11,6 +11,8 @@ public interface IVolumeController
 
     OperationResult SetSourceMuted(SourceId sourceId, bool isMuted);
 
+    OperationResult ToggleSourceSolo(SourceId sourceId);
+
     OperationResult SetSourceDirectMonitoring(SourceId sourceId, bool isEnabled);
 
     OperationResult ResetSourceVolume(SourceId sourceId);

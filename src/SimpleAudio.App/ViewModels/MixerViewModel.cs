@@ -24,6 +24,7 @@ public sealed partial class MixerViewModel : ObservableObject
 
     private readonly AudioRoutingStateStore _stateStore;
     private readonly IAudioEngineService _engineService;
+    private readonly AppSettingsCoordinator _settingsCoordinator;
     private readonly ProfileCoordinatorService _profileCoordinator;
     private readonly IUiDispatcher _uiDispatcher;
 
@@ -57,6 +58,12 @@ public sealed partial class MixerViewModel : ObservableObject
     public partial bool ShowLevelMeters { get; set; }
 
     [ObservableProperty]
+    public partial bool IsAdvancedMixerMode { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsStandardMixerMode { get; set; }
+
+    [ObservableProperty]
     public partial string SearchQuery { get; set; }
 
     private OutputBusId? _highlightedOutputId;
@@ -64,21 +71,26 @@ public sealed partial class MixerViewModel : ObservableObject
     public MixerViewModel(
         AudioRoutingStateStore stateStore,
         IAudioEngineService engineService,
+        AppSettingsCoordinator settingsCoordinator,
         ProfileCoordinatorService profileCoordinator,
         IUiDispatcher uiDispatcher)
     {
         ArgumentNullException.ThrowIfNull(stateStore);
         ArgumentNullException.ThrowIfNull(engineService);
+        ArgumentNullException.ThrowIfNull(settingsCoordinator);
         ArgumentNullException.ThrowIfNull(profileCoordinator);
         ArgumentNullException.ThrowIfNull(uiDispatcher);
 
         _stateStore = stateStore;
         _engineService = engineService;
+        _settingsCoordinator = settingsCoordinator;
         _profileCoordinator = profileCoordinator;
         _uiDispatcher = uiDispatcher;
 
         TelemetrySummary = DefaultTelemetrySummary;
         ShowLevelMeters = true;
+        IsAdvancedMixerMode = _engineService.CurrentSettings.IsAdvancedMixerMode;
+        IsStandardMixerMode = !IsAdvancedMixerMode;
         SearchQuery = string.Empty;
         _isInitialized = true;
 
@@ -142,6 +154,12 @@ public sealed partial class MixerViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void SelectStandardView() => SetMixerMode(isAdvanced: false);
+
+    [RelayCommand]
+    private void SelectAdvancedView() => SetMixerMode(isAdvanced: true);
+
+    [RelayCommand]
     private void ToggleMuteAll()
     {
         bool nextMuted = !_stateStore.CurrentSnapshot.IsGlobalMuted;
@@ -168,11 +186,27 @@ public sealed partial class MixerViewModel : ObservableObject
         });
     }
 
+    private void SetMixerMode(bool isAdvanced)
+    {
+        if (IsAdvancedMixerMode == isAdvanced)
+        {
+            return;
+        }
+
+        IsAdvancedMixerMode = isAdvanced;
+        IsStandardMixerMode = !isAdvanced;
+
+        AudioEngineSettings next = _engineService.CurrentSettings with { IsAdvancedMixerMode = isAdvanced };
+        _ = _settingsCoordinator.UpdateSettingsAsync(next);
+    }
+
     private void OnEngineSettingsChanged(object? sender, AudioEngineSettings settings)
     {
         _uiDispatcher.TryEnqueue(() =>
         {
             ShowLevelMeters = settings.ShowLevelMeters;
+            IsAdvancedMixerMode = settings.IsAdvancedMixerMode;
+            IsStandardMixerMode = !settings.IsAdvancedMixerMode;
             SyncFromSnapshot(_stateStore.CurrentSnapshot);
         });
     }

@@ -9,11 +9,13 @@ namespace SimpleAudio.App.ViewModels;
 public sealed partial class AudioSourceItemViewModel : ObservableObject
 {
     private const double MutedMeterLevel = 0.0;
+    private const int ZeroRoundedDecibels = 0;
     private const double HertzPerKilohertz = 1000.0;
     private const string DisplayCultureName = "es-ES";
     private const string OneDecimalFormat = "0.0";
     private const string KilohertzFormat = "0.#";
     private const string ZeroDecibelsText = "0,0 dB";
+    private const string ZeroCompactDecibelsText = "0 dB";
     private const string NegativeInfinityDecibelsText = "-∞ dB";
     private const string DecibelsUnitSuffix = " dB";
     private const string KilohertzUnitSuffix = " kHz";
@@ -67,7 +69,13 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
     public partial string DecibelsText { get; set; }
 
     [ObservableProperty]
+    public partial string CompactDecibelsText { get; set; }
+
+    [ObservableProperty]
     public partial bool IsMuted { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsSolo { get; set; }
 
     [ObservableProperty]
     public partial bool IsEffectivelyMuted { get; set; }
@@ -115,6 +123,12 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
     public partial double MeterLevel { get; set; }
 
     [ObservableProperty]
+    public partial double MeterLevelLeft { get; set; }
+
+    [ObservableProperty]
+    public partial double MeterLevelRight { get; set; }
+
+    [ObservableProperty]
     public partial bool IsClipping { get; set; }
 
     [ObservableProperty]
@@ -142,6 +156,7 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
         DeviceSpecs = string.Empty;
         Glyph = DefaultVolumeGlyph;
         DecibelsText = ZeroDecibelsText;
+        CompactDecibelsText = ZeroCompactDecibelsText;
         OutputA1Tooltip = string.Empty;
         OutputA2Tooltip = string.Empty;
         OutputB1Tooltip = string.Empty;
@@ -181,7 +196,9 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
             }
 
             DecibelsText = FormatDecibels(model.Volume);
+            CompactDecibelsText = FormatCompactDecibels(model.Volume);
             IsMuted = model.IsMuted;
+            IsSolo = model.IsSolo;
             IsEffectivelyMuted = isEffectivelyMuted;
             IsDirectMonitoringEnabled = model.IsDirectMonitoringEnabled;
             IsPhysicalInput = model.Kind == AudioSourceKind.PhysicalInput;
@@ -239,6 +256,8 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
     public void UpdateMeter(MeterReading reading)
     {
         MeterLevel = IsEffectivelyMuted ? MutedMeterLevel : reading.PeakCombined;
+        MeterLevelLeft = IsEffectivelyMuted ? MutedMeterLevel : reading.PeakLeft;
+        MeterLevelRight = IsEffectivelyMuted ? MutedMeterLevel : reading.PeakRight;
         IsClipping = !IsEffectivelyMuted && reading.IsClipping;
     }
 
@@ -248,6 +267,7 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
         VolumePercent = rounded;
         VolumeLevel level = VolumeLevel.FromPercent(rounded);
         DecibelsText = FormatDecibels(level);
+        CompactDecibelsText = FormatCompactDecibels(level);
 
         if (_isSyncing)
         {
@@ -281,6 +301,9 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
     private void ToggleMute() => _volumeController.SetSourceMuted(Id, !IsMuted);
 
     [RelayCommand]
+    private void ToggleSolo() => _volumeController.ToggleSourceSolo(Id);
+
+    [RelayCommand]
     private void ResetVolume() => _volumeController.ResetSourceVolume(Id);
 
     [RelayCommand]
@@ -300,6 +323,17 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
         }
 
         return $"{level.Decibels.ToString(OneDecimalFormat, s_displayCulture)}{DecibelsUnitSuffix}";
+    }
+
+    private static string FormatCompactDecibels(VolumeLevel level)
+    {
+        if (float.IsNegativeInfinity(level.Decibels))
+        {
+            return NegativeInfinityDecibelsText;
+        }
+
+        int rounded = (int)MathF.Round(level.Decibels);
+        return rounded == ZeroRoundedDecibels ? ZeroCompactDecibelsText : $"{rounded}{DecibelsUnitSuffix}";
     }
 
     private static string FormatSpecs(AudioSource model, int sampleRateHz)

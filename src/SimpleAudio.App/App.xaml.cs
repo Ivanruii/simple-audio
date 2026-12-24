@@ -84,6 +84,9 @@ public sealed partial class App : Application
             ProfileCoordinatorService profileCoordinator = _serviceProvider.GetRequiredService<ProfileCoordinatorService>();
             await profileCoordinator.InitializeAsync();
 
+            AppSettingsCoordinator settingsCoordinator = _serviceProvider.GetRequiredService<AppSettingsCoordinator>();
+            await settingsCoordinator.InitializeAsync();
+
             IAudioEngineService engineService = _serviceProvider.GetRequiredService<IAudioEngineService>();
             await engineService.StartAsync();
         }

@@ -38,6 +38,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     private const string RunningStatusSuffix = " cortes detectados";
 
     private readonly IAudioEngineService _engineService;
+    private readonly AppSettingsCoordinator _settingsCoordinator;
     private readonly IStartupRegistrationService _startupRegistration;
     private readonly ISystemLauncher _systemLauncher;
     private readonly IUiDispatcher _uiDispatcher;
@@ -82,6 +83,9 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial bool ShowLevelMeters { get; set; }
 
     [ObservableProperty]
+    public partial bool IsAdvancedMixerMode { get; set; }
+
+    [ObservableProperty]
     public partial string EngineStatusDescription { get; set; }
 
     [ObservableProperty]
@@ -89,22 +93,26 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public SettingsViewModel(
         IAudioEngineService engineService,
+        AppSettingsCoordinator settingsCoordinator,
         IStartupRegistrationService startupRegistration,
         ISystemLauncher systemLauncher,
         IUiDispatcher uiDispatcher)
     {
         ArgumentNullException.ThrowIfNull(engineService);
+        ArgumentNullException.ThrowIfNull(settingsCoordinator);
         ArgumentNullException.ThrowIfNull(startupRegistration);
         ArgumentNullException.ThrowIfNull(systemLauncher);
         ArgumentNullException.ThrowIfNull(uiDispatcher);
 
         _engineService = engineService;
+        _settingsCoordinator = settingsCoordinator;
         _startupRegistration = startupRegistration;
         _systemLauncher = systemLauncher;
         _uiDispatcher = uiDispatcher;
 
         EngineStatusDescription = DefaultStatusDescription;
 
+        _engineService.SettingsChanged += (_, settings) => _uiDispatcher.TryEnqueue(() => SyncFromSettings(settings));
         _engineService.TelemetryChanged += (_, telemetry) => _uiDispatcher.TryEnqueue(() => UpdateTelemetry(telemetry));
         SyncFromSettings(_engineService.CurrentSettings);
         UpdateTelemetry(_engineService.GetTelemetry());
@@ -126,6 +134,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     partial void OnShowLevelMetersChanged(bool value) => PushSettings();
+    partial void OnIsAdvancedMixerModeChanged(bool value) => PushSettings();
 
     [RelayCommand]
     private async Task RestartEngineAsync(CancellationToken cancellationToken)
@@ -172,6 +181,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             AutoReconnectUsb = settings.AutoReconnectUsb;
             LaunchOnStartupMinimized = _startupRegistration.IsRegistered();
             ShowLevelMeters = settings.ShowLevelMeters;
+            IsAdvancedMixerMode = settings.IsAdvancedMixerMode;
         }
         finally
         {
@@ -208,9 +218,10 @@ public sealed partial class SettingsViewModel : ObservableObject
             AutoReconnectUsb = AutoReconnectUsb,
             LaunchOnStartupMinimized = LaunchOnStartupMinimized,
             ShowLevelMeters = ShowLevelMeters,
+            IsAdvancedMixerMode = IsAdvancedMixerMode,
         };
 
-        _ = _engineService.UpdateSettingsAsync(next);
+        _ = _settingsCoordinator.UpdateSettingsAsync(next);
     }
 
     private void UpdateTelemetry(AudioEngineTelemetry telemetry)

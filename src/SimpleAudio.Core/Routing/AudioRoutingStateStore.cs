@@ -112,14 +112,64 @@ public sealed class AudioRoutingStateStore : IRoutingController, IVolumeControll
                 : source with { Volume = VolumeLevel.Full, IsMuted = false });
 
     public OperationResult SetSourceEnabled(SourceId sourceId, bool isEnabled) =>
-        UpdateSource(sourceId, source => source.IsEnabled == isEnabled ? source : source with { IsEnabled = isEnabled });
+        UpdateSource(
+            sourceId,
+            source => source.IsEnabled == isEnabled
+                ? source
+                : source with { IsEnabled = isEnabled, IsSolo = isEnabled && source.IsSolo });
 
     public OperationResult SetSourceConnectionState(SourceId sourceId, DeviceConnectionState connectionState) =>
         UpdateSource(
             sourceId,
-            source => source.ConnectionState == connectionState
-                ? source
-                : source with { ConnectionState = connectionState });
+            source =>
+            {
+                if (source.ConnectionState == connectionState)
+                {
+                    return source;
+                }
+
+                bool isConnected = connectionState == DeviceConnectionState.Connected;
+                return source with { ConnectionState = connectionState, IsSolo = isConnected && source.IsSolo };
+            });
+
+    public OperationResult ToggleSourceSolo(SourceId sourceId)
+    {
+        return Mutate(snapshot =>
+        {
+            if (!snapshot.TryGetSource(sourceId, out AudioSource? target) || target is null)
+            {
+                return (OperationResult.Failure(
+                    AudioErrorCode.DeviceNotFound,
+                    AudioErrorKeys.SourceNotFound,
+                    $"Source '{sourceId}' was not found."), null);
+            }
+
+            if (!target.CanEmitAudio)
+            {
+                return (OperationResult.Failure(
+                    AudioErrorCode.DeviceDisconnected,
+                    AudioErrorKeys.SourceUnavailable,
+                    $"Source '{sourceId}' is disabled or disconnected."), null);
+            }
+
+            bool enableSolo = !target.IsSolo;
+            List<AudioSource> nextSources = new(snapshot.Sources.Count);
+            foreach (AudioSource source in snapshot.Sources)
+            {
+                bool shouldBeSolo = enableSolo && source.Id == sourceId;
+                nextSources.Add(source.IsSolo == shouldBeSolo ? source : source with { IsSolo = shouldBeSolo });
+            }
+
+            RoutingSnapshot next = new(
+                snapshot.Outputs,
+                nextSources,
+                CloneRoutes(snapshot),
+                snapshot.IsGlobalMuted,
+                snapshot.ActiveProfileId);
+
+            return (OperationResult.Success(), next);
+        });
+    }
 
     public OperationResult SetOutputVolume(OutputBusId outputId, VolumeLevel volume) =>
         UpdateOutput(outputId, output => output.Volume == volume ? output : output with { Volume = volume });
@@ -475,13 +525,14 @@ public sealed class AudioRoutingStateStore : IRoutingController, IVolumeControll
                     {
                         Volume = VolumeLevel.FromPercent(entry.VolumePercent),
                         IsMuted = entry.IsMuted,
+                        IsSolo = false,
                         IsDirectMonitoringEnabled = entry.IsDirectMonitoringEnabled,
                     });
                     nextRoutes[source.Id] = new HashSet<OutputBusId>(entry.RoutedOutputs);
                 }
                 else
                 {
-                    nextSources.Add(source);
+                    nextSources.Add(source.IsSolo ? source with { IsSolo = false } : source);
                 }
             }
 
@@ -611,29 +662,43 @@ public sealed class AudioRoutingStateStore : IRoutingController, IVolumeControll
     /// </summary>
     private static RoutingSnapshot NormalizeSnapshot(RoutingSnapshot snapshot)
     {
-        if (snapshot.Outputs.Count == EmptyCount)
-        {
-            return snapshot;
-        }
-
-        OutputBus? chosenMaster = snapshot.Outputs.FirstOrDefault(static o => o.IsMasterClock && o.CanReceiveAudio)
-            ?? snapshot.Outputs.FirstOrDefault(static o => o.Kind == OutputBusKind.PhysicalOutput && o.CanReceiveAudio)
-            ?? snapshot.Outputs.FirstOrDefault(static o => o.CanReceiveAudio);
-
         bool needsChange = false;
         List<OutputBus> normalizedOutputs = new(snapshot.Outputs.Count);
-        foreach (OutputBus output in snapshot.Outputs)
+
+        if (snapshot.Outputs.Count > EmptyCount)
         {
-            bool shouldBeMaster = chosenMaster is not null && output.Id == chosenMaster.Id;
-            bool shouldBeSolo = output.IsSolo && output.CanReceiveAudio;
-            if (output.IsMasterClock != shouldBeMaster || output.IsSolo != shouldBeSolo)
+            OutputBus? chosenMaster = snapshot.Outputs.FirstOrDefault(static o => o.IsMasterClock && o.CanReceiveAudio)
+                ?? snapshot.Outputs.FirstOrDefault(static o => o.Kind == OutputBusKind.PhysicalOutput && o.CanReceiveAudio)
+                ?? snapshot.Outputs.FirstOrDefault(static o => o.CanReceiveAudio);
+
+            foreach (OutputBus output in snapshot.Outputs)
+            {
+                bool shouldBeMaster = chosenMaster is not null && output.Id == chosenMaster.Id;
+                bool shouldBeSolo = output.IsSolo && output.CanReceiveAudio;
+                if (output.IsMasterClock != shouldBeMaster || output.IsSolo != shouldBeSolo)
+                {
+                    needsChange = true;
+                    normalizedOutputs.Add(output with { IsMasterClock = shouldBeMaster, IsSolo = shouldBeSolo });
+                }
+                else
+                {
+                    normalizedOutputs.Add(output);
+                }
+            }
+        }
+
+        List<AudioSource> normalizedSources = new(snapshot.Sources.Count);
+        foreach (AudioSource source in snapshot.Sources)
+        {
+            bool shouldBeSolo = source.IsSolo && source.CanEmitAudio;
+            if (source.IsSolo != shouldBeSolo)
             {
                 needsChange = true;
-                normalizedOutputs.Add(output with { IsMasterClock = shouldBeMaster, IsSolo = shouldBeSolo });
+                normalizedSources.Add(source with { IsSolo = shouldBeSolo });
             }
             else
             {
-                normalizedOutputs.Add(output);
+                normalizedSources.Add(source);
             }
         }
 
@@ -644,7 +709,7 @@ public sealed class AudioRoutingStateStore : IRoutingController, IVolumeControll
 
         return new RoutingSnapshot(
             normalizedOutputs,
-            snapshot.Sources,
+            normalizedSources,
             CloneRoutes(snapshot),
             snapshot.IsGlobalMuted,
             snapshot.ActiveProfileId);
