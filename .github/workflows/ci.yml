@@ -4,9 +4,19 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - 'docs/**'
+      - 'CHANGELOG.md'
+      - '.release-please-manifest.json'
+      - '**.md'
   pull_request:
     branches:
       - main
+    paths-ignore:
+      - 'docs/**'
+      - 'CHANGELOG.md'
+      - '.release-please-manifest.json'
+      - '**.md'
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -29,14 +39,19 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-
+
       - name: Restore solution
-        run: dotnet restore SimpleAudio.slnx
+        run: dotnet restore SimpleAudio.slnx -p:Platform=x64
 
       - name: Build solution (0 warnings policy)
-        run: |
-          dotnet build src/SimpleAudio.Core/SimpleAudio.Core.csproj -c Release --no-restore -p:TreatWarningsAsErrors=true
-          dotnet build src/SimpleAudio.Audio.Windows/SimpleAudio.Audio.Windows.csproj -c Release --no-restore -p:TreatWarningsAsErrors=true
-          dotnet build src/SimpleAudio.App/SimpleAudio.App.csproj -c Release -p:Platform=x64 --no-restore -p:TreatWarningsAsErrors=true
+        run: dotnet build src/SimpleAudio.App/SimpleAudio.App.csproj -c Release -p:Platform=x64 --no-restore -p:TreatWarningsAsErrors=true
 
       - name: Verify XAML resources (PRI) are generated
         shell: pwsh

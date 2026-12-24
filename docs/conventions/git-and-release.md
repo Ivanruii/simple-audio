@@ -45,18 +45,18 @@ SimpleAudio uses **[Release Please](https://github.com/googleapis/release-please
 - [`release-please-config.json`](../../release-please-config.json) — `release-type: "simple"`, updating `<Version>` in `src/SimpleAudio.App/SimpleAudio.App.csproj` via the XML updater (`//Project/PropertyGroup/Version`) and maintaining [`CHANGELOG.md`](../../CHANGELOG.md).
 - [`.release-please-manifest.json`](../../.release-please-manifest.json) — tracks the latest released SemVer version.
 
-### How it works
+### How it works (single-merge flow)
 1. Merge PRs or push commits following **Conventional Commits** (`feat:`, `fix:`, `feat!:` / `BREAKING CHANGE:`).
-2. [`.github/workflows/release-please.yml`](../../.github/workflows/release-please.yml) automatically opens and updates a **Release PR** containing the version bump and changelog entries.
-3. Merging the Release PR creates the `vX.Y.Z` tag and GitHub Release, then chains into [`.github/workflows/release.yml`](../../.github/workflows/release.yml) to build and upload the Velopack installer and delta packages (`--merge`).
+2. [`.github/workflows/release-please.yml`](../../.github/workflows/release-please.yml) opens/updates the Release PR, **auto-merges it (`--squash --delete-branch`)**, and immediately re-runs Release Please to create the `vX.Y.Z` tag and GitHub Release in the same workflow run.
+3. It then chains into [`.github/workflows/release.yml`](../../.github/workflows/release.yml) via `workflow_call` to build and upload the Velopack installer and delta packages (`--merge`).
 
 ---
 
 ## 4. Pull Requests & CI Quality Gates
 
 - Every PR should use [`.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md).
-- Automated CI ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) runs on `windows-latest` and enforces:
-  1. `dotnet build` across `SimpleAudio.Core`, `SimpleAudio.Audio.Windows`, and `SimpleAudio.App` (`x64`) with **`-p:TreatWarningsAsErrors=true`**.
+- Automated CI ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)) runs on `windows-latest` with NuGet caching, `paths-ignore` for docs/release metadata (`docs/**`, `CHANGELOG.md`, `.release-please-manifest.json`, `**.md`), and enforces:
+  1. Single-graph `dotnet build` of `SimpleAudio.App` (`x64`, transitively building `SimpleAudio.Core` and `SimpleAudio.Audio.Windows`) with **`-p:TreatWarningsAsErrors=true`**.
   2. `dotnet test` across `tests/SimpleAudio.Core.Tests` with 100% pass rate.
 - Code ownership is tracked in [`.github/CODEOWNERS`](../../.github/CODEOWNERS); dependencies are updated weekly via [`.github/dependabot.yml`](../../.github/dependabot.yml).
 
@@ -67,9 +67,9 @@ SimpleAudio uses **[Release Please](https://github.com/googleapis/release-please
 - Releases strictly follow **SemVer 2.0** (`vMAJOR.MINOR.PATCH`). Never use 4-part versions (`1.0.0.0`).
 - **Version alignment invariant:** `Velopack` in [`Directory.Packages.props`](../../Directory.Packages.props) and `VELOPACK_VERSION` in [`.github/workflows/release.yml`](../../.github/workflows/release.yml) **must always match** (`1.2.161`).
 - **Unpackaged XAML resource invariant:** `<EnableMsixTooling>true</EnableMsixTooling>` is required in [`SimpleAudio.App.csproj`](../../src/SimpleAudio.App/SimpleAudio.App.csproj) for unpackaged `dotnet` CLI builds so the app `.pri` resource index is generated and published; both CI and release workflows fail if `SimpleAudio.App.pri` / `resources.pri` is missing.
-- **Automated flow when merging a Release Please PR into `main`:**
-  1. [`.github/workflows/release-please.yml`](../../.github/workflows/release-please.yml) creates tag `vX.Y.Z` and the GitHub Release with generated notes.
-  2. Immediately chains into [`.github/workflows/release.yml`](../../.github/workflows/release.yml) via `workflow_call`, which publishes a self-contained `win-x64` build, downloads the previous release for delta patches, packs `SimpleAudio-win-Setup.exe` via `vpk pack`, and attaches the assets to the existing GitHub Release via `vpk upload github --merge --publish`.
+- **Automated flow when merging a `feat:`/`fix:` PR into `main`:**
+  1. [`.github/workflows/release-please.yml`](../../.github/workflows/release-please.yml) opens, squash-merges, and finalizes the Release PR, creating tag `vX.Y.Z` and the GitHub Release with generated notes.
+  2. Immediately chains into [`.github/workflows/release.yml`](../../.github/workflows/release.yml) via `workflow_call`, which restores NuGet packages and `vpk` from cache, performs a single RID-aware restore (`-r win-x64`), publishes a lean self-contained `win-x64` build (`-p:DebugType=none -p:DebugSymbols=false`, skipping duplicate unit tests already run by PR CI), packs `SimpleAudio-win-Setup.exe` via `vpk pack`, and attaches the assets to the existing GitHub Release via `vpk upload github --merge --publish` (archiving workflow artifacts only on failure or `workflow_dispatch`).
 - Manual releases remain supported via pushing a `v*.*.*` tag or triggering **Actions → Release (Velopack) → Run workflow**.
 
 ---

@@ -14,13 +14,36 @@ jobs:
     name: Release Please
     runs-on: ubuntu-latest
     outputs:
-      release_created: ${{ steps.release.outputs.release_created }}
-      version: ${{ steps.release.outputs.version }}
-      tag_name: ${{ steps.release.outputs.tag_name }}
+      release_created: ${{ steps.release.outputs.release_created == 'true' || steps.finalize.outputs.release_created == 'true' }}
+      version: ${{ steps.release.outputs.version || steps.finalize.outputs.version }}
+      tag_name: ${{ steps.release.outputs.tag_name || steps.finalize.outputs.tag_name }}
 
     steps:
       - name: Run Release Please
         id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Auto-merge Release Please PR
+        id: merge_pr
+        if: steps.release.outputs.pr != '' && steps.release.outputs.release_created != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_PR_JSON: ${{ steps.release.outputs.pr }}
+        run: |
+          PR_NUMBER="$(printf '%s' "$RELEASE_PR_JSON" | jq -r '.number')"
+          if [ -z "$PR_NUMBER" ] || [ "$PR_NUMBER" = "null" ]; then
+            echo "Could not resolve Release Please PR number." >&2
+            exit 1
+          fi
+          gh pr merge "$PR_NUMBER" --squash --delete-branch
+          sleep 2
+
+      - name: Finalize GitHub Release and tag
+        id: finalize
+        if: steps.merge_pr.outcome == 'success' && steps.release.outputs.pr != '' && steps.release.outputs.release_created != 'true'
         uses: googleapis/release-please-action@v4
         with:
           config-file: release-please-config.json
