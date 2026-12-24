@@ -4,6 +4,13 @@ All notable changes to SimpleAudio are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.6](https://github.com/Ivanruii/simple-audio/compare/v0.1.5...v0.1.6) (2026-12-24)
+
+
+### Features
+
+* **app:** add advanced vertical console mixer mode ([#11](https://github.com/Ivanruii/simple-audio/issues/11)) ([c0d4124](https://github.com/Ivanruii/simple-audio/commit/c0d41240029a7c16b0184073ce403b5d859d6094))
+
 ## [0.1.5](https://github.com/Ivanruii/simple-audio/compare/v0.1.4...v0.1.5) (2026-12-24)
 
 
