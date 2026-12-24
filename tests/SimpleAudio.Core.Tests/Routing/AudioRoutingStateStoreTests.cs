@@ -325,4 +325,80 @@ public sealed class AudioRoutingStateStoreTests
         Assert.Empty(store.GetOutputsForSource(s_spotifyId));
         Assert.Equal(1, notifications);
     }
+
+    [Fact]
+    public void ToggleSourceSolo_EffectivelyMutesAllOtherSourcesAndTogglesOffCleanly()
+    {
+        // Arrange
+        AudioRoutingStateStore store = CreateSeededStore();
+
+        // Act
+        OperationResult soloOn = store.ToggleSourceSolo(s_discordId);
+        RoutingSnapshot duringSolo = store.CurrentSnapshot;
+        OperationResult soloOff = store.ToggleSourceSolo(s_discordId);
+        RoutingSnapshot afterSolo = store.CurrentSnapshot;
+
+        // Assert
+        Assert.True(soloOn.IsSuccess);
+        Assert.True(soloOff.IsSuccess);
+        Assert.False(duringSolo.IsSourceEffectivelyMuted(s_discordId));
+        Assert.True(duringSolo.IsSourceEffectivelyMuted(s_spotifyId));
+        Assert.True(duringSolo.IsSourceEffectivelyMuted(s_micId));
+        Assert.Equal(0.0f, duringSolo.GetEffectiveGainLinear(s_spotifyId, OutputBusId.A1));
+        Assert.False(afterSolo.IsSourceEffectivelyMuted(s_spotifyId));
+        Assert.Equal(0.16f, afterSolo.GetEffectiveGainLinear(s_spotifyId, OutputBusId.A1), precision: 5);
+    }
+
+    [Fact]
+    public void ToggleSourceSolo_WhenSourceDisconnected_ReturnsDeviceDisconnectedFailure()
+    {
+        // Arrange
+        AudioRoutingStateStore store = CreateSeededStore();
+        store.SetSourceConnectionState(s_micId, DeviceConnectionState.Disconnected);
+
+        // Act
+        OperationResult result = store.ToggleSourceSolo(s_micId);
+
+        // Assert
+        Assert.True(result.IsFailure);
+        Assert.Equal(AudioErrorCode.DeviceDisconnected, result.Error?.Code);
+    }
+
+    [Fact]
+    public void SetSourceEnabled_WhenSoloedSourceDisabled_ClearsSoloFlag()
+    {
+        // Arrange
+        AudioRoutingStateStore store = CreateSeededStore();
+        store.ToggleSourceSolo(s_discordId);
+
+        // Act
+        OperationResult result = store.SetSourceEnabled(s_discordId, false);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.True(store.CurrentSnapshot.TryGetSource(s_discordId, out AudioSource? discord));
+        Assert.False(discord?.IsSolo);
+        Assert.False(store.CurrentSnapshot.IsSourceEffectivelyMuted(s_micId));
+    }
+
+    [Fact]
+    public void ApplyProfile_ClearsActiveSourceSoloFlags()
+    {
+        // Arrange
+        AudioRoutingStateStore store = CreateSeededStore();
+        store.ToggleSourceSolo(s_discordId);
+        AudioProfile profile = AudioProfile.CaptureFromSnapshot(
+            new ProfileId("default"),
+            "Default",
+            store.CurrentSnapshot);
+
+        // Act
+        OperationResult result = store.ApplyProfile(profile);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.True(store.CurrentSnapshot.TryGetSource(s_discordId, out AudioSource? discord));
+        Assert.False(discord?.IsSolo);
+        Assert.False(store.CurrentSnapshot.IsSourceEffectivelyMuted(s_spotifyId));
+    }
 }

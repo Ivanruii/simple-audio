@@ -15,6 +15,7 @@ public static class ServiceCollectionExtensions
 {
     private const string AppDataFolderName = "SimpleAudio";
     private const string ProfilesFileName = "profiles.json";
+    private const string SettingsFileName = "settings.json";
 
     public static IServiceCollection AddSimpleAudioServices(this IServiceCollection services)
     {
@@ -33,6 +34,15 @@ public static class ServiceCollectionExtensions
             return new JsonFileProfileStore(profilesFile);
         });
         services.AddSingleton<ProfileCoordinatorService>();
+
+        // Persisted engine/UI settings in %LocalAppData%\SimpleAudio\settings.json
+        services.AddSingleton<ISettingsStore>(_ =>
+        {
+            string appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            string settingsFile = Path.Combine(appData, AppDataFolderName, SettingsFileName);
+            return new Core.Settings.JsonFileSettingsStore(settingsFile);
+        });
+        services.AddSingleton<AppSettingsCoordinator>();
 
         // Real Windows 11 WASAPI / CoreAudio / ASIO / Startup engine adapters
         services.AddWindowsAudioEngine();

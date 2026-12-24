@@ -26,6 +26,8 @@ public sealed class WasapiAudioSessionService : IAudioSessionService
     private const uint InvalidProcessId = 0U;
     private const int SystemSoundsProcessId = 0;
     private const int StartIndex = 0;
+    private const int LeftChannelIndex = 0;
+    private const int RightChannelIndex = 1;
     private const char IndirectResourcePrefix = '@';
     private const char UnderscoreChar = '_';
     private const char SpaceChar = ' ';
@@ -248,11 +250,11 @@ public sealed class WasapiAudioSessionService : IAudioSessionService
     }
 
     /// <summary>
-    /// Samples live peak levels across all active application audio sessions.
+    /// Samples live stereo peak levels across all active application audio sessions.
     /// </summary>
     public Dictionary<SourceId, MeterReading> SampleSessionPeaks()
     {
-        Dictionary<SourceId, float> maxPeaks = [];
+        Dictionary<SourceId, (float Left, float Right)> maxPeaks = [];
 
         lock (_sessionGate)
         {
@@ -286,10 +288,30 @@ public sealed class WasapiAudioSessionService : IAudioSessionService
 
                         try
                         {
-                            float peak = session.AudioMeterInformation.MasterPeakValue;
-                            if (!maxPeaks.TryGetValue(sourceId.Value, out float current) || peak > current)
+                            AudioMeterInformation meter = session.AudioMeterInformation;
+                            float peakLeft;
+                            float peakRight;
+                            if (meter.PeakValues.Count >= AudioEngineSettings.StereoChannelCount)
                             {
-                                maxPeaks[sourceId.Value] = peak;
+                                peakLeft = meter.PeakValues[LeftChannelIndex];
+                                peakRight = meter.PeakValues[RightChannelIndex];
+                            }
+                            else
+                            {
+                                float master = meter.MasterPeakValue;
+                                peakLeft = master;
+                                peakRight = master;
+                            }
+
+                            if (!maxPeaks.TryGetValue(sourceId.Value, out (float Left, float Right) current))
+                            {
+                                maxPeaks[sourceId.Value] = (peakLeft, peakRight);
+                            }
+                            else
+                            {
+                                maxPeaks[sourceId.Value] = (
+                                    MathF.Max(current.Left, peakLeft),
+                                    MathF.Max(current.Right, peakRight));
                             }
                         }
                         catch (Exception ex) when (ex is NotSupportedException or InvalidOperationException or COMException)
@@ -306,9 +328,9 @@ public sealed class WasapiAudioSessionService : IAudioSessionService
         }
 
         Dictionary<SourceId, MeterReading> readings = new(maxPeaks.Count);
-        foreach (KeyValuePair<SourceId, float> entry in maxPeaks)
+        foreach (KeyValuePair<SourceId, (float Left, float Right)> entry in maxPeaks)
         {
-            readings[entry.Key] = new MeterReading(entry.Value, entry.Value);
+            readings[entry.Key] = new MeterReading(entry.Value.Left, entry.Value.Right);
         }
 
         return readings;

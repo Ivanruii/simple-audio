@@ -27,6 +27,8 @@
   <data name="MixerApplicationsHeading" xml:space="preserve"><value>Aplicaciones</value></data>
   <data name="MixerInputsEmpty" xml:space="preserve"><value>No hay entradas disponibles</value></data>
   <data name="MixerApplicationsEmpty" xml:space="preserve"><value>No hay aplicaciones reproduciendo audio</value></data>
+  <data name="MixerViewStandard" xml:space="preserve"><value>Vista estándar</value></data>
+  <data name="MixerViewAdvanced" xml:space="preserve"><value>Vista avanzada de consola</value></data>
   <data name="FilterAll" xml:space="preserve"><value>Todas</value></data>
   <data name="FilterAllDevices" xml:space="preserve"><value>Todos</value></data>
   <data name="FilterApplications" xml:space="preserve"><value>Aplicaciones</value></data>
@@ -79,6 +81,8 @@
   <data name="EngineStartupDesc" xml:space="preserve"><value>Abrir minimizado en el área de notificación</value></data>
   <data name="EngineMetersTitle" xml:space="preserve"><value>Mostrar medidores de nivel</value></data>
   <data name="EngineMetersDesc" xml:space="preserve"><value>Muestra una barra sutil de actividad debajo de cada control de volumen</value></data>
+  <data name="EngineAdvancedMixerTitle" xml:space="preserve"><value>Modo avanzado del mezclador</value></data>
+  <data name="EngineAdvancedMixerDesc" xml:space="preserve"><value>Muestra una vista de consola vertical con faders, medidores estéreo y buses</value></data>
 
   <data name="TrayShowWindow" xml:space="preserve"><value>Abrir gestor de audio</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Salir</value></data>

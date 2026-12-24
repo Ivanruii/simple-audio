@@ -46,9 +46,10 @@ Use concise, atomic **Conventional Commits** in English:
 ## 4. AI Pre-Completion Checklist
 
 Before marking any coding task complete:
-1. Are project dependency boundaries (`Core`, `Audio.Windows`, `App`) strictly preserved?
-2. Does the UI remain 100% native Windows 11 (no logos, no app name, no empty top strip, system `ThemeResource` only)?
-3. Are audio paths free of allocations, blocking locks, and direct UI calls?
-4. Are all conditions and domain logic free of magic strings and raw numeric/empty literals (using named constants/variables even for zero and empty values)?
-5. Are domain/routing/profile changes covered by unit tests in `SimpleAudio.Core.Tests`?
-6. Do all builds and tests executable in the current environment pass with 0 warnings?
+1. If the task touched UI or visual design, was [`docs/design/simple-audio.pen`](../design/simple-audio.pen) updated first and explicitly confirmed by the user before coding?
+2. Are project dependency boundaries (`Core`, `Audio.Windows`, `App`) strictly preserved?
+3. Does the UI remain 100% native Windows 11 (no logos, no app name, no empty top strip, system `ThemeResource` only)?
+4. Are audio paths free of allocations, blocking locks, and direct UI calls?
+5. Are all conditions and domain logic free of magic strings and raw numeric/empty literals (using named constants/variables even for zero and empty values)?
+6. Are domain/routing/profile changes covered by unit tests in `SimpleAudio.Core.Tests`?
+7. Do all builds and tests executable in the current environment pass with 0 warnings?

@@ -16,6 +16,7 @@ public sealed record AudioSource
     public double LatencyMilliseconds { get; init; }
     public VolumeLevel Volume { get; init; } = VolumeLevel.Full;
     public bool IsMuted { get; init; }
+    public bool IsSolo { get; init; }
     public bool IsDirectMonitoringEnabled { get; init; }
     public bool IsEnabled { get; init; } = true;
     public DeviceConnectionState ConnectionState { get; init; } = DeviceConnectionState.Connected;

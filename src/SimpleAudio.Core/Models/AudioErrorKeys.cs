@@ -6,6 +6,7 @@ namespace SimpleAudio.Core.Models;
 public static class AudioErrorKeys
 {
     public const string SourceNotFound = "Error.SourceNotFound";
+    public const string SourceUnavailable = "Error.SourceUnavailable";
     public const string OutputNotFound = "Error.OutputNotFound";
     public const string OutputUnavailable = "Error.OutputUnavailable";
     public const string UnsupportedSampleRate = "Error.UnsupportedSampleRate";
@@ -15,6 +16,9 @@ public static class AudioErrorKeys
     public const string ProfileDeleteFailed = "Error.ProfileDeleteFailed";
     public const string ProfileFileCorrupted = "Error.ProfileFileCorrupted";
     public const string ProfileLoadFailed = "Error.ProfileLoadFailed";
+    public const string SettingsFileCorrupted = "Error.SettingsFileCorrupted";
+    public const string SettingsLoadFailed = "Error.SettingsLoadFailed";
+    public const string SettingsSaveFailed = "Error.SettingsSaveFailed";
     public const string EngineDisposed = "Error.EngineDisposed";
     public const string AudioEngineStartFailed = "Error.AudioEngineStartFailed";
     public const string StartupRegistryUnavailable = "Error.StartupRegistryUnavailable";

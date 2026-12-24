@@ -118,257 +118,751 @@
         </controls:SettingsExpander.Items>
       </controls:SettingsExpander>
     </DataTemplate>
-  </Page.Resources>
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Padding="24" Spacing="16">
+    <DataTemplate x:Key="ConsoleSourceStripTemplate" x:DataType="vm:AudioSourceItemViewModel">
+      <Grid
+        Width="96"
+        RowSpacing="10"
+        Padding="4,0"
+        VerticalAlignment="Stretch"
+        Opacity="{x:Bind IsDimmed, Mode=OneWay, Converter={StaticResource OpacityDimConverter}}">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="52" />
+          <RowDefinition Height="*" MinHeight="200" />
+          <RowDefinition Height="20" />
+          <RowDefinition Height="26" />
+          <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
 
-      <!-- Top Header Row: Mezclador + Telemetry + Profile ComboBox -->
-      <Grid ColumnSpacing="16">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-
-        <TextBlock
-          Grid.Column="0"
-          Text="Mezclador"
-          Style="{StaticResource TitleTextBlockStyle}"
-          VerticalAlignment="Center" />
-
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <StackPanel Grid.Row="0" Spacing="2" HorizontalAlignment="Center" VerticalAlignment="Top">
+          <FontIcon Glyph="{x:Bind Glyph, Mode=OneWay}" FontSize="15" HorizontalAlignment="Center" />
           <TextBlock
-            Text="{x:Bind ViewModel.TelemetrySummary, Mode=OneWay}"
+            Text="{x:Bind DisplayName, Mode=OneWay}"
             Style="{StaticResource CaptionTextBlockStyle}"
-            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            VerticalAlignment="Center" />
-
-          <ComboBox
-            MinWidth="200"
-            ItemsSource="{x:Bind ViewModel.Profiles}"
-            SelectedItem="{x:Bind ViewModel.SelectedProfile, Mode=TwoWay}"
-            DisplayMemberPath="ComboDisplayName"
-            AutomationProperties.Name="Perfil activo" />
+            FontWeight="SemiBold"
+            TextAlignment="Center"
+            TextTrimming="CharacterEllipsis"
+            MaxLines="1"
+            ToolTipService.ToolTip="{x:Bind DisplayName, Mode=OneWay}" />
+          <TextBlock
+            Text="{x:Bind Subtitle, Mode=OneWay}"
+            FontSize="11"
+            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+            TextAlignment="Center"
+            TextTrimming="CharacterEllipsis"
+            MaxLines="1" />
         </StackPanel>
-      </Grid>
 
-      <!-- Section 1: Salidas (3 Equal-Width Native Windows 11 Cards) -->
-      <StackPanel Spacing="8">
-        <Grid>
+        <Grid Grid.Row="1" ColumnSpacing="8" HorizontalAlignment="Center" VerticalAlignment="Stretch">
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
 
-          <TextBlock
+          <Slider
             Grid.Column="0"
-            Text="Salidas"
+            Orientation="Vertical"
+            Minimum="0"
+            Maximum="100"
+            StepFrequency="1"
+            TickPlacement="None"
+            IsThumbToolTipEnabled="False"
+            VerticalAlignment="Stretch"
+            Value="{x:Bind VolumeValue, Mode=TwoWay}"
+            Opacity="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource OpacityDimConverter}}"
+            AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}" />
+
+          <appcontrols:VerticalStereoLevelMeter
+            Grid.Column="1"
+            VerticalAlignment="Stretch"
+            Margin="0,8,0,8"
+            LeftLevel="{x:Bind MeterLevelLeft, Mode=OneWay}"
+            RightLevel="{x:Bind MeterLevelRight, Mode=OneWay}"
+            IsClipping="{x:Bind IsClipping, Mode=OneWay}"
+            IsMuted="{x:Bind IsEffectivelyMuted, Mode=OneWay}"
+            Visibility="{x:Bind ShowLevelMeter, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+        </Grid>
+
+        <TextBlock
+          Grid.Row="2"
+          Text="{x:Bind CompactDecibelsText, Mode=OneWay}"
+          Style="{StaticResource CaptionTextBlockStyle}"
+          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+          HorizontalAlignment="Center"
+          VerticalAlignment="Center" />
+
+        <Grid Grid.Row="3" ColumnSpacing="3" VerticalAlignment="Center">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+
+          <ToggleButton
+            Grid.Column="0"
+            Content="A1"
+            Style="{StaticResource ConsoleDestinationToggleButtonStyle}"
+            IsChecked="{x:Bind IsRoutedToA1, Mode=OneWay}"
+            Command="{x:Bind ToggleRouteA1Command}"
+            Visibility="{x:Bind HasOutputA1, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+            ToolTipService.ToolTip="{x:Bind OutputA1Tooltip, Mode=OneWay}" />
+          <ToggleButton
+            Grid.Column="1"
+            Content="A2"
+            Style="{StaticResource ConsoleDestinationToggleButtonStyle}"
+            IsChecked="{x:Bind IsRoutedToA2, Mode=OneWay}"
+            Command="{x:Bind ToggleRouteA2Command}"
+            Visibility="{x:Bind HasOutputA2, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+            ToolTipService.ToolTip="{x:Bind OutputA2Tooltip, Mode=OneWay}" />
+          <ToggleButton
+            Grid.Column="2"
+            Content="B1"
+            Style="{StaticResource ConsoleDestinationToggleButtonStyle}"
+            IsChecked="{x:Bind IsRoutedToB1, Mode=OneWay}"
+            Command="{x:Bind ToggleRouteB1Command}"
+            Visibility="{x:Bind HasOutputB1, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+            ToolTipService.ToolTip="{x:Bind OutputB1Tooltip, Mode=OneWay}" />
+        </Grid>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Button
+            Style="{StaticResource ConsoleMuteIconButtonStyle}"
+            Command="{x:Bind ToggleMuteCommand}"
+            AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}">
+            <FontIcon
+              Glyph="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource MuteGlyphConverter}}"
+              FontSize="14" />
+          </Button>
+
+          <ToggleButton
+            Content="Solo"
+            Style="{StaticResource ConsoleSoloToggleButtonStyle}"
+            IsChecked="{x:Bind IsSolo, Mode=OneWay}"
+            Command="{x:Bind ToggleSoloCommand}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="ConsoleOutputStripTemplate" x:DataType="vm:OutputBusItemViewModel">
+      <Grid
+        Width="92"
+        RowSpacing="10"
+        Padding="3,0"
+        VerticalAlignment="Stretch">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="52" />
+          <RowDefinition Height="*" MinHeight="200" />
+          <RowDefinition Height="20" />
+          <RowDefinition Height="26" />
+          <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="2" HorizontalAlignment="Center" VerticalAlignment="Top">
+          <FontIcon
+            Glyph="{x:Bind Glyph, Mode=OneWay}"
+            FontSize="15"
+            Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+            HorizontalAlignment="Center" />
+          <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+            <TextBlock
+              Text="{x:Bind Code, Mode=OneWay}"
+              FontSize="12"
+              FontWeight="Bold"
+              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+            <TextBlock
+              Text="{x:Bind DisplayName, Mode=OneWay}"
+              FontSize="11.5"
+              FontWeight="SemiBold"
+              Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+              TextTrimming="CharacterEllipsis"
+              MaxLines="1"
+              MaxWidth="62" />
+          </StackPanel>
+          <TextBlock
+            Text="{x:Bind HardwareDeviceName, Mode=OneWay}"
+            FontSize="11"
+            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+            TextAlignment="Center"
+            TextTrimming="CharacterEllipsis"
+            MaxLines="1"
+            ToolTipService.ToolTip="{x:Bind HardwareSubtitle, Mode=OneWay}" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" ColumnSpacing="8" HorizontalAlignment="Center" VerticalAlignment="Stretch">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+
+          <Slider
+            Grid.Column="0"
+            Orientation="Vertical"
+            Minimum="0"
+            Maximum="100"
+            StepFrequency="1"
+            TickPlacement="None"
+            IsThumbToolTipEnabled="False"
+            VerticalAlignment="Stretch"
+            Value="{x:Bind VolumeValue, Mode=TwoWay}"
+            Opacity="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource OpacityDimConverter}}"
+            AutomationProperties.Name="{x:Bind Title, Mode=OneWay}" />
+
+          <appcontrols:VerticalStereoLevelMeter
+            Grid.Column="1"
+            VerticalAlignment="Stretch"
+            Margin="0,8,0,8"
+            LeftLevel="{x:Bind MeterLevelLeft, Mode=OneWay}"
+            RightLevel="{x:Bind MeterLevelRight, Mode=OneWay}"
+            IsClipping="{x:Bind IsClipping, Mode=OneWay}"
+            IsMuted="{x:Bind IsEffectivelyMuted, Mode=OneWay}"
+            Visibility="{x:Bind ShowLevelMeter, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+        </Grid>
+
+        <TextBlock
+          Grid.Row="2"
+          Text="{x:Bind CompactDecibelsText, Mode=OneWay}"
+          Style="{StaticResource CaptionTextBlockStyle}"
+          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+          HorizontalAlignment="Center"
+          VerticalAlignment="Center" />
+
+        <HyperlinkButton
+          Grid.Row="3"
+          Content="{x:Bind RoutedSourceCountLabel, Mode=OneWay}"
+          Command="{x:Bind FilterRoutesCommand}"
+          FontSize="11"
+          Padding="4,0"
+          HorizontalAlignment="Center"
+          VerticalAlignment="Center" />
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Button
+            Style="{StaticResource ConsoleMuteIconButtonStyle}"
+            Command="{x:Bind ToggleMuteCommand}"
+            AutomationProperties.Name="{x:Bind Title, Mode=OneWay}">
+            <FontIcon
+              Glyph="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource MuteGlyphConverter}}"
+              FontSize="14" />
+          </Button>
+
+          <ToggleButton
+            Content="Solo"
+            Style="{StaticResource ConsoleSoloToggleButtonStyle}"
+            IsChecked="{x:Bind IsSolo, Mode=OneWay}"
+            Command="{x:Bind ToggleSoloCommand}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </Page.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- Shared Top Header Row: Mezclador + Telemetry + View Mode Switcher + Profile ComboBox -->
+    <Grid Grid.Row="0" ColumnSpacing="16" Margin="24,20,24,16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+
+      <TextBlock
+        Grid.Column="0"
+        Text="Mezclador"
+        Style="{StaticResource TitleTextBlockStyle}"
+        VerticalAlignment="Center" />
+
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <TextBlock
+          Text="{x:Bind ViewModel.TelemetrySummary, Mode=OneWay}"
+          Style="{StaticResource CaptionTextBlockStyle}"
+          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+          VerticalAlignment="Center" />
+
+        <!-- Subtle Dual View Mode Switcher (Standard Horizontal vs Advanced Vertical Console) -->
+        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <StackPanel.Resources>
+            <StaticResource x:Key="ToggleButtonBackground" ResourceKey="SubtleFillColorTransparentBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundChecked" ResourceKey="ControlFillColorDefaultBrush" />
+            <StaticResource x:Key="ToggleButtonBackgroundCheckedPointerOver" ResourceKey="ControlFillColorSecondaryBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="TextFillColorPrimaryBrush" />
+            <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="TextFillColorPrimaryBrush" />
+            <StaticResource x:Key="ToggleButtonForeground" ResourceKey="TextFillColorTertiaryBrush" />
+            <StaticResource x:Key="ToggleButtonBorderBrush" ResourceKey="SubtleFillColorTransparentBrush" />
+            <StaticResource x:Key="ToggleButtonBorderBrushChecked" ResourceKey="SubtleFillColorTransparentBrush" />
+          </StackPanel.Resources>
+
+          <ToggleButton
+            Style="{StaticResource ViewModeToggleButtonStyle}"
+            IsChecked="{x:Bind ViewModel.IsStandardMixerMode, Mode=OneWay}"
+            Command="{x:Bind ViewModel.SelectStandardViewCommand}"
+            ToolTipService.ToolTip="Vista estándar"
+            AutomationProperties.Name="Vista estándar">
+            <FontIcon Glyph="&#xE9E9;" FontSize="14" RenderTransformOrigin="0.5,0.5">
+              <FontIcon.RenderTransform>
+                <RotateTransform Angle="90" />
+              </FontIcon.RenderTransform>
+            </FontIcon>
+          </ToggleButton>
+
+          <ToggleButton
+            Style="{StaticResource ViewModeToggleButtonStyle}"
+            IsChecked="{x:Bind ViewModel.IsAdvancedMixerMode, Mode=OneWay}"
+            Command="{x:Bind ViewModel.SelectAdvancedViewCommand}"
+            ToolTipService.ToolTip="Vista avanzada de consola"
+            AutomationProperties.Name="Vista avanzada de consola">
+            <FontIcon Glyph="&#xE9E9;" FontSize="14" />
+          </ToggleButton>
+        </StackPanel>
+
+        <ComboBox
+          MinWidth="200"
+          ItemsSource="{x:Bind ViewModel.Profiles}"
+          SelectedItem="{x:Bind ViewModel.SelectedProfile, Mode=TwoWay}"
+          DisplayMemberPath="ComboDisplayName"
+          AutomationProperties.Name="Perfil activo" />
+      </StackPanel>
+    </Grid>
+
+    <!-- View 1: Standard Horizontal Mixer -->
+    <ScrollViewer
+      Grid.Row="1"
+      VerticalScrollBarVisibility="Auto"
+      Visibility="{x:Bind ViewModel.IsStandardMixerMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+      <StackPanel Padding="24,0,24,24" Spacing="16">
+
+        <!-- Section 1: Salidas (3 Equal-Width Native Windows 11 Cards) -->
+        <StackPanel Spacing="8">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock
+              Grid.Column="0"
+              Text="Salidas"
+              Style="{StaticResource BodyStrongTextBlockStyle}"
+              VerticalAlignment="Center" />
+
+            <Button
+              Grid.Column="1"
+              Content="Mostrar todas las fuentes"
+              Style="{StaticResource SubtleButtonStyle}"
+              Visibility="{x:Bind ViewModel.HasHighlightedOutput, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+              Command="{x:Bind ViewModel.ClearOutputHighlightCommand}" />
+          </Grid>
+
+          <ItemsRepeater ItemsSource="{x:Bind ViewModel.Outputs}">
+            <ItemsRepeater.Layout>
+              <UniformGridLayout
+                MaximumRowsOrColumns="3"
+                MinItemWidth="260"
+                MinColumnSpacing="8"
+                MinRowSpacing="8"
+                ItemsStretch="Fill" />
+            </ItemsRepeater.Layout>
+
+            <ItemsRepeater.ItemTemplate>
+              <DataTemplate x:DataType="vm:OutputBusItemViewModel">
+                <Border Style="{StaticResource NativeCardBorderStyle}">
+                  <Grid RowSpacing="12">
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Output Identity -->
+                    <Grid Grid.Row="0" ColumnSpacing="10">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+
+                      <FontIcon
+                        Grid.Column="0"
+                        Glyph="{x:Bind Glyph, Mode=OneWay}"
+                        FontSize="18"
+                        VerticalAlignment="Top"
+                        Margin="0,2,0,0" />
+
+                      <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock
+                          Text="{x:Bind Title, Mode=OneWay}"
+                          Style="{StaticResource BodyStrongTextBlockStyle}"
+                          TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                          Text="{x:Bind HardwareSubtitle, Mode=OneWay}"
+                          Style="{StaticResource CaptionTextBlockStyle}"
+                          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                          TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </Grid>
+
+                    <!-- Volume Slider + Live 3px System Accent Level Bar -->
+                    <Grid Grid.Row="1" ColumnSpacing="10">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="30" />
+                      </Grid.ColumnDefinitions>
+
+                      <Button
+                        Grid.Column="0"
+                        Style="{StaticResource SubtleIconButtonStyle}"
+                        Command="{x:Bind ToggleMuteCommand}"
+                        AutomationProperties.Name="{x:Bind Title, Mode=OneWay}">
+                        <FontIcon
+                          Glyph="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource MuteGlyphConverter}}"
+                          FontSize="15" />
+                      </Button>
+
+                      <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                        <Slider
+                          Minimum="0"
+                          Maximum="100"
+                          StepFrequency="1"
+                          TickPlacement="None"
+                          IsThumbToolTipEnabled="False"
+                          Value="{x:Bind VolumeValue, Mode=TwoWay}"
+                          Opacity="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource OpacityDimConverter}}"
+                          AutomationProperties.Name="{x:Bind Title, Mode=OneWay}" />
+                        <appcontrols:AudioLevelBar
+                          Level="{x:Bind MeterLevel, Mode=OneWay}"
+                          IsClipping="{x:Bind IsClipping, Mode=OneWay}"
+                          IsMuted="{x:Bind IsEffectivelyMuted, Mode=OneWay}"
+                          Visibility="{x:Bind ShowLevelMeter, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                      </StackPanel>
+
+                      <TextBlock
+                        Grid.Column="2"
+                        Text="{x:Bind VolumePercent, Mode=OneWay}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center" />
+                    </Grid>
+
+                    <!-- Footer: Solo + Routed Sources Filter Link -->
+                    <Border
+                      Grid.Row="2"
+                      BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                      BorderThickness="0,1,0,0"
+                      Padding="0,10,0,0">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <ToggleButton
+                          Grid.Column="0"
+                          Content="Solo"
+                          Style="{StaticResource SoloToggleButtonStyle}"
+                          IsChecked="{x:Bind IsSolo, Mode=OneWay}"
+                          Command="{x:Bind ToggleSoloCommand}"
+                          HorizontalAlignment="Left" />
+
+                        <HyperlinkButton
+                          Grid.Column="1"
+                          Content="{x:Bind RoutedSourceCountLabel, Mode=OneWay}"
+                          Command="{x:Bind FilterRoutesCommand}"
+                          Padding="6,2"
+                          FontSize="12"
+                          VerticalAlignment="Center" />
+                      </Grid>
+                    </Border>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsRepeater.ItemTemplate>
+          </ItemsRepeater>
+        </StackPanel>
+
+        <!-- Section 2: Entradas -->
+        <StackPanel Spacing="8">
+          <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock
+              Grid.Column="0"
+              Text="Entradas"
+              Style="{StaticResource BodyStrongTextBlockStyle}"
+              VerticalAlignment="Center" />
+
+            <Button
+              Grid.Column="1"
+              Click="AddSourceButton_Click"
+              VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <FontIcon Glyph="&#xE710;" FontSize="12" />
+                <TextBlock Text="Añadir" />
+              </StackPanel>
+            </Button>
+          </Grid>
+
+          <TextBlock
+            Text="No hay entradas disponibles"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Visibility="{x:Bind ViewModel.IsInputSectionEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+          <!-- 4px-Gap Native Windows 11 SettingsExpander Stack (ItemsControl avoids nested ItemsRepeater recycling crashes) -->
+          <ItemsControl
+            ItemsSource="{x:Bind ViewModel.InputSources}"
+            ItemTemplate="{StaticResource MixerSourceTemplate}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="4" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </StackPanel>
+
+        <!-- Section 3: Aplicaciones -->
+        <StackPanel Spacing="8">
+          <TextBlock
+            Text="Aplicaciones"
             Style="{StaticResource BodyStrongTextBlockStyle}"
             VerticalAlignment="Center" />
 
-          <Button
-            Grid.Column="1"
-            Content="Mostrar todas las fuentes"
-            Style="{StaticResource SubtleButtonStyle}"
-            Visibility="{x:Bind ViewModel.HasHighlightedOutput, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-            Command="{x:Bind ViewModel.ClearOutputHighlightCommand}" />
-        </Grid>
+          <TextBlock
+            Text="No hay aplicaciones reproduciendo audio"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Visibility="{x:Bind ViewModel.IsApplicationSectionEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
-        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Outputs}">
-          <ItemsRepeater.Layout>
-            <UniformGridLayout
-              MaximumRowsOrColumns="3"
-              MinItemWidth="260"
-              MinColumnSpacing="8"
-              MinRowSpacing="8"
-              ItemsStretch="Fill" />
-          </ItemsRepeater.Layout>
+          <!-- 4px-Gap Native Windows 11 SettingsExpander Stack (ItemsControl avoids nested ItemsRepeater recycling crashes) -->
+          <ItemsControl
+            ItemsSource="{x:Bind ViewModel.ApplicationSources}"
+            ItemTemplate="{StaticResource MixerSourceTemplate}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="4" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+        </StackPanel>
 
-          <ItemsRepeater.ItemTemplate>
-            <DataTemplate x:DataType="vm:OutputBusItemViewModel">
-              <Border Style="{StaticResource NativeCardBorderStyle}">
-                <Grid RowSpacing="12">
-                  <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                  </Grid.RowDefinitions>
-
-                  <!-- Output Identity -->
-                  <Grid Grid.Row="0" ColumnSpacing="10">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="Auto" />
-                      <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <FontIcon
-                      Grid.Column="0"
-                      Glyph="{x:Bind Glyph, Mode=OneWay}"
-                      FontSize="18"
-                      VerticalAlignment="Top"
-                      Margin="0,2,0,0" />
-
-                    <StackPanel Grid.Column="1" Spacing="2">
-                      <TextBlock
-                        Text="{x:Bind Title, Mode=OneWay}"
-                        Style="{StaticResource BodyStrongTextBlockStyle}"
-                        TextTrimming="CharacterEllipsis" />
-                      <TextBlock
-                        Text="{x:Bind HardwareSubtitle, Mode=OneWay}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                  </Grid>
-
-                  <!-- Volume Slider + Live 3px System Accent Level Bar -->
-                  <Grid Grid.Row="1" ColumnSpacing="10">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="Auto" />
-                      <ColumnDefinition Width="*" />
-                      <ColumnDefinition Width="30" />
-                    </Grid.ColumnDefinitions>
-
-                    <Button
-                      Grid.Column="0"
-                      Style="{StaticResource SubtleIconButtonStyle}"
-                      Command="{x:Bind ToggleMuteCommand}"
-                      AutomationProperties.Name="{x:Bind Title, Mode=OneWay}">
-                      <FontIcon
-                        Glyph="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource MuteGlyphConverter}}"
-                        FontSize="15" />
-                    </Button>
-
-                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-                      <Slider
-                        Minimum="0"
-                        Maximum="100"
-                        StepFrequency="1"
-                        TickPlacement="None"
-                        IsThumbToolTipEnabled="False"
-                        Value="{x:Bind VolumeValue, Mode=TwoWay}"
-                        Opacity="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource OpacityDimConverter}}"
-                        AutomationProperties.Name="{x:Bind Title, Mode=OneWay}" />
-                      <appcontrols:AudioLevelBar
-                        Level="{x:Bind MeterLevel, Mode=OneWay}"
-                        IsClipping="{x:Bind IsClipping, Mode=OneWay}"
-                        IsMuted="{x:Bind IsEffectivelyMuted, Mode=OneWay}"
-                        Visibility="{x:Bind ShowLevelMeter, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                    </StackPanel>
-
-                    <TextBlock
-                      Grid.Column="2"
-                      Text="{x:Bind VolumePercent, Mode=OneWay}"
-                      Style="{StaticResource CaptionTextBlockStyle}"
-                      Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                      HorizontalAlignment="Right"
-                      VerticalAlignment="Center" />
-                  </Grid>
-
-                  <!-- Footer: Solo + Routed Sources Filter Link -->
-                  <Border
-                    Grid.Row="2"
-                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
-                    BorderThickness="0,1,0,0"
-                    Padding="0,10,0,0">
-                    <Grid>
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                      </Grid.ColumnDefinitions>
-
-                      <ToggleButton
-                        Grid.Column="0"
-                        Content="Solo"
-                        Style="{StaticResource SoloToggleButtonStyle}"
-                        IsChecked="{x:Bind IsSolo, Mode=OneWay}"
-                        Command="{x:Bind ToggleSoloCommand}"
-                        HorizontalAlignment="Left" />
-
-                      <HyperlinkButton
-                        Grid.Column="1"
-                        Content="{x:Bind RoutedSourceCountLabel, Mode=OneWay}"
-                        Command="{x:Bind FilterRoutesCommand}"
-                        Padding="6,2"
-                        FontSize="12"
-                        VerticalAlignment="Center" />
-                    </Grid>
-                  </Border>
-                </Grid>
-              </Border>
-            </DataTemplate>
-          </ItemsRepeater.ItemTemplate>
-        </ItemsRepeater>
       </StackPanel>
+    </ScrollViewer>
 
-      <!-- Section 2: Entradas -->
-      <StackPanel Spacing="8">
-        <Grid ColumnSpacing="12">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
+    <!-- View 2: Advanced Vertical Console Mixer (Entradas | Aplicaciones | Salidas) -->
+    <Grid
+      Grid.Row="1"
+      Padding="24,0,24,24"
+      ColumnSpacing="16"
+      Visibility="{x:Bind ViewModel.IsAdvancedMixerMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="1.3*" MinWidth="172" />
+        <ColumnDefinition Width="3.2*" MinWidth="260" />
+        <ColumnDefinition Width="2.3*" MinWidth="260" />
+      </Grid.ColumnDefinitions>
+
+      <!-- Entradas Console Panel -->
+      <Border Grid.Column="0" Style="{StaticResource NativeCardBorderStyle}" VerticalAlignment="Stretch">
+        <Grid RowSpacing="16">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="28" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
 
           <TextBlock
-            Grid.Column="0"
+            Grid.Row="0"
             Text="Entradas"
             Style="{StaticResource BodyStrongTextBlockStyle}"
             VerticalAlignment="Center" />
 
-          <Button
-            Grid.Column="1"
-            Click="AddSourceButton_Click"
-            VerticalAlignment="Center">
-            <StackPanel Orientation="Horizontal" Spacing="6">
-              <FontIcon Glyph="&#xE710;" FontSize="12" />
-              <TextBlock Text="Añadir" />
-            </StackPanel>
-          </Button>
+          <Grid Grid.Row="1" ColumnSpacing="4">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="24" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Shared dB Scale aligned to VolumeLevel quadratic curve (0 dB = 100%, -6 dB = 71%, -12 dB = 50%, -24 dB = 25%, -inf = 0%) -->
+            <Grid Grid.Column="0" Margin="0,62,0,104">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="29*" />
+                <RowDefinition Height="21*" />
+                <RowDefinition Height="25*" />
+                <RowDefinition Height="25*" />
+              </Grid.RowDefinitions>
+              <TextBlock Grid.Row="0" Text="0" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" />
+              <TextBlock Grid.Row="1" Text="-6" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="2" Text="-12" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="3" Text="-24" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="3" Text="-∞" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+            </Grid>
+
+            <TextBlock
+              Grid.Column="1"
+              Text="No hay entradas disponibles"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              TextWrapping="Wrap"
+              Visibility="{x:Bind ViewModel.IsInputSectionEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <ScrollViewer
+              Grid.Column="1"
+              HorizontalScrollBarVisibility="Auto"
+              VerticalScrollMode="Disabled"
+              VerticalScrollBarVisibility="Disabled">
+              <ItemsControl
+                ItemsSource="{x:Bind ViewModel.InputSources}"
+                ItemTemplate="{StaticResource ConsoleSourceStripTemplate}"
+                VerticalAlignment="Stretch">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="4" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
         </Grid>
+      </Border>
 
-        <TextBlock
-          Text="No hay entradas disponibles"
-          Style="{StaticResource CaptionTextBlockStyle}"
-          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-          Visibility="{x:Bind ViewModel.IsInputSectionEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+      <!-- Aplicaciones Console Panel -->
+      <Border Grid.Column="1" Style="{StaticResource NativeCardBorderStyle}" VerticalAlignment="Stretch">
+        <Grid RowSpacing="16">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="28" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
 
-        <!-- 4px-Gap Native Windows 11 SettingsExpander Stack (ItemsControl avoids nested ItemsRepeater recycling crashes) -->
-        <ItemsControl
-          ItemsSource="{x:Bind ViewModel.InputSources}"
-          ItemTemplate="{StaticResource MixerSourceTemplate}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-              <StackPanel Spacing="4" />
-            </ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-        </ItemsControl>
-      </StackPanel>
+          <TextBlock
+            Grid.Row="0"
+            Text="Aplicaciones"
+            Style="{StaticResource BodyStrongTextBlockStyle}"
+            VerticalAlignment="Center" />
 
-      <!-- Section 3: Aplicaciones -->
-      <StackPanel Spacing="8">
-        <TextBlock
-          Text="Aplicaciones"
-          Style="{StaticResource BodyStrongTextBlockStyle}"
-          VerticalAlignment="Center" />
+          <Grid Grid.Row="1" ColumnSpacing="4">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="24" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-        <TextBlock
-          Text="No hay aplicaciones reproduciendo audio"
-          Style="{StaticResource CaptionTextBlockStyle}"
-          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-          Visibility="{x:Bind ViewModel.IsApplicationSectionEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+            <Grid Grid.Column="0" Margin="0,62,0,104">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="29*" />
+                <RowDefinition Height="21*" />
+                <RowDefinition Height="25*" />
+                <RowDefinition Height="25*" />
+              </Grid.RowDefinitions>
+              <TextBlock Grid.Row="0" Text="0" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" />
+              <TextBlock Grid.Row="1" Text="-6" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="2" Text="-12" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="3" Text="-24" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="3" Text="-∞" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+            </Grid>
 
-        <!-- 4px-Gap Native Windows 11 SettingsExpander Stack (ItemsControl avoids nested ItemsRepeater recycling crashes) -->
-        <ItemsControl
-          ItemsSource="{x:Bind ViewModel.ApplicationSources}"
-          ItemTemplate="{StaticResource MixerSourceTemplate}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-              <StackPanel Spacing="4" />
-            </ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-        </ItemsControl>
-      </StackPanel>
+            <TextBlock
+              Grid.Column="1"
+              Text="No hay aplicaciones reproduciendo audio"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center"
+              TextWrapping="Wrap"
+              Visibility="{x:Bind ViewModel.IsApplicationSectionEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
-    </StackPanel>
-  </ScrollViewer>
+            <ScrollViewer
+              Grid.Column="1"
+              HorizontalScrollBarVisibility="Auto"
+              VerticalScrollMode="Disabled"
+              VerticalScrollBarVisibility="Disabled">
+              <ItemsControl
+                ItemsSource="{x:Bind ViewModel.ApplicationSources}"
+                ItemTemplate="{StaticResource ConsoleSourceStripTemplate}"
+                VerticalAlignment="Stretch">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="4" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <!-- Salidas Console Panel -->
+      <Border Grid.Column="2" Style="{StaticResource NativeCardBorderStyle}" VerticalAlignment="Stretch">
+        <Grid RowSpacing="16">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="28" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+
+          <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock
+              Grid.Column="0"
+              Text="Salidas"
+              Style="{StaticResource BodyStrongTextBlockStyle}"
+              VerticalAlignment="Center" />
+
+            <Button
+              Grid.Column="1"
+              Content="Mostrar todas"
+              Style="{StaticResource SubtleButtonStyle}"
+              Padding="6,2"
+              FontSize="12"
+              Visibility="{x:Bind ViewModel.HasHighlightedOutput, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+              Command="{x:Bind ViewModel.ClearOutputHighlightCommand}" />
+          </Grid>
+
+          <Grid Grid.Row="1" ColumnSpacing="4">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="24" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Grid.Column="0" Margin="0,62,0,104">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="29*" />
+                <RowDefinition Height="21*" />
+                <RowDefinition Height="25*" />
+                <RowDefinition Height="25*" />
+              </Grid.RowDefinitions>
+              <TextBlock Grid.Row="0" Text="0" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" />
+              <TextBlock Grid.Row="1" Text="-6" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="2" Text="-12" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="3" Text="-24" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="3" Text="-∞" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+            </Grid>
+
+            <ScrollViewer
+              Grid.Column="1"
+              HorizontalScrollBarVisibility="Auto"
+              VerticalScrollMode="Disabled"
+              VerticalScrollBarVisibility="Disabled">
+              <ItemsControl
+                ItemsSource="{x:Bind ViewModel.Outputs}"
+                ItemTemplate="{StaticResource ConsoleOutputStripTemplate}"
+                VerticalAlignment="Stretch">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="4" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
 </Page>
