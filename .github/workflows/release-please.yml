@@ -21,7 +21,7 @@ jobs:
     steps:
       - name: Run Release Please
         id: release
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@v5
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
@@ -44,7 +44,7 @@ jobs:
       - name: Finalize GitHub Release and tag
         id: finalize
         if: steps.merge_pr.outcome == 'success' && steps.release.outputs.pr != '' && steps.release.outputs.release_created != 'true'
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@v5
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
