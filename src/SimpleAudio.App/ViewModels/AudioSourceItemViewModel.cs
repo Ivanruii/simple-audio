@@ -10,18 +10,28 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
 {
     private const double MutedMeterLevel = 0.0;
     private const int ZeroRoundedDecibels = 0;
+    private const double BoostStepInverse = 2.0;
+    private const double BoostPresetTolerance = 0.25;
+    private const double ZeroBoostValue = 0.0;
+    private const double ConsoleFaderSyncTolerance = 0.05;
     private const double HertzPerKilohertz = 1000.0;
     private const string DisplayCultureName = "es-ES";
     private const string OneDecimalFormat = "0.0";
     private const string KilohertzFormat = "0.#";
+    private const string PlusSignPrefix = "+";
     private const string ZeroDecibelsText = "0,0 dB";
     private const string ZeroCompactDecibelsText = "0 dB";
+    private const string ZeroBoostBadgeText = "+0 dB";
+    private const string ZeroBoostExactText = "+0,0 dB";
     private const string NegativeInfinityDecibelsText = "-∞ dB";
     private const string DecibelsUnitSuffix = " dB";
     private const string KilohertzUnitSuffix = " kHz";
     private const string MillisecondsUnitSuffix = " ms";
     private const string MetadataSeparator = " · ";
     private const string RouteTooltipPrefix = "Enviar a ";
+    private const string BoostFlyoutTitlePrefix = "Ganancia extra · ";
+    private const string ConsoleFlyoutTitlePrefix = "Ganancia · ";
+    private const string EffectiveLevelPrefix = "Nivel efectivo: ";
 
     private const string DefaultVolumeGlyph = "\uE767";
     private const string MonoMicrophoneGlyph = "\uE720";
@@ -64,6 +74,42 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
 
     [ObservableProperty]
     public partial double VolumeValue { get; set; }
+
+    [ObservableProperty]
+    public partial double BoostDecibels { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasGainBoost { get; set; }
+
+    [ObservableProperty]
+    public partial string BoostBadgeText { get; set; }
+
+    [ObservableProperty]
+    public partial string BoostExactText { get; set; }
+
+    [ObservableProperty]
+    public partial string EffectiveLevelLabel { get; set; }
+
+    [ObservableProperty]
+    public partial double ConsoleFaderValue { get; set; }
+
+    [ObservableProperty]
+    public partial string BoostFlyoutTitle { get; set; }
+
+    [ObservableProperty]
+    public partial string ConsoleFlyoutTitle { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsBoostPreset0 { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsBoostPreset3 { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsBoostPreset6 { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsBoostPreset12 { get; set; }
 
     [ObservableProperty]
     public partial string DecibelsText { get; set; }
@@ -157,6 +203,11 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
         Glyph = DefaultVolumeGlyph;
         DecibelsText = ZeroDecibelsText;
         CompactDecibelsText = ZeroCompactDecibelsText;
+        BoostBadgeText = ZeroBoostBadgeText;
+        BoostExactText = ZeroBoostExactText;
+        EffectiveLevelLabel = $"{EffectiveLevelPrefix}{ZeroDecibelsText}";
+        BoostFlyoutTitle = string.Empty;
+        ConsoleFlyoutTitle = string.Empty;
         OutputA1Tooltip = string.Empty;
         OutputA2Tooltip = string.Empty;
         OutputB1Tooltip = string.Empty;
@@ -188,6 +239,8 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
             Subtitle = model.Subtitle;
             DeviceSpecs = FormatSpecs(model, sampleRateHz);
             Glyph = ResolveGlyph(model);
+            BoostFlyoutTitle = $"{BoostFlyoutTitlePrefix}{model.DisplayName}";
+            ConsoleFlyoutTitle = $"{ConsoleFlyoutTitlePrefix}{model.DisplayName}";
             VolumePercent = model.Volume.Percent;
             int currentRoundedVolume = (int)Math.Round(VolumeValue);
             if (currentRoundedVolume != model.Volume.Percent)
@@ -195,8 +248,18 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
                 VolumeValue = model.Volume.Percent;
             }
 
-            DecibelsText = FormatDecibels(model.Volume);
-            CompactDecibelsText = FormatCompactDecibels(model.Volume);
+            if (Math.Abs(BoostDecibels - model.GainBoost.Decibels) > BoostPresetTolerance)
+            {
+                BoostDecibels = model.GainBoost.Decibels;
+            }
+
+            double consolePos = ChannelGainMath.ToConsoleFaderPosition(model.Volume, model.GainBoost);
+            if (Math.Abs(ConsoleFaderValue - consolePos) > ConsoleFaderSyncTolerance)
+            {
+                ConsoleFaderValue = consolePos;
+            }
+
+            ApplyGainPresentation(model.Volume, model.GainBoost);
             IsMuted = model.IsMuted;
             IsSolo = model.IsSolo;
             IsEffectivelyMuted = isEffectivelyMuted;
@@ -266,15 +329,56 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
         int rounded = Math.Clamp((int)Math.Round(value), VolumeLevel.MinPercent, VolumeLevel.MaxPercent);
         VolumePercent = rounded;
         VolumeLevel level = VolumeLevel.FromPercent(rounded);
-        DecibelsText = FormatDecibels(level);
-        CompactDecibelsText = FormatCompactDecibels(level);
+        GainBoost boost = GainBoost.FromDecibels((float)BoostDecibels);
+        ApplyGainPresentation(level, boost);
 
         if (_isSyncing)
         {
             return;
         }
 
+        SyncConsoleFaderFromParts(level, boost);
         _volumeController.SetSourceVolume(Id, level);
+    }
+
+    partial void OnBoostDecibelsChanged(double value)
+    {
+        float snapped = (float)(Math.Round(value * BoostStepInverse) / BoostStepInverse);
+        GainBoost boost = GainBoost.FromDecibels(snapped);
+        VolumeLevel level = VolumeLevel.FromPercent(VolumePercent);
+        ApplyGainPresentation(level, boost);
+
+        if (_isSyncing)
+        {
+            return;
+        }
+
+        SyncConsoleFaderFromParts(level, boost);
+        _volumeController.SetSourceGainBoost(Id, boost);
+    }
+
+    partial void OnConsoleFaderValueChanged(double value)
+    {
+        if (_isSyncing)
+        {
+            return;
+        }
+
+        (VolumeLevel volume, GainBoost boost) = ChannelGainMath.FromConsoleFaderPosition(value);
+        _isSyncing = true;
+        try
+        {
+            VolumePercent = volume.Percent;
+            VolumeValue = volume.Percent;
+            BoostDecibels = boost.Decibels;
+            ApplyGainPresentation(volume, boost);
+        }
+        finally
+        {
+            _isSyncing = false;
+        }
+
+        _volumeController.SetSourceVolumeAndBoost(Id, volume, boost);
     }
 
     partial void OnIsDirectMonitoringEnabledChanged(bool value)
@@ -307,6 +411,55 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
     private void ResetVolume() => _volumeController.ResetSourceVolume(Id);
 
     [RelayCommand]
+    private void SetBoostPreset0() => ApplyBoostPreset(GainBoost.MinDecibels);
+
+    [RelayCommand]
+    private void SetBoostPreset3() => ApplyBoostPreset(GainBoost.PresetThreeDecibels);
+
+    [RelayCommand]
+    private void SetBoostPreset6() => ApplyBoostPreset(GainBoost.PresetSixDecibels);
+
+    [RelayCommand]
+    private void SetBoostPreset12() => ApplyBoostPreset(GainBoost.PresetTwelveDecibels);
+
+    [RelayCommand]
+    private void ResetBoost() => ApplyBoostPreset(GainBoost.MinDecibels);
+
+    private void ApplyBoostPreset(float decibels)
+    {
+        GainBoost boost = GainBoost.FromDecibels(decibels);
+        BoostDecibels = boost.Decibels;
+    }
+
+    private void SyncConsoleFaderFromParts(VolumeLevel volume, GainBoost boost)
+    {
+        _isSyncing = true;
+        try
+        {
+            ConsoleFaderValue = ChannelGainMath.ToConsoleFaderPosition(volume, boost);
+        }
+        finally
+        {
+            _isSyncing = false;
+        }
+    }
+
+    private void ApplyGainPresentation(VolumeLevel volume, GainBoost boost)
+    {
+        float effectiveDb = ChannelGainMath.ComputeEffectiveDecibels(volume, boost);
+        DecibelsText = FormatEffectiveDecibels(effectiveDb);
+        CompactDecibelsText = FormatCompactEffectiveDecibels(effectiveDb);
+        EffectiveLevelLabel = $"{EffectiveLevelPrefix}{DecibelsText}";
+        HasGainBoost = boost.IsActive;
+        BoostBadgeText = FormatBoostBadge(boost);
+        BoostExactText = FormatBoostExact(boost);
+        IsBoostPreset0 = Math.Abs(boost.Decibels - ZeroBoostValue) <= BoostPresetTolerance;
+        IsBoostPreset3 = Math.Abs(boost.Decibels - GainBoost.PresetThreeDecibels) <= BoostPresetTolerance;
+        IsBoostPreset6 = Math.Abs(boost.Decibels - GainBoost.PresetSixDecibels) <= BoostPresetTolerance;
+        IsBoostPreset12 = Math.Abs(boost.Decibels - GainBoost.PresetTwelveDecibels) <= BoostPresetTolerance;
+    }
+
+    [RelayCommand]
     private void ToggleRouteA1() => _routingController.ToggleRoute(Id, OutputBusId.A1);
 
     [RelayCommand]
@@ -315,26 +468,42 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
     [RelayCommand]
     private void ToggleRouteB1() => _routingController.ToggleRoute(Id, OutputBusId.B1);
 
-    private static string FormatDecibels(VolumeLevel level)
+    private static string FormatEffectiveDecibels(float decibels)
     {
-        if (float.IsNegativeInfinity(level.Decibels))
+        if (float.IsNegativeInfinity(decibels))
         {
             return NegativeInfinityDecibelsText;
         }
 
-        return $"{level.Decibels.ToString(OneDecimalFormat, s_displayCulture)}{DecibelsUnitSuffix}";
+        string formatted = decibels.ToString(OneDecimalFormat, s_displayCulture);
+        return decibels > VolumeLevel.UnityGainDecibels
+            ? $"{PlusSignPrefix}{formatted}{DecibelsUnitSuffix}"
+            : $"{formatted}{DecibelsUnitSuffix}";
     }
 
-    private static string FormatCompactDecibels(VolumeLevel level)
+    private static string FormatCompactEffectiveDecibels(float decibels)
     {
-        if (float.IsNegativeInfinity(level.Decibels))
+        if (float.IsNegativeInfinity(decibels))
         {
             return NegativeInfinityDecibelsText;
         }
 
-        int rounded = (int)MathF.Round(level.Decibels);
-        return rounded == ZeroRoundedDecibels ? ZeroCompactDecibelsText : $"{rounded}{DecibelsUnitSuffix}";
+        int rounded = (int)MathF.Round(decibels);
+        if (rounded == ZeroRoundedDecibels)
+        {
+            return ZeroCompactDecibelsText;
+        }
+
+        return rounded > ZeroRoundedDecibels
+            ? $"{PlusSignPrefix}{rounded}{DecibelsUnitSuffix}"
+            : $"{rounded}{DecibelsUnitSuffix}";
     }
+
+    private static string FormatBoostBadge(GainBoost boost) =>
+        $"{PlusSignPrefix}{(int)MathF.Round(boost.Decibels)}{DecibelsUnitSuffix}";
+
+    private static string FormatBoostExact(GainBoost boost) =>
+        $"{PlusSignPrefix}{boost.Decibels.ToString(OneDecimalFormat, s_displayCulture)}{DecibelsUnitSuffix}";
 
     private static string FormatSpecs(AudioSource model, int sampleRateHz)
     {

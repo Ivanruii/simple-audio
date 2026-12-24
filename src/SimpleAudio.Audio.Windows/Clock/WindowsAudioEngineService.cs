@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
 using NAudio.CoreAudioApi;
 using SimpleAudio.Audio.Windows.Asio;
+using SimpleAudio.Audio.Windows.Dsp;
 using SimpleAudio.Audio.Windows.Metering;
 using SimpleAudio.Audio.Windows.Wasapi;
 using SimpleAudio.Core.Abstractions;
@@ -53,6 +54,7 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
     private readonly WasapiDeviceDiscoveryService _deviceDiscovery;
     private readonly WasapiAudioSessionService _sessionService;
     private readonly WindowsPerAppAudioRouter _perAppRouter;
+    private readonly EqualizerApoGainBoostAdapter _equalizerApo;
     private readonly WindowsAudioMeterFeed _meterFeed;
     private readonly ILogger<WindowsAudioEngineService> _logger;
 
@@ -76,6 +78,7 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
         WasapiDeviceDiscoveryService deviceDiscovery,
         WasapiAudioSessionService sessionService,
         WindowsPerAppAudioRouter perAppRouter,
+        EqualizerApoGainBoostAdapter equalizerApo,
         WindowsAudioMeterFeed meterFeed,
         ILogger<WindowsAudioEngineService> logger)
     {
@@ -83,6 +86,7 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
         ArgumentNullException.ThrowIfNull(deviceDiscovery);
         ArgumentNullException.ThrowIfNull(sessionService);
         ArgumentNullException.ThrowIfNull(perAppRouter);
+        ArgumentNullException.ThrowIfNull(equalizerApo);
         ArgumentNullException.ThrowIfNull(meterFeed);
         ArgumentNullException.ThrowIfNull(logger);
 
@@ -90,6 +94,7 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
         _deviceDiscovery = deviceDiscovery;
         _sessionService = sessionService;
         _perAppRouter = perAppRouter;
+        _equalizerApo = equalizerApo;
         _meterFeed = meterFeed;
         _logger = logger;
 
@@ -159,6 +164,7 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
             await StopSessionPollingAsync().ConfigureAwait(false);
             await _meterFeed.StopAsync().ConfigureAwait(false);
             DisposeAllBridges();
+            _equalizerApo.ClearRules();
 
             _health = EngineHealthState.Stopped;
             AudioLog.EngineStopped(_logger);
@@ -223,6 +229,7 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
             ActiveBufferSizeSamples = settings.BufferSizeSamples,
             DropoutCount = totalDropouts,
             ClockDriftPercent = ZeroClockDriftPercent,
+            IsEqualizerApoAvailable = _equalizerApo.IsAvailable,
         };
     }
 
@@ -239,10 +246,12 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
         }
 
         bool bufferChanged;
+        bool boostModeChanged;
         lock (_settingsGate)
         {
             bufferChanged = _settings.BufferSizeSamples != settings.BufferSizeSamples ||
                             _settings.SampleRateHz != settings.SampleRateHz;
+            boostModeChanged = _settings.GainBoostMode != settings.GainBoostMode;
             _settings = settings;
         }
 
@@ -253,6 +262,11 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
         {
             await RestartEngineAsync(cancellationToken).ConfigureAwait(false);
             return OperationResult.Success();
+        }
+
+        if (boostModeChanged && _health == EngineHealthState.Running)
+        {
+            await Task.Run(() => ApplySnapshotToHardware(_stateStore.CurrentSnapshot), cancellationToken).ConfigureAwait(false);
         }
 
         TelemetryChanged?.Invoke(this, GetTelemetry());
@@ -282,6 +296,7 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
         _pollCts?.Cancel();
         _pollCts?.Dispose();
         DisposeAllBridges();
+        _equalizerApo.Dispose();
         _meterFeed.Dispose();
         _perAppRouter.Dispose();
         _deviceDiscovery.Dispose();
@@ -399,6 +414,7 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
                     ChannelCount = matchedDevice.ChannelCount,
                     LatencyMilliseconds = nominalLatency,
                     Volume = matchesExistingHardware ? existing!.Volume : hwVol,
+                    GainBoost = hasExisting ? existing!.GainBoost : GainBoost.None,
                     IsMuted = matchesExistingHardware ? existing!.IsMuted : hwMuted,
                     IsSolo = hasExisting && existing!.IsSolo,
                     IsMasterClock = hasExisting ? existing!.IsMasterClock : index == FirstSlotIndex,
@@ -447,6 +463,7 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
                 ChannelCount = device.ChannelCount,
                 LatencyMilliseconds = nominalLatency,
                 Volume = hasExisting ? existing!.Volume : hwVol,
+                GainBoost = hasExisting ? existing!.GainBoost : GainBoost.None,
                 IsMuted = hasExisting ? existing!.IsMuted : hwMuted,
                 IsDirectMonitoringEnabled = hasExisting && existing!.IsDirectMonitoringEnabled,
                 IsEnabled = !hasExisting || existing!.IsEnabled,
@@ -501,6 +518,7 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
                 ChannelCount = AudioEngineSettings.StereoChannelCount,
                 LatencyMilliseconds = DefaultAppLatencyMs,
                 Volume = hasExisting ? existing!.Volume : session.Volume,
+                GainBoost = hasExisting ? existing!.GainBoost : GainBoost.None,
                 IsMuted = hasExisting ? existing!.IsMuted : session.IsMuted,
                 IsEnabled = !hasExisting || existing!.IsEnabled,
                 ConnectionState = DeviceConnectionState.Connected,
@@ -597,6 +615,11 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
 
     private void ApplySnapshotToHardware(RoutingSnapshot snapshot)
     {
+        GainBoostBackendMode boostMode = CurrentSettings.GainBoostMode;
+        bool allowApo = boostMode != GainBoostBackendMode.DspOnly;
+        bool allowDsp = boostMode != GainBoostBackendMode.EqualizerApoOnly;
+        bool apoApplied = _equalizerApo.ApplyBoostRules(snapshot, allowApo);
+
         // 1. Apply output endpoint master volume & effective mute (honoring Solo and Global Mute)
         foreach (OutputBus output in snapshot.Outputs)
         {
@@ -606,7 +629,12 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
             }
 
             bool effectivelyMuted = snapshot.IsOutputEffectivelyMuted(output.Id);
-            WriteEndpointVolumeSafe(output.HardwareDeviceId, output.Volume.Percent / PercentScale, effectivelyMuted);
+            WriteEndpointVolumeSafe(
+                output.HardwareDeviceId,
+                output.Volume,
+                output.GainBoost,
+                effectivelyMuted,
+                allowDsp && !apoApplied);
         }
 
         // 2. Apply physical input volume/mute & real per-application output routing + session volume/mute
@@ -617,7 +645,12 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
             if (source.Kind == AudioSourceKind.PhysicalInput && !string.IsNullOrWhiteSpace(source.HardwareDeviceId))
             {
                 bool effectivelyMuted = snapshot.IsSourceEffectivelyMuted(source.Id);
-                WriteEndpointVolumeSafe(source.HardwareDeviceId, scalar, effectivelyMuted);
+                WriteEndpointVolumeSafe(
+                    source.HardwareDeviceId,
+                    source.Volume,
+                    source.GainBoost,
+                    effectivelyMuted,
+                    allowDsp && !apoApplied);
                 continue;
             }
 
@@ -646,10 +679,10 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
         }
 
         // 3. Synchronize direct-monitoring bridges & Windows 11 per-process loopback multi-output mirrors
-        SyncStreamBridges(snapshot);
+        SyncStreamBridges(snapshot, allowDsp, apoApplied);
     }
 
-    private void SyncStreamBridges(RoutingSnapshot snapshot)
+    private void SyncStreamBridges(RoutingSnapshot snapshot, bool allowDsp = true, bool apoApplied = false)
     {
         if (_disposed)
         {
@@ -691,9 +724,21 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
                 string key = $"{MonitorBridgePrefix}{source.HardwareDeviceId}{BridgeArrowSeparator}{target.HardwareDeviceId}";
                 desiredKeys.Add(key);
 
-                float gain = snapshot.IsSourceEffectivelyMuted(source.Id) || snapshot.IsOutputEffectivelyMuted(target.Id)
-                    ? VolumeLevel.SilentLinearGain
-                    : source.Volume.LinearGain * target.Volume.LinearGain;
+                float gain;
+                if (snapshot.IsSourceEffectivelyMuted(source.Id) || snapshot.IsOutputEffectivelyMuted(target.Id))
+                {
+                    gain = VolumeLevel.SilentLinearGain;
+                }
+                else
+                {
+                    float sourceGain = allowDsp && !apoApplied
+                        ? ChannelGainMath.ComputeEffectiveLinearGain(source.Volume, source.GainBoost)
+                        : source.Volume.LinearGain;
+                    float targetGain = allowDsp && !apoApplied
+                        ? ChannelGainMath.ComputeEffectiveLinearGain(target.Volume, target.GainBoost)
+                        : target.Volume.LinearGain;
+                    gain = sourceGain * targetGain;
+                }
 
                 EnsureDeviceBridge(key, source.HardwareDeviceId, target.HardwareDeviceId, useLoopback: false, bufferSamples, gain);
             }
@@ -735,9 +780,19 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
                 string key = $"{ProcessMirrorBridgePrefix}{primaryPid}{BridgeArrowSeparator}{secondaryTarget.HardwareDeviceId}";
                 desiredKeys.Add(key);
 
-                float gain = snapshot.IsOutputEffectivelyMuted(secondaryTarget.Id)
-                    ? VolumeLevel.SilentLinearGain
-                    : secondaryTarget.Volume.LinearGain;
+                float gain;
+                if (snapshot.IsOutputEffectivelyMuted(secondaryTarget.Id))
+                {
+                    gain = VolumeLevel.SilentLinearGain;
+                }
+                else
+                {
+                    float sourceBoost = allowDsp && !apoApplied ? source.GainBoost.LinearMultiplier : GainBoost.UnityLinearGain;
+                    float targetGain = allowDsp && !apoApplied
+                        ? ChannelGainMath.ComputeEffectiveLinearGain(secondaryTarget.Volume, secondaryTarget.GainBoost)
+                        : secondaryTarget.Volume.LinearGain;
+                    gain = sourceBoost * targetGain;
+                }
 
                 EnsureProcessLoopbackBridge(key, primaryPid, secondaryTarget.HardwareDeviceId, bufferSamples, gain);
             }
@@ -906,7 +961,12 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
         }
     }
 
-    private void WriteEndpointVolumeSafe(string hardwareDeviceId, float scalarVolume, bool isMuted)
+    private void WriteEndpointVolumeSafe(
+        string hardwareDeviceId,
+        VolumeLevel volume,
+        GainBoost gainBoost,
+        bool isMuted,
+        bool allowHardwareDbBoost)
     {
         using MMDevice? device = _deviceDiscovery.TryGetDeviceById(hardwareDeviceId);
         if (device is null)
@@ -916,15 +976,32 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
 
         try
         {
-            float clamped = Math.Clamp(scalarVolume, MinVolumeScalar, MaxVolumeScalar);
-            if (MathF.Abs(device.AudioEndpointVolume.MasterVolumeLevelScalar - clamped) > VolumeWriteTolerance)
+            AudioEndpointVolume endpointVolume = device.AudioEndpointVolume;
+            float maxHardwareDb = endpointVolume.VolumeRange.MaxDecibels;
+
+            if (allowHardwareDbBoost &&
+                volume.Percent == VolumeLevel.MaxPercent &&
+                gainBoost.IsActive &&
+                maxHardwareDb > VolumeLevel.UnityGainDecibels)
             {
-                device.AudioEndpointVolume.MasterVolumeLevelScalar = clamped;
+                float targetDb = MathF.Min(maxHardwareDb, gainBoost.Decibels);
+                if (MathF.Abs(endpointVolume.MasterVolumeLevel - targetDb) > VolumeWriteTolerance)
+                {
+                    endpointVolume.MasterVolumeLevel = targetDb;
+                }
+            }
+            else
+            {
+                float clamped = Math.Clamp(volume.Percent / PercentScale, MinVolumeScalar, MaxVolumeScalar);
+                if (MathF.Abs(endpointVolume.MasterVolumeLevelScalar - clamped) > VolumeWriteTolerance)
+                {
+                    endpointVolume.MasterVolumeLevelScalar = clamped;
+                }
             }
 
-            if (device.AudioEndpointVolume.Mute != isMuted)
+            if (endpointVolume.Mute != isMuted)
             {
-                device.AudioEndpointVolume.Mute = isMuted;
+                endpointVolume.Mute = isMuted;
             }
         }
         catch (Exception ex) when (ex is COMException or NotSupportedException or InvalidOperationException or ArgumentException)

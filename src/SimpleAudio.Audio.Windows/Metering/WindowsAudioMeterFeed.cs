@@ -173,7 +173,7 @@ public sealed class WindowsAudioMeterFeed : IAudioMeterFeed, IDisposable
 
             float combinedLeft = MeterReading.MinPeakLevel;
             float combinedRight = MeterReading.MinPeakLevel;
-            float outputScalar = MathF.Sqrt(output.Volume.LinearGain);
+            float outputScalar = MathF.Sqrt(output.Volume.LinearGain) * output.GainBoost.LinearMultiplier;
 
             foreach (AudioSource source in routing.Sources)
             {
@@ -183,8 +183,9 @@ public sealed class WindowsAudioMeterFeed : IAudioMeterFeed, IDisposable
                 }
 
                 MeterReading sourcePeak = sourceLevels[source.Id];
-                combinedLeft = MathF.Max(combinedLeft, sourcePeak.PeakLeft * outputScalar);
-                combinedRight = MathF.Max(combinedRight, sourcePeak.PeakRight * outputScalar);
+                float totalScalar = outputScalar * source.GainBoost.LinearMultiplier;
+                combinedLeft = MathF.Max(combinedLeft, sourcePeak.PeakLeft * totalScalar);
+                combinedRight = MathF.Max(combinedRight, sourcePeak.PeakRight * totalScalar);
             }
 
             outputLevels[output.Id] = new MeterReading(combinedLeft, combinedRight);

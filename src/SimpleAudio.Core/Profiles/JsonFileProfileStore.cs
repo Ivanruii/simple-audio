@@ -234,7 +234,8 @@ public sealed class JsonFileProfileStore : IProfileStore, IDisposable
                 entry.BusId.Value,
                 entry.VolumePercent,
                 entry.IsMuted,
-                entry.IsEnabled));
+                entry.IsEnabled,
+                entry.GainBoostDecibels));
         }
 
         List<SourceProfileEntryDto> sources = new(profile.Sources.Count);
@@ -251,7 +252,8 @@ public sealed class JsonFileProfileStore : IProfileStore, IDisposable
                 entry.VolumePercent,
                 entry.IsMuted,
                 entry.IsDirectMonitoringEnabled,
-                routed));
+                routed,
+                entry.GainBoostDecibels));
         }
 
         return new AudioProfileDto(
@@ -276,7 +278,8 @@ public sealed class JsonFileProfileStore : IProfileStore, IDisposable
                     new OutputBusId(entry.BusId),
                     Math.Clamp(entry.VolumePercent, VolumeLevel.MinPercent, VolumeLevel.MaxPercent),
                     entry.IsMuted,
-                    entry.IsEnabled));
+                    entry.IsEnabled,
+                    GainBoost.FromDecibels(entry.GainBoostDecibels ?? GainBoost.MinDecibels).Decibels));
             }
         }
 
@@ -299,7 +302,8 @@ public sealed class JsonFileProfileStore : IProfileStore, IDisposable
                     Math.Clamp(entry.VolumePercent, VolumeLevel.MinPercent, VolumeLevel.MaxPercent),
                     entry.IsMuted,
                     entry.IsDirectMonitoringEnabled,
-                    routed));
+                    routed,
+                    GainBoost.FromDecibels(entry.GainBoostDecibels ?? GainBoost.MinDecibels).Decibels));
             }
         }
 

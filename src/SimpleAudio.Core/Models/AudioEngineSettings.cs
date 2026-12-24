@@ -44,6 +44,7 @@ public sealed record AudioEngineSettings
     public bool ShowLevelMeters { get; init; } = true;
     public bool IsAdvancedMixerMode { get; init; }
     public bool AutoCheckForUpdates { get; init; } = true;
+    public GainBoostBackendMode GainBoostMode { get; init; } = GainBoostBackendMode.Automatic;
 
     public double NominalLatencyMilliseconds =>
         SampleRateHz > MinimumSampleRateExclusive
@@ -84,4 +85,5 @@ public sealed record AudioEngineTelemetry
     public int ActiveBufferSizeSamples { get; init; } = AudioEngineSettings.DefaultBufferSizeSamples;
     public long DropoutCount { get; init; }
     public double ClockDriftPercent { get; init; }
+    public bool IsEqualizerApoAvailable { get; init; }
 }

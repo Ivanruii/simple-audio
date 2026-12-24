@@ -75,6 +75,16 @@
             </controls:SettingsCard>
 
             <controls:SettingsCard
+              Header="Amplificación de ganancia (+dB)"
+              Description="{x:Bind ViewModel.GainBoostDescription, Mode=OneWay}">
+              <ComboBox
+                MinWidth="220"
+                ItemsSource="{x:Bind ViewModel.GainBoostModeOptions}"
+                SelectedIndex="{x:Bind ViewModel.SelectedGainBoostModeIndex, Mode=TwoWay}"
+                AutomationProperties.Name="Amplificación de ganancia (+dB)" />
+            </controls:SettingsCard>
+
+            <controls:SettingsCard
               Header="Estado del motor"
               Description="{x:Bind ViewModel.EngineStatusDescription, Mode=OneWay}">
               <Button

@@ -17,12 +17,13 @@
           <FontIcon Glyph="{x:Bind Glyph, Mode=OneWay}" />
         </controls:SettingsExpander.HeaderIcon>
 
-        <!-- Main Mixer Row Controls: Mute + Slider + LevelBar + Direct A1/A2/B1 Routing Toggles -->
+        <!-- Main Mixer Row Controls: Mute + Slider + LevelBar + Boost Pill + Direct A1/A2/B1 Routing Toggles -->
         <Grid ColumnSpacing="12" MinWidth="470">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="30" />
+            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
 
@@ -61,7 +62,165 @@
             HorizontalAlignment="Right"
             VerticalAlignment="Center" />
 
-          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <Grid Grid.Column="3" VerticalAlignment="Center">
+            <Button
+              Content="{x:Bind BoostBadgeText, Mode=OneWay}"
+              Style="{StaticResource NeutralBoostPillButtonStyle}"
+              Visibility="{x:Bind HasGainBoost, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}"
+              ToolTipService.ToolTip="Ganancia extra (+dB)"
+              AutomationProperties.Name="{x:Bind BoostFlyoutTitle, Mode=OneWay}">
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <StackPanel Width="224" Spacing="10">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock
+                        Grid.Column="0"
+                        Text="{x:Bind BoostFlyoutTitle, Mode=OneWay}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        FontWeight="SemiBold"
+                        TextTrimming="CharacterEllipsis" />
+                      <TextBlock
+                        Grid.Column="1"
+                        Text="{x:Bind BoostExactText, Mode=OneWay}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                    </Grid>
+                    <StackPanel Spacing="2">
+                      <Slider
+                        Minimum="0"
+                        Maximum="12"
+                        StepFrequency="0.5"
+                        TickPlacement="None"
+                        IsThumbToolTipEnabled="False"
+                        Value="{x:Bind BoostDecibels, Mode=TwoWay}"
+                        AutomationProperties.Name="{x:Bind BoostFlyoutTitle, Mode=OneWay}" />
+                      <Grid>
+                        <TextBlock Text="0 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Left" />
+                        <TextBlock Text="+6 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" />
+                        <TextBlock Text="+12 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" />
+                      </Grid>
+                    </StackPanel>
+                    <Grid ColumnSpacing="4">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <ToggleButton Grid.Column="0" Content="0 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset0, Mode=OneWay}" Command="{x:Bind SetBoostPreset0Command}" />
+                      <ToggleButton Grid.Column="1" Content="+3 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset3, Mode=OneWay}" Command="{x:Bind SetBoostPreset3Command}" />
+                      <ToggleButton Grid.Column="2" Content="+6 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset6, Mode=OneWay}" Command="{x:Bind SetBoostPreset6Command}" />
+                      <ToggleButton Grid.Column="3" Content="+12 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset12, Mode=OneWay}" Command="{x:Bind SetBoostPreset12Command}" />
+                    </Grid>
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock
+                        Grid.Column="0"
+                        Text="Limitador suave activo"
+                        FontSize="11"
+                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                        VerticalAlignment="Center" />
+                      <Button
+                        Grid.Column="1"
+                        Content="0 dB"
+                        Height="24"
+                        Padding="8,0"
+                        FontSize="11"
+                        Command="{x:Bind ResetBoostCommand}" />
+                    </Grid>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+
+            <Button
+              Content="{x:Bind BoostBadgeText, Mode=OneWay}"
+              Style="{StaticResource AccentBoostPillButtonStyle}"
+              Visibility="{x:Bind HasGainBoost, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+              ToolTipService.ToolTip="Ganancia extra (+dB)"
+              AutomationProperties.Name="{x:Bind BoostFlyoutTitle, Mode=OneWay}">
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <StackPanel Width="224" Spacing="10">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock
+                        Grid.Column="0"
+                        Text="{x:Bind BoostFlyoutTitle, Mode=OneWay}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        FontWeight="SemiBold"
+                        TextTrimming="CharacterEllipsis" />
+                      <TextBlock
+                        Grid.Column="1"
+                        Text="{x:Bind BoostExactText, Mode=OneWay}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                    </Grid>
+                    <StackPanel Spacing="2">
+                      <Slider
+                        Minimum="0"
+                        Maximum="12"
+                        StepFrequency="0.5"
+                        TickPlacement="None"
+                        IsThumbToolTipEnabled="False"
+                        Value="{x:Bind BoostDecibels, Mode=TwoWay}"
+                        AutomationProperties.Name="{x:Bind BoostFlyoutTitle, Mode=OneWay}" />
+                      <Grid>
+                        <TextBlock Text="0 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Left" />
+                        <TextBlock Text="+6 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" />
+                        <TextBlock Text="+12 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" />
+                      </Grid>
+                    </StackPanel>
+                    <Grid ColumnSpacing="4">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                      </Grid.ColumnDefinitions>
+                      <ToggleButton Grid.Column="0" Content="0 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset0, Mode=OneWay}" Command="{x:Bind SetBoostPreset0Command}" />
+                      <ToggleButton Grid.Column="1" Content="+3 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset3, Mode=OneWay}" Command="{x:Bind SetBoostPreset3Command}" />
+                      <ToggleButton Grid.Column="2" Content="+6 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset6, Mode=OneWay}" Command="{x:Bind SetBoostPreset6Command}" />
+                      <ToggleButton Grid.Column="3" Content="+12 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset12, Mode=OneWay}" Command="{x:Bind SetBoostPreset12Command}" />
+                    </Grid>
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock
+                        Grid.Column="0"
+                        Text="Limitador suave activo"
+                        FontSize="11"
+                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                        VerticalAlignment="Center" />
+                      <Button
+                        Grid.Column="1"
+                        Content="0 dB"
+                        Height="24"
+                        Padding="8,0"
+                        FontSize="11"
+                        Command="{x:Bind ResetBoostCommand}" />
+                    </Grid>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+          </Grid>
+
+          <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
             <ToggleButton
               Content="A1"
               Style="{StaticResource DestinationToggleButtonStyle}"
@@ -89,12 +248,30 @@
         <!-- Expandable Channel Options (Native Windows 11 Volume Mixer style) -->
         <controls:SettingsExpander.Items>
           <controls:SettingsCard
-            Header="Nivel exacto"
-            Description="Ganancia perceptual actual de la fuente">
-            <TextBlock
-              Text="{x:Bind DecibelsText, Mode=OneWay}"
-              Style="{StaticResource BodyStrongTextBlockStyle}"
-              VerticalAlignment="Center" />
+            Header="Ganancia extra (+dB)"
+            Description="Amplificación digital con limitador suave · DSP / Equalizer APO">
+            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+              <Slider
+                Width="180"
+                Minimum="0"
+                Maximum="12"
+                StepFrequency="0.5"
+                TickPlacement="None"
+                IsThumbToolTipEnabled="False"
+                Value="{x:Bind BoostDecibels, Mode=TwoWay}"
+                AutomationProperties.Name="{x:Bind BoostFlyoutTitle, Mode=OneWay}" />
+              <TextBlock
+                Width="50"
+                Text="{x:Bind BoostExactText, Mode=OneWay}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                FontWeight="SemiBold"
+                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                TextAlignment="Right"
+                VerticalAlignment="Center" />
+              <Button
+                Content="0 dB"
+                Command="{x:Bind ResetBoostCommand}" />
+            </StackPanel>
           </controls:SettingsCard>
 
           <controls:SettingsCard
@@ -109,10 +286,10 @@
           </controls:SettingsCard>
 
           <controls:SettingsCard
-            Header="Restablecer canal"
-            Description="Devuelve el volumen al 100 % y quita el silencio">
+            Header="{x:Bind EffectiveLevelLabel, Mode=OneWay}"
+            Description="Devuelve el volumen al 100 %, ganancia extra a 0 dB y quita el silencio">
             <Button
-              Content="Restablecer"
+              Content="Restablecer canal"
               Command="{x:Bind ResetVolumeCommand}" />
           </controls:SettingsCard>
         </controls:SettingsExpander.Items>
@@ -124,12 +301,63 @@
         Width="96"
         RowSpacing="10"
         Padding="4,0"
+        Background="Transparent"
         VerticalAlignment="Stretch"
         Opacity="{x:Bind IsDimmed, Mode=OneWay, Converter={StaticResource OpacityDimConverter}}">
+        <Grid.ContextFlyout>
+          <Flyout Placement="RightEdgeAlignedBottom">
+            <StackPanel Width="224" Spacing="10">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{x:Bind ConsoleFlyoutTitle, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{x:Bind BoostExactText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              </Grid>
+              <StackPanel Spacing="2">
+                <Slider Minimum="0" Maximum="12" StepFrequency="0.5" TickPlacement="None" IsThumbToolTipEnabled="False" Value="{x:Bind BoostDecibels, Mode=TwoWay}" AutomationProperties.Name="{x:Bind ConsoleFlyoutTitle, Mode=OneWay}" />
+                <Grid>
+                  <TextBlock Text="0 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Left" />
+                  <TextBlock Text="+6 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" />
+                  <TextBlock Text="+12 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" />
+                </Grid>
+              </StackPanel>
+              <Grid ColumnSpacing="4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ToggleButton Grid.Column="0" Content="0 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset0, Mode=OneWay}" Command="{x:Bind SetBoostPreset0Command}" />
+                <ToggleButton Grid.Column="1" Content="+3 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset3, Mode=OneWay}" Command="{x:Bind SetBoostPreset3Command}" />
+                <ToggleButton Grid.Column="2" Content="+6 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset6, Mode=OneWay}" Command="{x:Bind SetBoostPreset6Command}" />
+                <ToggleButton Grid.Column="3" Content="+12 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset12, Mode=OneWay}" Command="{x:Bind SetBoostPreset12Command}" />
+              </Grid>
+              <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+              <StackPanel Spacing="2">
+                <Button Style="{StaticResource FlyoutActionItemButtonStyle}" Command="{x:Bind ResetBoostCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE72C;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="Restablecer a 0 dB" FontSize="12" />
+                  </StackPanel>
+                </Button>
+                <Button Style="{StaticResource FlyoutActionItemButtonStyle}" Command="{x:Bind ToggleMuteCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE74F;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="Silenciar canal" FontSize="12" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+              <TextBlock Text="Limitador suave activo" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            </StackPanel>
+          </Flyout>
+        </Grid.ContextFlyout>
         <Grid.RowDefinitions>
           <RowDefinition Height="52" />
           <RowDefinition Height="*" MinHeight="200" />
-          <RowDefinition Height="20" />
+          <RowDefinition Height="22" />
           <RowDefinition Height="26" />
           <RowDefinition Height="28" />
         </Grid.RowDefinitions>
@@ -159,18 +387,32 @@
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
 
-          <Slider
-            Grid.Column="0"
-            Orientation="Vertical"
-            Minimum="0"
-            Maximum="100"
-            StepFrequency="1"
-            TickPlacement="None"
-            IsThumbToolTipEnabled="False"
-            VerticalAlignment="Stretch"
-            Value="{x:Bind VolumeValue, Mode=TwoWay}"
-            Opacity="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource OpacityDimConverter}}"
-            AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}" />
+          <Grid Grid.Column="0" VerticalAlignment="Stretch">
+            <Grid Margin="0,8,0,8" IsHitTestVisible="False">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="40*" />
+                <RowDefinition Height="60*" />
+              </Grid.RowDefinitions>
+              <Border
+                Grid.Row="0"
+                Width="16"
+                Height="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Background="{ThemeResource ControlStrokeColorDefaultBrush}" />
+            </Grid>
+            <Slider
+              Orientation="Vertical"
+              Minimum="0"
+              Maximum="100"
+              StepFrequency="0.5"
+              TickPlacement="None"
+              IsThumbToolTipEnabled="False"
+              VerticalAlignment="Stretch"
+              Value="{x:Bind ConsoleFaderValue, Mode=TwoWay}"
+              Opacity="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource OpacityDimConverter}}"
+              AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}" />
+          </Grid>
 
           <appcontrols:VerticalStereoLevelMeter
             Grid.Column="1"
@@ -183,13 +425,77 @@
             Visibility="{x:Bind ShowLevelMeter, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
         </Grid>
 
-        <TextBlock
+        <Button
           Grid.Row="2"
-          Text="{x:Bind CompactDecibelsText, Mode=OneWay}"
-          Style="{StaticResource CaptionTextBlockStyle}"
-          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+          Style="{StaticResource ConsoleDecibelsButtonStyle}"
           HorizontalAlignment="Center"
-          VerticalAlignment="Center" />
+          VerticalAlignment="Center"
+          ToolTipService.ToolTip="Ajustar ganancia (+dB)"
+          AutomationProperties.Name="{x:Bind ConsoleFlyoutTitle, Mode=OneWay}">
+          <Grid>
+            <TextBlock
+              Text="{x:Bind CompactDecibelsText, Mode=OneWay}"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              Visibility="{x:Bind HasGainBoost, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+            <TextBlock
+              Text="{x:Bind CompactDecibelsText, Mode=OneWay}"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              FontWeight="SemiBold"
+              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+              Visibility="{x:Bind HasGainBoost, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+          </Grid>
+          <Button.Flyout>
+            <Flyout Placement="RightEdgeAlignedBottom">
+              <StackPanel Width="224" Spacing="10">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="{x:Bind ConsoleFlyoutTitle, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{x:Bind BoostExactText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                </Grid>
+                <StackPanel Spacing="2">
+                  <Slider Minimum="0" Maximum="12" StepFrequency="0.5" TickPlacement="None" IsThumbToolTipEnabled="False" Value="{x:Bind BoostDecibels, Mode=TwoWay}" AutomationProperties.Name="{x:Bind ConsoleFlyoutTitle, Mode=OneWay}" />
+                  <Grid>
+                    <TextBlock Text="0 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Left" />
+                    <TextBlock Text="+6 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Text="+12 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" />
+                  </Grid>
+                </StackPanel>
+                <Grid ColumnSpacing="4">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <ToggleButton Grid.Column="0" Content="0 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset0, Mode=OneWay}" Command="{x:Bind SetBoostPreset0Command}" />
+                  <ToggleButton Grid.Column="1" Content="+3 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset3, Mode=OneWay}" Command="{x:Bind SetBoostPreset3Command}" />
+                  <ToggleButton Grid.Column="2" Content="+6 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset6, Mode=OneWay}" Command="{x:Bind SetBoostPreset6Command}" />
+                  <ToggleButton Grid.Column="3" Content="+12 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset12, Mode=OneWay}" Command="{x:Bind SetBoostPreset12Command}" />
+                </Grid>
+                <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                <StackPanel Spacing="2">
+                  <Button Style="{StaticResource FlyoutActionItemButtonStyle}" Command="{x:Bind ResetBoostCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <FontIcon Glyph="&#xE72C;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                      <TextBlock Text="Restablecer a 0 dB" FontSize="12" />
+                    </StackPanel>
+                  </Button>
+                  <Button Style="{StaticResource FlyoutActionItemButtonStyle}" Command="{x:Bind ToggleMuteCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <FontIcon Glyph="&#xE74F;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                      <TextBlock Text="Silenciar canal" FontSize="12" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+                <TextBlock Text="Limitador suave activo" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
 
         <Grid Grid.Row="3" ColumnSpacing="3" VerticalAlignment="Center">
           <Grid.ColumnDefinitions>
@@ -248,11 +554,62 @@
         Width="92"
         RowSpacing="10"
         Padding="3,0"
+        Background="Transparent"
         VerticalAlignment="Stretch">
+        <Grid.ContextFlyout>
+          <Flyout Placement="LeftEdgeAlignedBottom">
+            <StackPanel Width="224" Spacing="10">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{x:Bind ConsoleFlyoutTitle, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="1" Text="{x:Bind BoostExactText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+              </Grid>
+              <StackPanel Spacing="2">
+                <Slider Minimum="0" Maximum="12" StepFrequency="0.5" TickPlacement="None" IsThumbToolTipEnabled="False" Value="{x:Bind BoostDecibels, Mode=TwoWay}" AutomationProperties.Name="{x:Bind ConsoleFlyoutTitle, Mode=OneWay}" />
+                <Grid>
+                  <TextBlock Text="0 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Left" />
+                  <TextBlock Text="+6 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" />
+                  <TextBlock Text="+12 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" />
+                </Grid>
+              </StackPanel>
+              <Grid ColumnSpacing="4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <ToggleButton Grid.Column="0" Content="0 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset0, Mode=OneWay}" Command="{x:Bind SetBoostPreset0Command}" />
+                <ToggleButton Grid.Column="1" Content="+3 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset3, Mode=OneWay}" Command="{x:Bind SetBoostPreset3Command}" />
+                <ToggleButton Grid.Column="2" Content="+6 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset6, Mode=OneWay}" Command="{x:Bind SetBoostPreset6Command}" />
+                <ToggleButton Grid.Column="3" Content="+12 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset12, Mode=OneWay}" Command="{x:Bind SetBoostPreset12Command}" />
+              </Grid>
+              <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+              <StackPanel Spacing="2">
+                <Button Style="{StaticResource FlyoutActionItemButtonStyle}" Command="{x:Bind ResetBoostCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE72C;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="Restablecer a 0 dB" FontSize="12" />
+                  </StackPanel>
+                </Button>
+                <Button Style="{StaticResource FlyoutActionItemButtonStyle}" Command="{x:Bind ToggleMuteCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE74F;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="Silenciar canal" FontSize="12" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+              <TextBlock Text="Limitador suave activo" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+            </StackPanel>
+          </Flyout>
+        </Grid.ContextFlyout>
         <Grid.RowDefinitions>
           <RowDefinition Height="52" />
           <RowDefinition Height="*" MinHeight="200" />
-          <RowDefinition Height="20" />
+          <RowDefinition Height="22" />
           <RowDefinition Height="26" />
           <RowDefinition Height="28" />
         </Grid.RowDefinitions>
@@ -294,18 +651,32 @@
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
 
-          <Slider
-            Grid.Column="0"
-            Orientation="Vertical"
-            Minimum="0"
-            Maximum="100"
-            StepFrequency="1"
-            TickPlacement="None"
-            IsThumbToolTipEnabled="False"
-            VerticalAlignment="Stretch"
-            Value="{x:Bind VolumeValue, Mode=TwoWay}"
-            Opacity="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource OpacityDimConverter}}"
-            AutomationProperties.Name="{x:Bind Title, Mode=OneWay}" />
+          <Grid Grid.Column="0" VerticalAlignment="Stretch">
+            <Grid Margin="0,8,0,8" IsHitTestVisible="False">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="40*" />
+                <RowDefinition Height="60*" />
+              </Grid.RowDefinitions>
+              <Border
+                Grid.Row="0"
+                Width="16"
+                Height="1"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Background="{ThemeResource ControlStrokeColorDefaultBrush}" />
+            </Grid>
+            <Slider
+              Orientation="Vertical"
+              Minimum="0"
+              Maximum="100"
+              StepFrequency="0.5"
+              TickPlacement="None"
+              IsThumbToolTipEnabled="False"
+              VerticalAlignment="Stretch"
+              Value="{x:Bind ConsoleFaderValue, Mode=TwoWay}"
+              Opacity="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource OpacityDimConverter}}"
+              AutomationProperties.Name="{x:Bind Title, Mode=OneWay}" />
+          </Grid>
 
           <appcontrols:VerticalStereoLevelMeter
             Grid.Column="1"
@@ -318,13 +689,77 @@
             Visibility="{x:Bind ShowLevelMeter, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
         </Grid>
 
-        <TextBlock
+        <Button
           Grid.Row="2"
-          Text="{x:Bind CompactDecibelsText, Mode=OneWay}"
-          Style="{StaticResource CaptionTextBlockStyle}"
-          Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+          Style="{StaticResource ConsoleDecibelsButtonStyle}"
           HorizontalAlignment="Center"
-          VerticalAlignment="Center" />
+          VerticalAlignment="Center"
+          ToolTipService.ToolTip="Ajustar ganancia (+dB)"
+          AutomationProperties.Name="{x:Bind ConsoleFlyoutTitle, Mode=OneWay}">
+          <Grid>
+            <TextBlock
+              Text="{x:Bind CompactDecibelsText, Mode=OneWay}"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+              Visibility="{x:Bind HasGainBoost, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+            <TextBlock
+              Text="{x:Bind CompactDecibelsText, Mode=OneWay}"
+              Style="{StaticResource CaptionTextBlockStyle}"
+              FontWeight="SemiBold"
+              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+              Visibility="{x:Bind HasGainBoost, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+          </Grid>
+          <Button.Flyout>
+            <Flyout Placement="LeftEdgeAlignedBottom">
+              <StackPanel Width="224" Spacing="10">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="{x:Bind ConsoleFlyoutTitle, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{x:Bind BoostExactText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                </Grid>
+                <StackPanel Spacing="2">
+                  <Slider Minimum="0" Maximum="12" StepFrequency="0.5" TickPlacement="None" IsThumbToolTipEnabled="False" Value="{x:Bind BoostDecibels, Mode=TwoWay}" AutomationProperties.Name="{x:Bind ConsoleFlyoutTitle, Mode=OneWay}" />
+                  <Grid>
+                    <TextBlock Text="0 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Left" />
+                    <TextBlock Text="+6 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Text="+12 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" />
+                  </Grid>
+                </StackPanel>
+                <Grid ColumnSpacing="4">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <ToggleButton Grid.Column="0" Content="0 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset0, Mode=OneWay}" Command="{x:Bind SetBoostPreset0Command}" />
+                  <ToggleButton Grid.Column="1" Content="+3 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset3, Mode=OneWay}" Command="{x:Bind SetBoostPreset3Command}" />
+                  <ToggleButton Grid.Column="2" Content="+6 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset6, Mode=OneWay}" Command="{x:Bind SetBoostPreset6Command}" />
+                  <ToggleButton Grid.Column="3" Content="+12 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset12, Mode=OneWay}" Command="{x:Bind SetBoostPreset12Command}" />
+                </Grid>
+                <Border Height="1" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                <StackPanel Spacing="2">
+                  <Button Style="{StaticResource FlyoutActionItemButtonStyle}" Command="{x:Bind ResetBoostCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <FontIcon Glyph="&#xE72C;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                      <TextBlock Text="Restablecer a 0 dB" FontSize="12" />
+                    </StackPanel>
+                  </Button>
+                  <Button Style="{StaticResource FlyoutActionItemButtonStyle}" Command="{x:Bind ToggleMuteCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <FontIcon Glyph="&#xE74F;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                      <TextBlock Text="Silenciar canal" FontSize="12" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+                <TextBlock Text="Limitador suave activo" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
 
         <HyperlinkButton
           Grid.Row="3"
@@ -546,7 +981,7 @@
                         VerticalAlignment="Center" />
                     </Grid>
 
-                    <!-- Footer: Solo + Routed Sources Filter Link -->
+                    <!-- Footer: Solo + Boost Pill + Routed Sources Filter Link -->
                     <Border
                       Grid.Row="2"
                       BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
@@ -558,13 +993,113 @@
                           <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <ToggleButton
-                          Grid.Column="0"
-                          Content="Solo"
-                          Style="{StaticResource SoloToggleButtonStyle}"
-                          IsChecked="{x:Bind IsSolo, Mode=OneWay}"
-                          Command="{x:Bind ToggleSoloCommand}"
-                          HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
+                          <ToggleButton
+                            Content="Solo"
+                            Style="{StaticResource SoloToggleButtonStyle}"
+                            IsChecked="{x:Bind IsSolo, Mode=OneWay}"
+                            Command="{x:Bind ToggleSoloCommand}" />
+
+                          <Button
+                            Content="{x:Bind BoostBadgeText, Mode=OneWay}"
+                            Style="{StaticResource NeutralBoostPillButtonStyle}"
+                            Visibility="{x:Bind HasGainBoost, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}"
+                            ToolTipService.ToolTip="Ganancia extra (+dB)"
+                            AutomationProperties.Name="{x:Bind BoostFlyoutTitle, Mode=OneWay}">
+                            <Button.Flyout>
+                              <Flyout Placement="BottomEdgeAlignedLeft">
+                                <StackPanel Width="224" Spacing="10">
+                                  <Grid>
+                                    <Grid.ColumnDefinitions>
+                                      <ColumnDefinition Width="*" />
+                                      <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{x:Bind BoostFlyoutTitle, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind BoostExactText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                  </Grid>
+                                  <StackPanel Spacing="2">
+                                    <Slider Minimum="0" Maximum="12" StepFrequency="0.5" TickPlacement="None" IsThumbToolTipEnabled="False" Value="{x:Bind BoostDecibels, Mode=TwoWay}" AutomationProperties.Name="{x:Bind BoostFlyoutTitle, Mode=OneWay}" />
+                                    <Grid>
+                                      <TextBlock Text="0 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Left" />
+                                      <TextBlock Text="+6 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" />
+                                      <TextBlock Text="+12 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                  </StackPanel>
+                                  <Grid ColumnSpacing="4">
+                                    <Grid.ColumnDefinitions>
+                                      <ColumnDefinition Width="*" />
+                                      <ColumnDefinition Width="*" />
+                                      <ColumnDefinition Width="*" />
+                                      <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleButton Grid.Column="0" Content="0 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset0, Mode=OneWay}" Command="{x:Bind SetBoostPreset0Command}" />
+                                    <ToggleButton Grid.Column="1" Content="+3 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset3, Mode=OneWay}" Command="{x:Bind SetBoostPreset3Command}" />
+                                    <ToggleButton Grid.Column="2" Content="+6 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset6, Mode=OneWay}" Command="{x:Bind SetBoostPreset6Command}" />
+                                    <ToggleButton Grid.Column="3" Content="+12 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset12, Mode=OneWay}" Command="{x:Bind SetBoostPreset12Command}" />
+                                  </Grid>
+                                  <Grid>
+                                    <Grid.ColumnDefinitions>
+                                      <ColumnDefinition Width="*" />
+                                      <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Limitador suave activo" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Content="0 dB" Height="24" Padding="8,0" FontSize="11" Command="{x:Bind ResetBoostCommand}" />
+                                  </Grid>
+                                </StackPanel>
+                              </Flyout>
+                            </Button.Flyout>
+                          </Button>
+
+                          <Button
+                            Content="{x:Bind BoostBadgeText, Mode=OneWay}"
+                            Style="{StaticResource AccentBoostPillButtonStyle}"
+                            Visibility="{x:Bind HasGainBoost, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                            ToolTipService.ToolTip="Ganancia extra (+dB)"
+                            AutomationProperties.Name="{x:Bind BoostFlyoutTitle, Mode=OneWay}">
+                            <Button.Flyout>
+                              <Flyout Placement="BottomEdgeAlignedLeft">
+                                <StackPanel Width="224" Spacing="10">
+                                  <Grid>
+                                    <Grid.ColumnDefinitions>
+                                      <ColumnDefinition Width="*" />
+                                      <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{x:Bind BoostFlyoutTitle, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind BoostExactText, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                  </Grid>
+                                  <StackPanel Spacing="2">
+                                    <Slider Minimum="0" Maximum="12" StepFrequency="0.5" TickPlacement="None" IsThumbToolTipEnabled="False" Value="{x:Bind BoostDecibels, Mode=TwoWay}" AutomationProperties.Name="{x:Bind BoostFlyoutTitle, Mode=OneWay}" />
+                                    <Grid>
+                                      <TextBlock Text="0 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Left" />
+                                      <TextBlock Text="+6 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Center" />
+                                      <TextBlock Text="+12 dB" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                  </StackPanel>
+                                  <Grid ColumnSpacing="4">
+                                    <Grid.ColumnDefinitions>
+                                      <ColumnDefinition Width="*" />
+                                      <ColumnDefinition Width="*" />
+                                      <ColumnDefinition Width="*" />
+                                      <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <ToggleButton Grid.Column="0" Content="0 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset0, Mode=OneWay}" Command="{x:Bind SetBoostPreset0Command}" />
+                                    <ToggleButton Grid.Column="1" Content="+3 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset3, Mode=OneWay}" Command="{x:Bind SetBoostPreset3Command}" />
+                                    <ToggleButton Grid.Column="2" Content="+6 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset6, Mode=OneWay}" Command="{x:Bind SetBoostPreset6Command}" />
+                                    <ToggleButton Grid.Column="3" Content="+12 dB" Style="{StaticResource BoostPresetToggleButtonStyle}" IsChecked="{x:Bind IsBoostPreset12, Mode=OneWay}" Command="{x:Bind SetBoostPreset12Command}" />
+                                  </Grid>
+                                  <Grid>
+                                    <Grid.ColumnDefinitions>
+                                      <ColumnDefinition Width="*" />
+                                      <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="Limitador suave activo" FontSize="11" Foreground="{ThemeResource TextFillColorTertiaryBrush}" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Content="0 dB" Height="24" Padding="8,0" FontSize="11" Command="{x:Bind ResetBoostCommand}" />
+                                  </Grid>
+                                </StackPanel>
+                              </Flyout>
+                            </Button.Flyout>
+                          </Button>
+                        </StackPanel>
 
                         <HyperlinkButton
                           Grid.Column="1"
@@ -686,18 +1221,20 @@
             </Grid.ColumnDefinitions>
 
             <!-- Shared dB Scale aligned to VolumeLevel quadratic curve (0 dB = 100%, -6 dB = 71%, -12 dB = 50%, -24 dB = 25%, -inf = 0%) -->
-            <Grid Grid.Column="0" Margin="0,62,0,104">
+            <Grid Grid.Column="0" Margin="0,62,0,106">
               <Grid.RowDefinitions>
-                <RowDefinition Height="29*" />
-                <RowDefinition Height="21*" />
-                <RowDefinition Height="25*" />
-                <RowDefinition Height="25*" />
+                <RowDefinition Height="20*" />
+                <RowDefinition Height="20*" />
+                <RowDefinition Height="30*" />
+                <RowDefinition Height="15*" />
+                <RowDefinition Height="15*" />
               </Grid.RowDefinitions>
-              <TextBlock Grid.Row="0" Text="0" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" />
-              <TextBlock Grid.Row="1" Text="-6" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
-              <TextBlock Grid.Row="2" Text="-12" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
-              <TextBlock Grid.Row="3" Text="-24" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
-              <TextBlock Grid.Row="3" Text="-∞" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+              <TextBlock Grid.Row="0" Text="+12" FontSize="10" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="1" Text="+6" FontSize="10" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="2" Text="0" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="3" Text="-12" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="4" Text="-24" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="4" Text="-∞" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
             </Grid>
 
             <TextBlock
@@ -750,18 +1287,20 @@
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Grid Grid.Column="0" Margin="0,62,0,104">
+            <Grid Grid.Column="0" Margin="0,62,0,106">
               <Grid.RowDefinitions>
-                <RowDefinition Height="29*" />
-                <RowDefinition Height="21*" />
-                <RowDefinition Height="25*" />
-                <RowDefinition Height="25*" />
+                <RowDefinition Height="20*" />
+                <RowDefinition Height="20*" />
+                <RowDefinition Height="30*" />
+                <RowDefinition Height="15*" />
+                <RowDefinition Height="15*" />
               </Grid.RowDefinitions>
-              <TextBlock Grid.Row="0" Text="0" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" />
-              <TextBlock Grid.Row="1" Text="-6" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
-              <TextBlock Grid.Row="2" Text="-12" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
-              <TextBlock Grid.Row="3" Text="-24" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
-              <TextBlock Grid.Row="3" Text="-∞" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+              <TextBlock Grid.Row="0" Text="+12" FontSize="10" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="1" Text="+6" FontSize="10" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="2" Text="0" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="3" Text="-12" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="4" Text="-24" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="4" Text="-∞" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
             </Grid>
 
             <TextBlock
@@ -830,18 +1369,20 @@
               <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Grid Grid.Column="0" Margin="0,62,0,104">
+            <Grid Grid.Column="0" Margin="0,62,0,106">
               <Grid.RowDefinitions>
-                <RowDefinition Height="29*" />
-                <RowDefinition Height="21*" />
-                <RowDefinition Height="25*" />
-                <RowDefinition Height="25*" />
+                <RowDefinition Height="20*" />
+                <RowDefinition Height="20*" />
+                <RowDefinition Height="30*" />
+                <RowDefinition Height="15*" />
+                <RowDefinition Height="15*" />
               </Grid.RowDefinitions>
-              <TextBlock Grid.Row="0" Text="0" FontSize="10" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" />
-              <TextBlock Grid.Row="1" Text="-6" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
-              <TextBlock Grid.Row="2" Text="-12" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
-              <TextBlock Grid.Row="3" Text="-24" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
-              <TextBlock Grid.Row="3" Text="-∞" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+              <TextBlock Grid.Row="0" Text="+12" FontSize="10" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="1" Text="+6" FontSize="10" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="2" Text="0" FontSize="10" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="3" Text="-12" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="4" Text="-24" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,0,0" />
+              <TextBlock Grid.Row="4" Text="-∞" FontSize="10" Foreground="{ThemeResource TextFillColorTertiaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
             </Grid>
 
             <ScrollViewer

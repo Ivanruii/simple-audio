@@ -14,6 +14,7 @@ public sealed record OutputBus
     public int ChannelCount { get; init; } = AudioEngineSettings.StereoChannelCount;
     public double LatencyMilliseconds { get; init; }
     public VolumeLevel Volume { get; init; } = VolumeLevel.Full;
+    public GainBoost GainBoost { get; init; } = GainBoost.None;
     public bool IsMuted { get; init; }
     public bool IsSolo { get; init; }
     public bool IsMasterClock { get; init; }
