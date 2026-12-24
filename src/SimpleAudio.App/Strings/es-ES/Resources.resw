@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="WindowTitle" xml:space="preserve"><value>Gestor de audio</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Buscar una configuración</value></data>
+
+  <data name="NavMixer" xml:space="preserve"><value>Mezclador</value></data>
+  <data name="NavDevices" xml:space="preserve"><value>Dispositivos</value></data>
+  <data name="NavProfiles" xml:space="preserve"><value>Perfiles</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Ajustes</value></data>
+
+  <data name="MixerOutputsHeading" xml:space="preserve"><value>Salidas</value></data>
+  <data name="MixerSourcesHeading" xml:space="preserve"><value>Aplicaciones y entradas</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>Todas</value></data>
+  <data name="FilterAllDevices" xml:space="preserve"><value>Todos</value></data>
+  <data name="FilterApplications" xml:space="preserve"><value>Aplicaciones</value></data>
+  <data name="FilterInputs" xml:space="preserve"><value>Entradas</value></data>
+  <data name="FilterOutputs" xml:space="preserve"><value>Salidas</value></data>
+  <data name="FilterVirtualChannels" xml:space="preserve"><value>Canales virtuales</value></data>
+  <data name="ActionAdd" xml:space="preserve"><value>Añadir</value></data>
+  <data name="ActionAddDevice" xml:space="preserve"><value>Añadir dispositivo</value></data>
+  <data name="ActionSolo" xml:space="preserve"><value>Solo</value></data>
+  <data name="ActionApply" xml:space="preserve"><value>Aplicar</value></data>
+  <data name="ActionSaveCurrentState" xml:space="preserve"><value>Guardar estado actual</value></data>
+  <data name="ActionRestartEngine" xml:space="preserve"><value>Reiniciar motor</value></data>
+  <data name="ActionSetAsMaster" xml:space="preserve"><value>Usar como maestro</value></data>
+  <data name="ActionResetVolume" xml:space="preserve"><value>Restablecer</value></data>
+  <data name="ActionDuplicate" xml:space="preserve"><value>Duplicar</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="ActionMuteAll" xml:space="preserve"><value>Silenciar todo</value></data>
+  <data name="ActionUnmuteAll" xml:space="preserve"><value>Activar todo</value></data>
+  <data name="ActionMoreVolumeOptions" xml:space="preserve"><value>Más opciones de volumen</value></data>
+  <data name="ActionOpenWindowsColors" xml:space="preserve"><value>Abrir colores de Windows ↗</value></data>
+
+  <data name="LabelMasterClock" xml:space="preserve"><value>Reloj maestro</value></data>
+  <data name="LabelMasterShort" xml:space="preserve"><value>Maestro</value></data>
+  <data name="LabelSynchronized" xml:space="preserve"><value>Sincronizado</value></data>
+  <data name="LabelActive" xml:space="preserve"><value>Activo</value></data>
+  <data name="LabelDirectMonitoring" xml:space="preserve"><value>Monitorización directa</value></data>
+  <data name="LabelDirectMonitoringDesc" xml:space="preserve"><value>Escuchar esta entrada en tus auriculares principales</value></data>
+  <data name="LabelExactGain" xml:space="preserve"><value>Nivel exacto</value></data>
+  <data name="LabelExactGainDesc" xml:space="preserve"><value>Ganancia actual de la fuente</value></data>
+  <data name="LabelResetChannelDesc" xml:space="preserve"><value>Restablece el volumen al 100 % y quita el silencio</value></data>
+
+  <data name="DevicesEngineStatusTitle" xml:space="preserve"><value>Estado del motor de audio</value></data>
+  <data name="ProfilesSavedHeading" xml:space="preserve"><value>Perfiles guardados</value></data>
+  <data name="ProfileIconLabel" xml:space="preserve"><value>Icono</value></data>
+
+  <data name="EngineQualityHeading" xml:space="preserve"><value>Motor de audio</value></data>
+  <data name="EngineSampleRateTitle" xml:space="preserve"><value>Frecuencia de muestreo</value></data>
+  <data name="EngineSampleRateDesc" xml:space="preserve"><value>Frecuencia base de mezcla para todos los dispositivos</value></data>
+  <data name="EngineBufferTitle" xml:space="preserve"><value>Tamaño de búfer</value></data>
+  <data name="EngineBufferDesc" xml:space="preserve"><value>Menor latencia requiere más uso de CPU</value></data>
+  <data name="EngineClockSyncTitle" xml:space="preserve"><value>Sincronización de reloj</value></data>
+  <data name="EngineClockSyncDesc" xml:space="preserve"><value>Cómo se ajustan los dispositivos secundarios al reloj maestro</value></data>
+  <data name="EngineAutoUsbTitle" xml:space="preserve"><value>Reconexión automática de USB</value></data>
+  <data name="EngineAutoUsbDesc" xml:space="preserve"><value>Restaura micrófonos e interfaces al volver a conectarlos</value></data>
+  <data name="EngineStatusTitle" xml:space="preserve"><value>Estado del motor</value></data>
+  <data name="EngineSystemHeading" xml:space="preserve"><value>Sistema</value></data>
+  <data name="EngineThemeTitle" xml:space="preserve"><value>Tema y colores</value></data>
+  <data name="EngineThemeDesc" xml:space="preserve"><value>Usa automáticamente el tema y color de énfasis configurados en Windows</value></data>
+  <data name="EngineStartupTitle" xml:space="preserve"><value>Iniciar con Windows</value></data>
+  <data name="EngineStartupDesc" xml:space="preserve"><value>Abrir minimizado en el área de notificación</value></data>
+  <data name="EngineMetersTitle" xml:space="preserve"><value>Mostrar medidores de nivel</value></data>
+  <data name="EngineMetersDesc" xml:space="preserve"><value>Muestra una barra sutil de actividad debajo de cada control de volumen</value></data>
+
+  <data name="TrayShowWindow" xml:space="preserve"><value>Abrir gestor de audio</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Salir</value></data>
+</root>

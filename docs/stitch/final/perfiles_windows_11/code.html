@@ -1,0 +1,460 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfiles</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-surface': '#F3F3F3',
+        'light-on-surface': '#1A1A1A',
+        'light-surface-container': '#FBFBFB',
+        'light-on-surface-container': '#1A1A1A',
+        'light-surface-container-secondary': '#F0F0F0',
+        'light-on-surface-container-secondary': '#5F5F5F',
+        'light-control': '#FFFFFF',
+        'light-on-control': '#1A1A1A',
+        'light-control-hover': '#F5F5F5',
+        'light-on-control-hover': '#1A1A1A',
+        'light-primary': '#0067C0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#1975C5',
+        'light-on-primary-hover': '#FFFFFF',
+        'light-primary-subtle': '#E3F0FA',
+        'light-on-primary-subtle': '#003E92',
+        'light-outline': '#E5E5E5',
+        'light-outline-variant': '#D6D6D6',
+        'light-muted': '#5F5F5F',
+        'light-subtle': '#767676',
+        'light-track': '#C2C2C2',
+        'light-critical': '#C42B1C',
+        'light-on-critical': '#FFFFFF',
+        'dark-surface': '#202020',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-container': '#2B2B2B',
+        'dark-on-surface-container': '#FFFFFF',
+        'dark-surface-container-secondary': '#272727',
+        'dark-on-surface-container-secondary': '#C9C9C9',
+        'dark-control': '#2D2D2D',
+        'dark-on-control': '#FFFFFF',
+        'dark-control-hover': '#323232',
+        'dark-on-control-hover': '#FFFFFF',
+        'dark-primary': '#60CDFF',
+        'dark-on-primary': '#000000',
+        'dark-primary-hover': '#74D4FF',
+        'dark-on-primary-hover': '#000000',
+        'dark-primary-subtle': '#233A45',
+        'dark-on-primary-subtle': '#99EBFF',
+        'dark-outline': '#353535',
+        'dark-outline-variant': '#454545',
+        'dark-muted': '#C8C8C8',
+        'dark-subtle': '#8F8F8F',
+        'dark-track': '#525252',
+        'dark-critical': '#FF99A4',
+        'dark-on-critical': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'card-stack': '4px',
+        'grid-sm': '8px',
+        'control-gap': '10px',
+        'row-gap': '12px',
+        'section': '16px',
+        'pane-x': '24px',
+        'pane-top': '10px',
+        'nav-top': '12px',
+      },
+      fontFamily: {
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-strong': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'meter-smooth': '80ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'meter-smooth': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'meter-smooth': 'linear',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+
+    /* Native WinUI 3 ToggleSwitch */
+    .win-switch {
+      position: relative;
+      width: 40px;
+      height: 20px;
+      border-radius: 9999px;
+      border: 1px solid #8F8F8F;
+      background: transparent;
+      cursor: pointer;
+      transition: all 120ms ease-out;
+      flex-shrink: 0;
+    }
+    .win-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #C8C8C8;
+      transition: transform 120ms ease-out, background 120ms ease-out;
+    }
+    .win-switch.on {
+      background: #60CDFF;
+      border-color: #60CDFF;
+    }
+    .win-switch.on::after {
+      transform: translateX(20px);
+      background: #000000;
+    }
+
+    /* Native Windows 11 scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #3D3D3D; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased select-none">
+
+  <!-- Full-bleed Windows 11 Window Shell (1280x800, centered Settings search pill at top, zero branding) -->
+  <div class="min-h-[1024px] w-full flex flex-col bg-light-surface dark:bg-dark-surface overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Bar: Back Button + Window Label, Centered Windows 11 Search Pill + Floating Window Controls -->
+    <div class="relative h-12 w-full flex items-center justify-center px-4 shrink-0">
+      <!-- Top-Left Back Arrow & Native Inbox Window Label -->
+      <div class="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-2.5 z-20">
+        <button type="button" aria-label="Volver" title="Volver" class="w-8 h-8 rounded-sm grid place-items-center text-light-muted dark:text-dark-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-control-hover dark:hover:bg-dark-control-hover transition-colors duration-state-change">
+          <svg class="w-3.5 h-3.5 stroke-current fill-none" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="13" y1="8" x2="3" y2="8"></line>
+            <polyline points="7.5 3.5 3 8 7.5 12.5"></polyline>
+          </svg>
+        </button>
+        <span class="font-caption text-caption-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="caption-md">Gestor de audio</span>
+      </div>
+
+      <div class="relative w-96">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-light-muted dark:text-dark-muted pointer-events-none">
+          <svg class="w-3.5 h-3.5 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="6"></circle>
+            <line x1="13.5" y1="13.5" x2="18" y2="18"></line>
+          </svg>
+        </span>
+        <input type="text" id="navSearch" placeholder="Buscar una configuración" aria-label="Buscar una configuración" class="w-full h-8 rounded-full bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control placeholder:text-light-subtle dark:placeholder:text-dark-subtle border border-light-outline dark:border-dark-outline focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 pl-9 pr-4 font-body text-body-sm outline-none transition-colors duration-state-change">
+      </div>
+
+      <!-- Top-Right Windows 11 Caption Controls (32px height) -->
+      <div class="absolute top-0 right-0 h-8 flex z-20" aria-hidden="true">
+        <div class="w-11 h-8 grid place-items-center text-light-on-surface dark:text-dark-on-surface opacity-85 hover:opacity-100 hover:bg-light-control-hover dark:hover:bg-dark-control-hover transition-colors duration-state-change">
+          <svg class="w-3 h-3 stroke-current fill-none" viewBox="0 0 12 12" stroke-width="1.2">
+            <line x1="1" y1="6" x2="11" y2="6"></line>
+          </svg>
+        </div>
+        <div class="w-11 h-8 grid place-items-center text-light-on-surface dark:text-dark-on-surface opacity-85 hover:opacity-100 hover:bg-light-control-hover dark:hover:bg-dark-control-hover transition-colors duration-state-change">
+          <svg class="w-3 h-3 stroke-current fill-none" viewBox="0 0 12 12" stroke-width="1.2">
+            <rect x="2" y="2" width="8" height="8" rx="1"></rect>
+          </svg>
+        </div>
+        <div class="w-11 h-8 grid place-items-center text-light-on-surface dark:text-dark-on-surface opacity-85 hover:opacity-100 hover:bg-light-critical hover:text-light-on-critical transition-colors duration-state-change">
+          <svg class="w-3 h-3 stroke-current fill-none" viewBox="0 0 12 12" stroke-width="1.2">
+            <line x1="2" y1="2" x2="10" y2="10"></line>
+            <line x1="10" y1="2" x2="2" y2="10"></line>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex-1 flex min-h-0">
+      <!-- Left NavigationView Sidebar -->
+      <aside class="w-60 shrink-0 pt-2 px-2.5 pb-4 flex flex-col justify-between bg-light-surface dark:bg-dark-surface">
+        <!-- 4 Clean Monochrome Nav Items ("Perfiles" active) -->
+        <nav class="flex flex-col gap-1" aria-label="Navegación principal">
+          <button type="button" class="relative h-9 px-3 rounded-sm bg-transparent hover:bg-light-control dark:hover:bg-dark-control text-light-on-surface dark:text-dark-on-surface font-body text-body-md flex items-center gap-3 text-left transition-colors duration-state-change">
+            <svg class="w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="3" x2="4" y2="17"></line>
+              <line x1="10" y1="3" x2="10" y2="17"></line>
+              <line x1="16" y1="3" x2="16" y2="17"></line>
+              <circle cx="4" cy="7" r="1.8" fill="currentColor"></circle>
+              <circle cx="10" cy="13" r="1.8" fill="currentColor"></circle>
+              <circle cx="16" cy="9" r="1.8" fill="currentColor"></circle>
+            </svg>
+            <span data-design-text-token="body-md">Mezclador</span>
+          </button>
+
+          <button type="button" class="relative h-9 px-3 rounded-sm bg-transparent hover:bg-light-control dark:hover:bg-dark-control text-light-on-surface dark:text-dark-on-surface font-body text-body-md flex items-center gap-3 text-left transition-colors duration-state-change">
+            <svg class="w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="2.5" width="10" height="15" rx="2"></rect>
+              <circle cx="10" cy="6.5" r="1.2"></circle>
+              <circle cx="10" cy="12.5" r="2.5"></circle>
+            </svg>
+            <span data-design-text-token="body-md">Dispositivos</span>
+          </button>
+
+          <button type="button" class="relative h-9 px-3 rounded-sm bg-light-control dark:bg-dark-control text-light-on-surface dark:text-dark-on-surface font-body text-body-md font-medium flex items-center gap-3 text-left transition-colors duration-state-change" aria-current="page">
+            <span class="absolute left-0 top-2.5 bottom-2.5 w-1 rounded-full bg-light-primary dark:bg-dark-primary" aria-hidden="true"></span>
+            <svg class="w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="10 3 18 7.5 10 12 2 7.5 10 3"></polygon>
+              <polyline points="2 11.5 10 16 18 11.5"></polyline>
+            </svg>
+            <span data-design-text-token="body-md">Perfiles</span>
+          </button>
+
+          <button type="button" class="relative h-9 px-3 rounded-sm bg-transparent hover:bg-light-control dark:hover:bg-dark-control text-light-on-surface dark:text-dark-on-surface font-body text-body-md flex items-center gap-3 text-left transition-colors duration-state-change">
+            <svg class="w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="3"></circle>
+              <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"></path>
+            </svg>
+            <span data-design-text-token="body-md">Motor de audio</span>
+          </button>
+        </nav>
+      </aside>
+
+      <!-- Main Content Pane -->
+      <main class="flex-1 min-w-0 pt-1 px-pane-x pb-5 flex flex-col gap-section">
+
+        <!-- Top Header Row -->
+        <header class="flex items-center justify-between gap-4 min-h-8">
+          <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
+            Perfiles
+          </h1>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="h-8 px-3.5 rounded-sm bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-hover dark:hover:bg-dark-primary-hover font-body text-body-sm font-medium inline-flex items-center gap-2 transition-colors duration-state-change">
+            <span data-design-text-token="body-sm">Guardar estado actual</span>
+          </button>
+        </header>
+
+        <!-- Section 1: Perfiles guardados -->
+        <section class="flex flex-col gap-grid-sm" aria-labelledby="heading-perfiles">
+          <h2 id="heading-perfiles" data-design-text-token="body-strong" class="font-body text-body-strong text-light-on-surface dark:text-dark-on-surface">
+            Perfiles guardados
+          </h2>
+
+          <div class="flex flex-col gap-card-stack">
+
+            <!-- Profile 1: Gaming y Discord (Active) -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-profile-row class="bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-container dark:text-dark-on-surface-container border border-light-outline dark:border-dark-outline rounded-md px-4 py-3 flex items-center justify-between gap-4 hover:bg-light-control-hover dark:hover:bg-dark-control-hover transition-colors duration-state-change">
+              <div class="flex items-center gap-3 min-w-0">
+                <!-- Monochrome Gamepad Icon -->
+                <svg class="w-5 h-5 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5.5 6.5h9a3.5 3.5 0 0 1 3.4 4.3l-.7 3a2.2 2.2 0 0 1-3.8.9l-1.4-1.5H8l-1.4 1.5a2.2 2.2 0 0 1-3.8-.9l-.7-3A3.5 3.5 0 0 1 5.5 6.5Z"></path>
+                  <line x1="6.5" y1="9" x2="6.5" y2="11.5"></line>
+                  <line x1="5.25" y1="10.25" x2="7.75" y2="10.25"></line>
+                  <circle cx="13.5" cy="9.5" r="0.6" fill="currentColor"></circle>
+                  <circle cx="12" cy="11" r="0.6" fill="currentColor"></circle>
+                </svg>
+                <div class="min-w-0">
+                  <h3 data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">
+                    Gaming y Discord
+                  </h3>
+                  <p data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted tabular-nums">
+                    Mic → B1 · Discord → A1 · Juego → A1, B1 · Atajo: Ctrl+Alt+1
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <span data-profile-status data-design-text-token="caption-md" class="font-caption text-caption-md text-light-primary dark:text-dark-primary px-2">
+                  Activo
+                </span>
+                <button type="button" data-profile-apply hidden class="h-8 px-3 rounded-sm bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-body text-body-sm transition-colors duration-state-change">
+                  <span data-design-text-token="body-sm">Aplicar</span>
+                </button>
+                <button type="button" aria-label="Más opciones" title="Más opciones" class="w-8 h-8 rounded-sm grid place-items-center text-light-muted dark:text-dark-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-control dark:hover:bg-dark-control transition-colors duration-state-change">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="3.5" cy="8" r="1.1"></circle>
+                    <circle cx="8" cy="8" r="1.1"></circle>
+                    <circle cx="12.5" cy="8" r="1.1"></circle>
+                  </svg>
+                </button>
+              </div>
+            </article>
+
+            <!-- Profile 2: Reunión de trabajo -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-profile-row class="bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-container dark:text-dark-on-surface-container border border-light-outline dark:border-dark-outline rounded-md px-4 py-3 flex items-center justify-between gap-4 hover:bg-light-control-hover dark:hover:bg-dark-control-hover transition-colors duration-state-change">
+              <div class="flex items-center gap-3 min-w-0">
+                <!-- Monochrome Video-call Icon -->
+                <svg class="w-5 h-5 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2.5" y="5.5" width="10.5" height="9" rx="2"></rect>
+                  <path d="M13 8.5l4.5-2.5v8L13 11.5"></path>
+                </svg>
+                <div class="min-w-0">
+                  <h3 data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">
+                    Reunión de trabajo
+                  </h3>
+                  <p data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted tabular-nums">
+                    Prioriza micrófono y voz en A1 · Silencia música y juegos · Atajo: Ctrl+Alt+2
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <span data-profile-status data-design-text-token="caption-md" hidden class="font-caption text-caption-md text-light-primary dark:text-dark-primary px-2">
+                  Activo
+                </span>
+                <button type="button" data-profile-apply class="h-8 px-3 rounded-sm bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-body text-body-sm transition-colors duration-state-change">
+                  <span data-design-text-token="body-sm">Aplicar</span>
+                </button>
+                <button type="button" aria-label="Más opciones" title="Más opciones" class="w-8 h-8 rounded-sm grid place-items-center text-light-muted dark:text-dark-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-control dark:hover:bg-dark-control transition-colors duration-state-change">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="3.5" cy="8" r="1.1"></circle>
+                    <circle cx="8" cy="8" r="1.1"></circle>
+                    <circle cx="12.5" cy="8" r="1.1"></circle>
+                  </svg>
+                </button>
+              </div>
+            </article>
+
+            <!-- Profile 3: Estudio y altavoces -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-profile-row class="bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-container dark:text-dark-on-surface-container border border-light-outline dark:border-dark-outline rounded-md px-4 py-3 flex items-center justify-between gap-4 hover:bg-light-control-hover dark:hover:bg-dark-control-hover transition-colors duration-state-change">
+              <div class="flex items-center gap-3 min-w-0">
+                <!-- Monochrome Speaker Icon -->
+                <svg class="w-5 h-5 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="5" y="2.5" width="10" height="15" rx="2"></rect>
+                  <circle cx="10" cy="6.5" r="1.2"></circle>
+                  <circle cx="10" cy="12.5" r="2.5"></circle>
+                </svg>
+                <div class="min-w-0">
+                  <h3 data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">
+                    Estudio y altavoces
+                  </h3>
+                  <p data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted tabular-nums">
+                    Envía música y sistema a A2 Altavoces · Atajo: Ctrl+Alt+3
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <span data-profile-status data-design-text-token="caption-md" hidden class="font-caption text-caption-md text-light-primary dark:text-dark-primary px-2">
+                  Activo
+                </span>
+                <button type="button" data-profile-apply class="h-8 px-3 rounded-sm bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-body text-body-sm transition-colors duration-state-change">
+                  <span data-design-text-token="body-sm">Aplicar</span>
+                </button>
+                <button type="button" aria-label="Más opciones" title="Más opciones" class="w-8 h-8 rounded-sm grid place-items-center text-light-muted dark:text-dark-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-control dark:hover:bg-dark-control transition-colors duration-state-change">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="3.5" cy="8" r="1.1"></circle>
+                    <circle cx="8" cy="8" r="1.1"></circle>
+                    <circle cx="12.5" cy="8" r="1.1"></circle>
+                  </svg>
+                </button>
+              </div>
+            </article>
+
+            <!-- Profile 4: Modo noche -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-profile-row class="bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-container dark:text-dark-on-surface-container border border-light-outline dark:border-dark-outline rounded-md px-4 py-3 flex items-center justify-between gap-4 hover:bg-light-control-hover dark:hover:bg-dark-control-hover transition-colors duration-state-change">
+              <div class="flex items-center gap-3 min-w-0">
+                <!-- Monochrome Moon Icon -->
+                <svg class="w-5 h-5 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.5 6.5 0 1 0 8.4 8.4Z"></path>
+                </svg>
+                <div class="min-w-0">
+                  <h3 data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">
+                    Modo noche
+                  </h3>
+                  <p data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted tabular-nums">
+                    Todo el audio a A1 Auriculares con límite al 60% · Atajo: Ctrl+Alt+4
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <span data-profile-status data-design-text-token="caption-md" hidden class="font-caption text-caption-md text-light-primary dark:text-dark-primary px-2">
+                  Activo
+                </span>
+                <button type="button" data-profile-apply class="h-8 px-3 rounded-sm bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-body text-body-sm transition-colors duration-state-change">
+                  <span data-design-text-token="body-sm">Aplicar</span>
+                </button>
+                <button type="button" aria-label="Más opciones" title="Más opciones" class="w-8 h-8 rounded-sm grid place-items-center text-light-muted dark:text-dark-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-control dark:hover:bg-dark-control transition-colors duration-state-change">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="3.5" cy="8" r="1.1"></circle>
+                    <circle cx="8" cy="8" r="1.1"></circle>
+                    <circle cx="12.5" cy="8" r="1.1"></circle>
+                  </svg>
+                </button>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- Section 2: Automatización -->
+        <section class="flex flex-col gap-grid-sm" aria-labelledby="heading-automatizacion">
+          <h2 id="heading-automatizacion" data-design-text-token="body-strong" class="font-body text-body-strong text-light-on-surface dark:text-dark-on-surface">
+            Automatización
+          </h2>
+
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-container dark:text-dark-on-surface-container border border-light-outline dark:border-dark-outline rounded-md px-4 py-3.5 flex items-center justify-between gap-4">
+            <div class="min-w-0">
+              <h3 data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">
+                Cambio automático por aplicación
+              </h3>
+              <p data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted">
+                Aplica &#39;Reunión de trabajo&#39; automáticamente al abrir Teams o Zoom
+              </p>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Activar cambio automático por aplicación" class="win-switch on"></button>
+          </article>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Interactive ToggleSwitches
+    document.querySelectorAll('.win-switch').forEach((sw) => {
+      sw.addEventListener('click', () => {
+        const isOn = sw.classList.toggle('on');
+        sw.setAttribute('aria-checked', isOn ? 'true' : 'false');
+      });
+    });
+
+    // Interactive Profile Apply Buttons
+    const profileRows = document.querySelectorAll('[data-profile-row]');
+    profileRows.forEach((row) => {
+      const applyBtn = row.querySelector('[data-profile-apply]');
+      if (!applyBtn) return;
+      applyBtn.addEventListener('click', () => {
+        profileRows.forEach((r) => {
+          const status = r.querySelector('[data-profile-status]');
+          const btn = r.querySelector('[data-profile-apply]');
+          if (status) status.hidden = true;
+          if (btn) btn.hidden = false;
+        });
+        const activeStatus = row.querySelector('[data-profile-status]');
+        if (activeStatus) activeStatus.hidden = false;
+        applyBtn.hidden = true;
+      });
+    });
+  </script>
+
+
+</body></html>

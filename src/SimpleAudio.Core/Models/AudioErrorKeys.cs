@@ -1,0 +1,23 @@
+namespace SimpleAudio.Core.Models;
+
+/// <summary>
+/// Centralized localizable message keys for typed <see cref="AudioError"/> failures across all layers.
+/// </summary>
+public static class AudioErrorKeys
+{
+    public const string SourceNotFound = "Error.SourceNotFound";
+    public const string OutputNotFound = "Error.OutputNotFound";
+    public const string OutputUnavailable = "Error.OutputUnavailable";
+    public const string UnsupportedSampleRate = "Error.UnsupportedSampleRate";
+    public const string UnsupportedBufferSize = "Error.UnsupportedBufferSize";
+    public const string ProfileNotFound = "Error.ProfileNotFound";
+    public const string ProfileSaveFailed = "Error.ProfileSaveFailed";
+    public const string ProfileDeleteFailed = "Error.ProfileDeleteFailed";
+    public const string ProfileFileCorrupted = "Error.ProfileFileCorrupted";
+    public const string ProfileLoadFailed = "Error.ProfileLoadFailed";
+    public const string EngineDisposed = "Error.EngineDisposed";
+    public const string AudioEngineStartFailed = "Error.AudioEngineStartFailed";
+    public const string StartupRegistryUnavailable = "Error.StartupRegistryUnavailable";
+    public const string ProcessPathUnavailable = "Error.ProcessPathUnavailable";
+    public const string StartupRegistryFailed = "Error.StartupRegistryFailed";
+}

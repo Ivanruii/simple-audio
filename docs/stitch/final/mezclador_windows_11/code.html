@@ -1,0 +1,760 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mezclador</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-surface': '#F3F3F3',
+        'light-on-surface': '#1A1A1A',
+        'light-surface-container': '#FBFBFB',
+        'light-on-surface-container': '#1A1A1A',
+        'light-surface-container-secondary': '#F0F0F0',
+        'light-on-surface-container-secondary': '#5F5F5F',
+        'light-control': '#FFFFFF',
+        'light-on-control': '#1A1A1A',
+        'light-control-hover': '#F5F5F5',
+        'light-on-control-hover': '#1A1A1A',
+        'light-primary': '#0067C0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#1975C5',
+        'light-on-primary-hover': '#FFFFFF',
+        'light-primary-subtle': '#E3F0FA',
+        'light-on-primary-subtle': '#003E92',
+        'light-outline': '#E5E5E5',
+        'light-outline-variant': '#D6D6D6',
+        'light-muted': '#5F5F5F',
+        'light-subtle': '#767676',
+        'light-track': '#C2C2C2',
+        'light-critical': '#C42B1C',
+        'light-on-critical': '#FFFFFF',
+        'dark-surface': '#202020',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-container': '#2B2B2B',
+        'dark-on-surface-container': '#FFFFFF',
+        'dark-surface-container-secondary': '#272727',
+        'dark-on-surface-container-secondary': '#C9C9C9',
+        'dark-control': '#2D2D2D',
+        'dark-on-control': '#FFFFFF',
+        'dark-control-hover': '#323232',
+        'dark-on-control-hover': '#FFFFFF',
+        'dark-primary': '#60CDFF',
+        'dark-on-primary': '#000000',
+        'dark-primary-hover': '#74D4FF',
+        'dark-on-primary-hover': '#000000',
+        'dark-primary-subtle': '#233A45',
+        'dark-on-primary-subtle': '#99EBFF',
+        'dark-outline': '#353535',
+        'dark-outline-variant': '#454545',
+        'dark-muted': '#C8C8C8',
+        'dark-subtle': '#8F8F8F',
+        'dark-track': '#525252',
+        'dark-critical': '#FF99A4',
+        'dark-on-critical': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'card-stack': '4px',
+        'grid-sm': '8px',
+        'control-gap': '10px',
+        'row-gap': '12px',
+        'section': '16px',
+        'pane-x': '24px',
+        'pane-top': '10px',
+        'nav-top': '12px',
+      },
+      fontFamily: {
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-strong': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'meter-smooth': '80ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'meter-smooth': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'meter-smooth': 'linear',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+
+    /* WinUI 3 Slider styling (4px track with dynamic accent fill + 18px ringed thumb) */
+    input[type="range"].win-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+      background: linear-gradient(
+        to right,
+        #60CDFF 0%,
+        #60CDFF var(--val, 78%),
+        #525252 var(--val, 78%),
+        #525252 100%
+      );
+    }
+    input[type="range"].win-slider.muted {
+      background: linear-gradient(
+        to right,
+        #7A7A7A 0%,
+        #7A7A7A var(--val, 45%),
+        #444444 var(--val, 45%),
+        #444444 100%
+      );
+    }
+    input[type="range"].win-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #60CDFF;
+      border: 4px solid #454545;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      transition: transform 100ms ease-out;
+    }
+    input[type="range"].win-slider.muted::-webkit-slider-thumb {
+      background: #8F8F8F;
+      border-color: #383838;
+    }
+    input[type="range"].win-slider:hover::-webkit-slider-thumb {
+      transform: scale(1.08);
+    }
+    input[type="range"].win-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #60CDFF;
+      border: 4px solid #454545;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Native Windows 11 scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: #3D3D3D; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased select-none">
+
+  <!-- Full-bleed Windows 11 Window Shell (1280x800, centered Settings search pill at top, zero branding) -->
+  <div class="min-h-[1024px] w-full flex flex-col bg-light-surface dark:bg-dark-surface overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Bar: Back Button + Window Label, Centered Windows 11 Search Pill + Floating Window Controls -->
+    <div class="relative h-12 w-full flex items-center justify-center px-4 shrink-0">
+      <!-- Top-Left Back Arrow & Native Inbox Window Label -->
+      <div class="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-2.5 z-20">
+        <button type="button" aria-label="Volver" title="Volver" class="w-8 h-8 rounded-sm grid place-items-center text-light-muted dark:text-dark-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-control-hover dark:hover:bg-dark-control-hover transition-colors duration-state-change">
+          <svg class="w-3.5 h-3.5 stroke-current fill-none" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="13" y1="8" x2="3" y2="8"></line>
+            <polyline points="7.5 3.5 3 8 7.5 12.5"></polyline>
+          </svg>
+        </button>
+        <span class="font-caption text-caption-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="caption-md">Gestor de audio</span>
+      </div>
+
+      <div class="relative w-96">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-light-muted dark:text-dark-muted pointer-events-none">
+          <svg class="w-3.5 h-3.5 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="6"></circle>
+            <line x1="13.5" y1="13.5" x2="18" y2="18"></line>
+          </svg>
+        </span>
+        <input type="text" id="navSearch" placeholder="Buscar una configuración" aria-label="Buscar una configuración" class="w-full h-8 rounded-full bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control placeholder:text-light-subtle dark:placeholder:text-dark-subtle border border-light-outline dark:border-dark-outline focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 pl-9 pr-4 font-body text-body-sm outline-none transition-colors duration-state-change">
+      </div>
+
+      <!-- Top-Right Windows 11 Caption Controls (32px height) -->
+      <div class="absolute top-0 right-0 h-8 flex z-20" aria-hidden="true">
+        <div class="w-11 h-8 grid place-items-center text-light-on-surface dark:text-dark-on-surface opacity-85 hover:opacity-100 hover:bg-light-control-hover dark:hover:bg-dark-control-hover transition-colors duration-state-change">
+          <svg class="w-3 h-3 stroke-current fill-none" viewBox="0 0 12 12" stroke-width="1.2">
+            <line x1="1" y1="6" x2="11" y2="6"></line>
+          </svg>
+        </div>
+        <div class="w-11 h-8 grid place-items-center text-light-on-surface dark:text-dark-on-surface opacity-85 hover:opacity-100 hover:bg-light-control-hover dark:hover:bg-dark-control-hover transition-colors duration-state-change">
+          <svg class="w-3 h-3 stroke-current fill-none" viewBox="0 0 12 12" stroke-width="1.2">
+            <rect x="2" y="2" width="8" height="8" rx="1"></rect>
+          </svg>
+        </div>
+        <div class="w-11 h-8 grid place-items-center text-light-on-surface dark:text-dark-on-surface opacity-85 hover:opacity-100 hover:bg-light-critical hover:text-light-on-critical transition-colors duration-state-change">
+          <svg class="w-3 h-3 stroke-current fill-none" viewBox="0 0 12 12" stroke-width="1.2">
+            <line x1="2" y1="2" x2="10" y2="10"></line>
+            <line x1="10" y1="2" x2="2" y2="10"></line>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex-1 flex min-h-0">
+      <!-- Left NavigationView Sidebar -->
+      <aside class="w-60 shrink-0 pt-2 px-2.5 pb-4 flex flex-col justify-between bg-light-surface dark:bg-dark-surface">
+        <!-- 4 Clean Monochrome Nav Items -->
+        <nav class="flex flex-col gap-1" aria-label="Navegación principal">
+          <button type="button" class="relative h-9 px-3 rounded-sm bg-light-control dark:bg-dark-control text-light-on-surface dark:text-dark-on-surface font-body text-body-md font-medium flex items-center gap-3 text-left transition-colors duration-state-change" aria-current="page">
+            <span class="absolute left-0 top-2.5 bottom-2.5 w-1 rounded-full bg-light-primary dark:bg-dark-primary" aria-hidden="true"></span>
+            <svg class="w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="3" x2="4" y2="17"></line>
+              <line x1="10" y1="3" x2="10" y2="17"></line>
+              <line x1="16" y1="3" x2="16" y2="17"></line>
+              <circle cx="4" cy="7" r="1.8" fill="currentColor"></circle>
+              <circle cx="10" cy="13" r="1.8" fill="currentColor"></circle>
+              <circle cx="16" cy="9" r="1.8" fill="currentColor"></circle>
+            </svg>
+            <span data-design-text-token="body-md">Mezclador</span>
+          </button>
+
+          <button type="button" class="relative h-9 px-3 rounded-sm bg-transparent hover:bg-light-control dark:hover:bg-dark-control text-light-on-surface dark:text-dark-on-surface font-body text-body-md flex items-center gap-3 text-left transition-colors duration-state-change">
+            <svg class="w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="2.5" width="10" height="15" rx="2"></rect>
+              <circle cx="10" cy="6.5" r="1.2"></circle>
+              <circle cx="10" cy="12.5" r="2.5"></circle>
+            </svg>
+            <span data-design-text-token="body-md">Dispositivos</span>
+          </button>
+
+          <button type="button" class="relative h-9 px-3 rounded-sm bg-transparent hover:bg-light-control dark:hover:bg-dark-control text-light-on-surface dark:text-dark-on-surface font-body text-body-md flex items-center gap-3 text-left transition-colors duration-state-change">
+            <svg class="w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="10 3 18 7.5 10 12 2 7.5 10 3"></polygon>
+              <polyline points="2 11.5 10 16 18 11.5"></polyline>
+            </svg>
+            <span data-design-text-token="body-md">Perfiles</span>
+          </button>
+
+          <button type="button" class="relative h-9 px-3 rounded-sm bg-transparent hover:bg-light-control dark:hover:bg-dark-control text-light-on-surface dark:text-dark-on-surface font-body text-body-md flex items-center gap-3 text-left transition-colors duration-state-change">
+            <svg class="w-4 h-4 stroke-current fill-none shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="3"></circle>
+              <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"></path>
+            </svg>
+            <span data-design-text-token="body-md">Motor de audio</span>
+          </button>
+        </nav>
+      </aside>
+
+      <!-- Main Content Pane -->
+      <main class="flex-1 min-w-0 pt-1 px-pane-x pb-5 flex flex-col gap-section">
+
+      <!-- Top Header Row aligned with search box and flush with right edge of cards -->
+      <header class="flex items-center justify-between gap-4 min-h-8">
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface">
+          Mezclador
+        </h1>
+        <div class="flex items-center gap-3">
+          <span data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted tabular-nums">
+            48 kHz · 256 muestras
+          </span>
+          <select aria-label="Perfil activo" class="h-8 py-0 rounded-sm bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover px-3 pr-8 font-body text-body-sm focus:ring-0 focus:border-light-primary dark:focus:border-dark-primary cursor-pointer">
+            <option value="gaming" selected>Perfil: Gaming y Discord</option>
+            <option value="meeting">Perfil: Reunión de trabajo</option>
+            <option value="studio">Perfil: Estudio y altavoces</option>
+            <option value="night">Perfil: Modo noche</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- Section 1: Salidas (3 Equal-Width Native Windows 11 SettingsCards) -->
+      <section class="flex flex-col gap-grid-sm" aria-labelledby="heading-salidas">
+        <div class="flex items-center justify-between">
+          <h2 id="heading-salidas" data-design-text-token="body-strong" class="font-body text-body-strong text-light-on-surface dark:text-dark-on-surface">
+            Salidas
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-3 gap-grid-sm items-stretch">
+
+          <!-- Output Card 1: A1 · Auriculares -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-container dark:text-dark-on-surface-container border border-light-outline dark:border-dark-outline rounded p-4 flex flex-col justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+              <svg class="w-5 h-5 mt-0.5 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 12v-2a6 6 0 0 1 12 0v2"></path>
+                <rect x="3" y="11" width="3" height="5" rx="1.2"></rect>
+                <rect x="14" y="11" width="3" height="5" rx="1.2"></rect>
+              </svg>
+              <div class="min-w-0">
+                <h3 data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">
+                  A1 · Auriculares
+                </h3>
+                <p data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted">
+                  Focusrite Scarlett · Reloj maestro
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button type="button" aria-label="Silenciar A1 Auriculares" data-mute-btn="out-a1" class="w-8 h-8 rounded-sm hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-on-surface dark:text-dark-on-surface shrink-0 transition-colors duration-state-change">
+                <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 8 7 8 12 4 12 16 7 12 3 12 3 8"></polygon>
+                  <path d="M15 7.5a4 4 0 0 1 0 5"></path>
+                  <path d="M17.5 5a7.5 7.5 0 0 1 0 10"></path>
+                </svg>
+              </button>
+              <div class="flex-1 flex flex-col gap-1.5">
+                <div class="flex items-center gap-2.5">
+                  <input type="range" min="0" max="100" value="78" aria-label="Volumen A1 Auriculares" data-slider="out-a1" style="--val: 78%;" class="win-slider">
+                  <span data-vol-label="out-a1" data-design-text-token="body-sm" class="font-body text-body-sm text-light-muted dark:text-dark-muted tabular-nums w-7 text-right">78</span>
+                </div>
+                <div class="w-full h-1 rounded-full bg-light-track dark:bg-dark-track overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-meter-smooth" style="width: 64%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <footer class="pt-2 border-t border-light-outline dark:border-dark-outline flex items-center justify-between">
+              <button type="button" data-solo-btn class="h-7 px-2.5 rounded-sm bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-caption text-caption-md transition-colors duration-state-change">
+                <span data-design-text-token="caption-md">Solo</span>
+              </button>
+              <button type="button" class="font-caption text-caption-md text-light-on-primary-subtle dark:text-dark-on-primary-subtle hover:underline px-1.5 py-0.5 rounded-sm">
+                <span data-design-text-token="caption-md">5 entradas</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Output Card 2: A2 · Altavoces (Muted) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-container dark:text-dark-on-surface-container border border-light-outline dark:border-dark-outline rounded p-4 flex flex-col justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+              <svg class="w-5 h-5 mt-0.5 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="2.5" width="10" height="15" rx="2"></rect>
+                <circle cx="10" cy="6.5" r="1.2"></circle>
+                <circle cx="10" cy="12.5" r="2.5"></circle>
+              </svg>
+              <div class="min-w-0">
+                <h3 data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">
+                  A2 · Altavoces
+                </h3>
+                <p data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted">
+                  Realtek Optical
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button type="button" aria-label="Activar sonido A2 Altavoces" data-mute-btn="out-a2" data-muted="true" class="w-8 h-8 rounded-sm hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-subtle dark:text-dark-subtle shrink-0 transition-colors duration-state-change">
+                <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 8 7 8 12 4 12 16 7 12 3 12 3 8"></polygon>
+                  <line x1="15" y1="8" x2="19" y2="12"></line>
+                  <line x1="19" y1="8" x2="15" y2="12"></line>
+                </svg>
+              </button>
+              <div class="flex-1 flex flex-col gap-1.5">
+                <div class="flex items-center gap-2.5">
+                  <input type="range" min="0" max="100" value="45" aria-label="Volumen A2 Altavoces" data-slider="out-a2" style="--val: 45%;" class="win-slider muted">
+                  <span data-vol-label="out-a2" data-design-text-token="body-sm" class="font-body text-body-sm text-light-muted dark:text-dark-muted tabular-nums w-7 text-right">45</span>
+                </div>
+                <div class="w-full h-1 rounded-full bg-light-track dark:bg-dark-track overflow-hidden">
+                  <div class="h-full rounded-full bg-light-subtle dark:bg-dark-subtle opacity-40" style="width: 18%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <footer class="pt-2 border-t border-light-outline dark:border-dark-outline flex items-center justify-between">
+              <button type="button" data-solo-btn class="h-7 px-2.5 rounded-sm bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-caption text-caption-md transition-colors duration-state-change">
+                <span data-design-text-token="caption-md">Solo</span>
+              </button>
+              <button type="button" class="font-caption text-caption-md text-light-on-primary-subtle dark:text-dark-on-primary-subtle hover:underline px-1.5 py-0.5 rounded-sm">
+                <span data-design-text-token="caption-md">2 entradas</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Output Card 3: B1 · Virtual -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-container dark:text-dark-on-surface-container border border-light-outline dark:border-dark-outline rounded p-4 flex flex-col justify-between gap-3">
+            <div class="flex items-start gap-2.5">
+              <svg class="w-5 h-5 mt-0.5 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="8" x2="4" y2="12"></line>
+                <line x1="8" y1="4" x2="8" y2="16"></line>
+                <line x1="12" y1="6" x2="12" y2="14"></line>
+                <line x1="16" y1="3" x2="16" y2="17"></line>
+              </svg>
+              <div class="min-w-0">
+                <h3 data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">
+                  B1 · Virtual
+                </h3>
+                <p data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted">
+                  Canal virtual
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button type="button" aria-label="Silenciar B1 Virtual" data-mute-btn="out-b1" class="w-8 h-8 rounded-sm hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-on-surface dark:text-dark-on-surface shrink-0 transition-colors duration-state-change">
+                <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 8 7 8 12 4 12 16 7 12 3 12 3 8"></polygon>
+                  <path d="M15 7.5a4 4 0 0 1 0 5"></path>
+                  <path d="M17.5 5a7.5 7.5 0 0 1 0 10"></path>
+                </svg>
+              </button>
+              <div class="flex-1 flex flex-col gap-1.5">
+                <div class="flex items-center gap-2.5">
+                  <input type="range" min="0" max="100" value="85" aria-label="Volumen B1 Virtual" data-slider="out-b1" style="--val: 85%;" class="win-slider">
+                  <span data-vol-label="out-b1" data-design-text-token="body-sm" class="font-body text-body-sm text-light-muted dark:text-dark-muted tabular-nums w-7 text-right">85</span>
+                </div>
+                <div class="w-full h-1 rounded-full bg-light-track dark:bg-dark-track overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-meter-smooth" style="width: 72%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <footer class="pt-2 border-t border-light-outline dark:border-dark-outline flex items-center justify-between">
+              <button type="button" data-solo-btn class="h-7 px-2.5 rounded-sm bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-caption text-caption-md transition-colors duration-state-change">
+                <span data-design-text-token="caption-md">Solo</span>
+              </button>
+              <button type="button" class="font-caption text-caption-md text-light-on-primary-subtle dark:text-dark-on-primary-subtle hover:underline px-1.5 py-0.5 rounded-sm">
+                <span data-design-text-token="caption-md">4 entradas</span>
+              </button>
+            </footer>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Section 2: Aplicaciones y entradas (5 SettingsCard rows, 4px vertical gap) -->
+      <section class="flex flex-col gap-grid-sm" aria-labelledby="heading-apps">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <h2 id="heading-apps" data-design-text-token="body-strong" class="font-body text-body-strong text-light-on-surface dark:text-dark-on-surface">
+              Aplicaciones y entradas
+            </h2>
+            <div class="inline-flex items-center gap-1.5" role="group" aria-label="Filtrar fuentes">
+              <button type="button" data-filter="all" class="h-7 px-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-caption text-caption-md font-medium transition-colors duration-state-change">
+                <span data-design-text-token="caption-md">Todas</span>
+              </button>
+              <button type="button" data-filter="app" class="h-7 px-3 rounded-full bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-caption text-caption-md transition-colors duration-state-change">
+                <span data-design-text-token="caption-md">Aplicaciones</span>
+              </button>
+              <button type="button" data-filter="input" class="h-7 px-3 rounded-full bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-caption text-caption-md transition-colors duration-state-change">
+                <span data-design-text-token="caption-md">Entradas</span>
+              </button>
+            </div>
+          </div>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="h-7 px-3 rounded-sm bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-caption text-caption-md inline-flex items-center gap-1.5 transition-colors duration-state-change">
+            <svg class="w-3.5 h-3.5 stroke-current fill-none" viewBox="0 0 16 16" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+              <line x1="8" y1="3" x2="8" y2="13"></line>
+              <line x1="3" y1="8" x2="13" y2="8"></line>
+            </svg>
+            <span data-design-text-token="caption-md">Añadir</span>
+          </button>
+        </div>
+
+        <!-- 5 SettingsCard Rows with 4px vertical gap -->
+        <div class="flex flex-col gap-card-stack">
+
+          <!-- Row 1: Micrófono (only B1 active) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kind="input" class="bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-container dark:text-dark-on-surface-container border border-light-outline dark:border-dark-outline rounded-md px-4 py-2.5 grid grid-cols-12 items-center gap-4">
+            <div class="col-span-3 flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="7" y="3" width="6" height="9" rx="3"></rect>
+                <path d="M4.5 9.5a5.5 5.5 0 0 0 11 0"></path>
+                <line x1="10" y1="15" x2="10" y2="17.5"></line>
+                <line x1="7" y1="17.5" x2="13" y2="17.5"></line>
+              </svg>
+              <div class="min-w-0">
+                <h3 data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Micrófono</h3>
+                <p data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted">Shure MV7 · WASAPI</p>
+              </div>
+            </div>
+
+            <div class="col-span-6 flex items-center gap-3">
+              <button type="button" aria-label="Silenciar Micrófono" data-mute-btn="in-mic" class="w-8 h-8 rounded-sm hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-on-surface dark:text-dark-on-surface shrink-0 transition-colors duration-state-change">
+                <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 8 7 8 12 4 12 16 7 12 3 12 3 8"></polygon>
+                  <path d="M15 7.5a4 4 0 0 1 0 5"></path>
+                  <path d="M17.5 5a7.5 7.5 0 0 1 0 10"></path>
+                </svg>
+              </button>
+              <div class="flex-1 flex flex-col gap-1.5">
+                <div class="flex items-center gap-3">
+                  <input type="range" min="0" max="100" value="88" aria-label="Volumen Micrófono" data-slider="in-mic" style="--val: 88%;" class="win-slider">
+                  <span data-vol-label="in-mic" data-design-text-token="body-sm" class="font-body text-body-sm text-light-muted dark:text-dark-muted tabular-nums w-7 text-right">88</span>
+                </div>
+                <div class="w-full h-1 rounded-full bg-light-track dark:bg-dark-track overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-meter-smooth" style="width: 71%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-span-3 flex items-center justify-end gap-2">
+              <div class="inline-flex items-center gap-1" role="group" aria-label="Salidas para Micrófono">
+                <button type="button" data-dest-toggle class="h-7 min-w-9 px-2 rounded-sm border border-light-outline dark:border-dark-outline bg-light-control dark:bg-dark-control text-light-muted dark:text-dark-muted hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-caption text-caption-md font-medium transition-colors duration-state-change">A1</button>
+                <button type="button" data-dest-toggle class="h-7 min-w-9 px-2 rounded-sm border border-light-outline dark:border-dark-outline bg-light-control dark:bg-dark-control text-light-muted dark:text-dark-muted hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-caption text-caption-md font-medium transition-colors duration-state-change">A2</button>
+                <button type="button" data-dest-toggle data-active="true" class="h-7 min-w-9 px-2 rounded-sm border border-transparent bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-caption text-caption-md font-semibold transition-colors duration-state-change">B1</button>
+              </div>
+              <button type="button" aria-label="Más opciones de Micrófono" class="w-7 h-7 rounded-sm hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-muted dark:text-dark-muted">
+                <svg class="w-3.5 h-3.5 stroke-current fill-none" viewBox="0 0 16 16" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 6 8 10 12 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Row 2: Sistema (A1, A2, B1 all active) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kind="input" class="bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-container dark:text-dark-on-surface-container border border-light-outline dark:border-dark-outline rounded-md px-4 py-2.5 grid grid-cols-12 items-center gap-4">
+            <div class="col-span-3 flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="14" height="10" rx="1.5"></rect>
+                <line x1="7" y1="16.5" x2="13" y2="16.5"></line>
+                <line x1="10" y1="14" x2="10" y2="16.5"></line>
+              </svg>
+              <div class="min-w-0">
+                <h3 data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Sistema</h3>
+                <p data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted">Sonidos y navegador</p>
+              </div>
+            </div>
+
+            <div class="col-span-6 flex items-center gap-3">
+              <button type="button" aria-label="Silenciar Sistema" data-mute-btn="in-sys" class="w-8 h-8 rounded-sm hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-on-surface dark:text-dark-on-surface shrink-0 transition-colors duration-state-change">
+                <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 8 7 8 12 4 12 16 7 12 3 12 3 8"></polygon>
+                  <path d="M15 7.5a4 4 0 0 1 0 5"></path>
+                  <path d="M17.5 5a7.5 7.5 0 0 1 0 10"></path>
+                </svg>
+              </button>
+              <div class="flex-1 flex flex-col gap-1.5">
+                <div class="flex items-center gap-3">
+                  <input type="range" min="0" max="100" value="80" aria-label="Volumen Sistema" data-slider="in-sys" style="--val: 80%;" class="win-slider">
+                  <span data-vol-label="in-sys" data-design-text-token="body-sm" class="font-body text-body-sm text-light-muted dark:text-dark-muted tabular-nums w-7 text-right">80</span>
+                </div>
+                <div class="w-full h-1 rounded-full bg-light-track dark:bg-dark-track overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-meter-smooth" style="width: 58%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-span-3 flex items-center justify-end gap-2">
+              <div class="inline-flex items-center gap-1" role="group" aria-label="Salidas para Sistema">
+                <button type="button" data-dest-toggle data-active="true" class="h-7 min-w-9 px-2 rounded-sm border border-transparent bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-caption text-caption-md font-semibold transition-colors duration-state-change">A1</button>
+                <button type="button" data-dest-toggle data-active="true" class="h-7 min-w-9 px-2 rounded-sm border border-transparent bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-caption text-caption-md font-semibold transition-colors duration-state-change">A2</button>
+                <button type="button" data-dest-toggle data-active="true" class="h-7 min-w-9 px-2 rounded-sm border border-transparent bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-caption text-caption-md font-semibold transition-colors duration-state-change">B1</button>
+              </div>
+              <button type="button" aria-label="Más opciones de Sistema" class="w-7 h-7 rounded-sm hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-muted dark:text-dark-muted">
+                <svg class="w-3.5 h-3.5 stroke-current fill-none" viewBox="0 0 16 16" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 6 8 10 12 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Row 3: Discord (only A1 active) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kind="app" class="bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-container dark:text-dark-on-surface-container border border-light-outline dark:border-dark-outline rounded-md px-4 py-2.5 grid grid-cols-12 items-center gap-4">
+            <div class="col-span-3 flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 11V9a6 6 0 0 1 12 0v2"></path>
+                <rect x="3" y="10" width="2.5" height="4.5" rx="1"></rect>
+                <rect x="14.5" y="10" width="2.5" height="4.5" rx="1"></rect>
+                <path d="M16 14.5v1a2 2 0 0 1-2 2h-3"></path>
+              </svg>
+              <div class="min-w-0">
+                <h3 data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Discord</h3>
+                <p data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted">Aplicación</p>
+              </div>
+            </div>
+
+            <div class="col-span-6 flex items-center gap-3">
+              <button type="button" aria-label="Silenciar Discord" data-mute-btn="app-discord" class="w-8 h-8 rounded-sm hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-on-surface dark:text-dark-on-surface shrink-0 transition-colors duration-state-change">
+                <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 8 7 8 12 4 12 16 7 12 3 12 3 8"></polygon>
+                  <path d="M15 7.5a4 4 0 0 1 0 5"></path>
+                  <path d="M17.5 5a7.5 7.5 0 0 1 0 10"></path>
+                </svg>
+              </button>
+              <div class="flex-1 flex flex-col gap-1.5">
+                <div class="flex items-center gap-3">
+                  <input type="range" min="0" max="100" value="92" aria-label="Volumen Discord" data-slider="app-discord" style="--val: 92%;" class="win-slider">
+                  <span data-vol-label="app-discord" data-design-text-token="body-sm" class="font-body text-body-sm text-light-muted dark:text-dark-muted tabular-nums w-7 text-right">92</span>
+                </div>
+                <div class="w-full h-1 rounded-full bg-light-track dark:bg-dark-track overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-meter-smooth" style="width: 76%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-span-3 flex items-center justify-end gap-2">
+              <div class="inline-flex items-center gap-1" role="group" aria-label="Salidas para Discord">
+                <button type="button" data-dest-toggle data-active="true" class="h-7 min-w-9 px-2 rounded-sm border border-transparent bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-caption text-caption-md font-semibold transition-colors duration-state-change">A1</button>
+                <button type="button" data-dest-toggle class="h-7 min-w-9 px-2 rounded-sm border border-light-outline dark:border-dark-outline bg-light-control dark:bg-dark-control text-light-muted dark:text-dark-muted hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-caption text-caption-md font-medium transition-colors duration-state-change">A2</button>
+                <button type="button" data-dest-toggle class="h-7 min-w-9 px-2 rounded-sm border border-light-outline dark:border-dark-outline bg-light-control dark:bg-dark-control text-light-muted dark:text-dark-muted hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-caption text-caption-md font-medium transition-colors duration-state-change">B1</button>
+              </div>
+              <button type="button" aria-label="Más opciones de Discord" class="w-7 h-7 rounded-sm hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-muted dark:text-dark-muted">
+                <svg class="w-3.5 h-3.5 stroke-current fill-none" viewBox="0 0 16 16" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 6 8 10 12 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Row 4: Spotify (A1, A2 active) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kind="app" class="bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-container dark:text-dark-on-surface-container border border-light-outline dark:border-dark-outline rounded-md px-4 py-2.5 grid grid-cols-12 items-center gap-4">
+            <div class="col-span-3 flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 15V5l8-1.5V13"></path>
+                <circle cx="6" cy="15" r="2"></circle>
+                <circle cx="14" cy="13" r="2"></circle>
+              </svg>
+              <div class="min-w-0">
+                <h3 data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Spotify</h3>
+                <p data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted">Aplicación</p>
+              </div>
+            </div>
+
+            <div class="col-span-6 flex items-center gap-3">
+              <button type="button" aria-label="Silenciar Spotify" data-mute-btn="app-spotify" class="w-8 h-8 rounded-sm hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-on-surface dark:text-dark-on-surface shrink-0 transition-colors duration-state-change">
+                <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 8 7 8 12 4 12 16 7 12 3 12 3 8"></polygon>
+                  <path d="M15 7.5a4 4 0 0 1 0 5"></path>
+                  <path d="M17.5 5a7.5 7.5 0 0 1 0 10"></path>
+                </svg>
+              </button>
+              <div class="flex-1 flex flex-col gap-1.5">
+                <div class="flex items-center gap-3">
+                  <input type="range" min="0" max="100" value="62" aria-label="Volumen Spotify" data-slider="app-spotify" style="--val: 62%;" class="win-slider">
+                  <span data-vol-label="app-spotify" data-design-text-token="body-sm" class="font-body text-body-sm text-light-muted dark:text-dark-muted tabular-nums w-7 text-right">62</span>
+                </div>
+                <div class="w-full h-1 rounded-full bg-light-track dark:bg-dark-track overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-meter-smooth" style="width: 48%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-span-3 flex items-center justify-end gap-2">
+              <div class="inline-flex items-center gap-1" role="group" aria-label="Salidas para Spotify">
+                <button type="button" data-dest-toggle data-active="true" class="h-7 min-w-9 px-2 rounded-sm border border-transparent bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-caption text-caption-md font-semibold transition-colors duration-state-change">A1</button>
+                <button type="button" data-dest-toggle data-active="true" class="h-7 min-w-9 px-2 rounded-sm border border-transparent bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-caption text-caption-md font-semibold transition-colors duration-state-change">A2</button>
+                <button type="button" data-dest-toggle class="h-7 min-w-9 px-2 rounded-sm border border-light-outline dark:border-dark-outline bg-light-control dark:bg-dark-control text-light-muted dark:text-dark-muted hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-caption text-caption-md font-medium transition-colors duration-state-change">B1</button>
+              </div>
+              <button type="button" aria-label="Más opciones de Spotify" class="w-7 h-7 rounded-sm hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-muted dark:text-dark-muted">
+                <svg class="w-3.5 h-3.5 stroke-current fill-none" viewBox="0 0 16 16" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 6 8 10 12 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Row 5: Juego (A1, B1 active) -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-kind="app" class="bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface-container dark:text-dark-on-surface-container border border-light-outline dark:border-dark-outline rounded-md px-4 py-2.5 grid grid-cols-12 items-center gap-4">
+            <div class="col-span-3 flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="6" width="15" height="8.5" rx="4"></rect>
+                <line x1="6.5" y1="8.5" x2="6.5" y2="12"></line>
+                <line x1="4.75" y1="10.25" x2="8.25" y2="10.25"></line>
+                <circle cx="13.5" cy="9.5" r="0.7" fill="currentColor"></circle>
+                <circle cx="15" cy="11" r="0.7" fill="currentColor"></circle>
+              </svg>
+              <div class="min-w-0">
+                <h3 data-design-text-token="body-md" class="font-body text-body-md font-medium text-light-on-surface dark:text-dark-on-surface">Juego</h3>
+                <p data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted">Aplicación</p>
+              </div>
+            </div>
+
+            <div class="col-span-6 flex items-center gap-3">
+              <button type="button" aria-label="Silenciar Juego" data-mute-btn="app-game" class="w-8 h-8 rounded-sm hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-on-surface dark:text-dark-on-surface shrink-0 transition-colors duration-state-change">
+                <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 8 7 8 12 4 12 16 7 12 3 12 3 8"></polygon>
+                  <path d="M15 7.5a4 4 0 0 1 0 5"></path>
+                  <path d="M17.5 5a7.5 7.5 0 0 1 0 10"></path>
+                </svg>
+              </button>
+              <div class="flex-1 flex flex-col gap-1.5">
+                <div class="flex items-center gap-3">
+                  <input type="range" min="0" max="100" value="70" aria-label="Volumen Juego" data-slider="app-game" style="--val: 70%;" class="win-slider">
+                  <span data-vol-label="app-game" data-design-text-token="body-sm" class="font-body text-body-sm text-light-muted dark:text-dark-muted tabular-nums w-7 text-right">70</span>
+                </div>
+                <div class="w-full h-1 rounded-full bg-light-track dark:bg-dark-track overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-meter-smooth" style="width: 54%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-span-3 flex items-center justify-end gap-2">
+              <div class="inline-flex items-center gap-1" role="group" aria-label="Salidas para Juego">
+                <button type="button" data-dest-toggle data-active="true" class="h-7 min-w-9 px-2 rounded-sm border border-transparent bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-caption text-caption-md font-semibold transition-colors duration-state-change">A1</button>
+                <button type="button" data-dest-toggle class="h-7 min-w-9 px-2 rounded-sm border border-light-outline dark:border-dark-outline bg-light-control dark:bg-dark-control text-light-muted dark:text-dark-muted hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-caption text-caption-md font-medium transition-colors duration-state-change">A2</button>
+                <button type="button" data-dest-toggle data-active="true" class="h-7 min-w-9 px-2 rounded-sm border border-transparent bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-caption text-caption-md font-semibold transition-colors duration-state-change">B1</button>
+              </div>
+              <button type="button" aria-label="Más opciones de Juego" class="w-7 h-7 rounded-sm hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-muted dark:text-dark-muted">
+                <svg class="w-3.5 h-3.5 stroke-current fill-none" viewBox="0 0 16 16" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 6 8 10 12 6"></polyline>
+                </svg>
+              </button>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Interactive slider value & track fill sync
+    document.querySelectorAll('input[data-slider]').forEach((slider) => {
+      slider.addEventListener('input', (e) => {
+        const key = e.target.getAttribute('data-slider');
+        const val = e.target.value;
+        e.target.style.setProperty('--val', val + '%');
+        const label = document.querySelector(`[data-vol-label="${key}"]`);
+        if (label) label.textContent = val;
+      });
+    });
+
+    // Interactive destination ToggleButtons (A1, A2, B1)
+    document.querySelectorAll('[data-dest-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const isActive = btn.getAttribute('data-active') === 'true';
+        if (isActive) {
+          btn.removeAttribute('data-active');
+          btn.className = 'h-7 min-w-9 px-2 rounded-sm border border-light-outline dark:border-dark-outline bg-light-control dark:bg-dark-control text-light-muted dark:text-dark-muted hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-caption text-caption-md font-medium transition-colors duration-state-change';
+        } else {
+          btn.setAttribute('data-active', 'true');
+          btn.className = 'h-7 min-w-9 px-2 rounded-sm border border-transparent bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-caption text-caption-md font-semibold transition-colors duration-state-change';
+        }
+      });
+    });
+
+    // Interactive filter pills (Todas, Aplicaciones, Entradas)
+    document.querySelectorAll('[data-filter]').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const mode = pill.getAttribute('data-filter');
+        document.querySelectorAll('[data-filter]').forEach((p) => {
+          p.className = 'h-7 px-3 rounded-full bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-caption text-caption-md transition-colors duration-state-change';
+        });
+        pill.className = 'h-7 px-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-caption text-caption-md font-medium transition-colors duration-state-change';
+
+        document.querySelectorAll('article[data-kind]').forEach((row) => {
+          const kind = row.getAttribute('data-kind');
+          row.hidden = mode !== 'all' && kind !== mode;
+        });
+      });
+    });
+  </script>
+
+
+</body></html>

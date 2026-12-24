@@ -1,0 +1,541 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de volumen</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-surface': '#F3F3F3',
+        'light-on-surface': '#1A1A1A',
+        'light-surface-container': '#FBFBFB',
+        'light-on-surface-container': '#1A1A1A',
+        'light-surface-container-secondary': '#F0F0F0',
+        'light-on-surface-container-secondary': '#5F5F5F',
+        'light-control': '#FFFFFF',
+        'light-on-control': '#1A1A1A',
+        'light-control-hover': '#F5F5F5',
+        'light-on-control-hover': '#1A1A1A',
+        'light-primary': '#0067C0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#1975C5',
+        'light-on-primary-hover': '#FFFFFF',
+        'light-primary-subtle': '#E3F0FA',
+        'light-on-primary-subtle': '#003E92',
+        'light-outline': '#E5E5E5',
+        'light-outline-variant': '#D6D6D6',
+        'light-muted': '#5F5F5F',
+        'light-subtle': '#767676',
+        'light-track': '#C2C2C2',
+        'light-critical': '#C42B1C',
+        'light-on-critical': '#FFFFFF',
+        'dark-surface': '#202020',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-container': '#2B2B2B',
+        'dark-on-surface-container': '#FFFFFF',
+        'dark-surface-container-secondary': '#272727',
+        'dark-on-surface-container-secondary': '#C9C9C9',
+        'dark-control': '#2D2D2D',
+        'dark-on-control': '#FFFFFF',
+        'dark-control-hover': '#323232',
+        'dark-on-control-hover': '#FFFFFF',
+        'dark-primary': '#60CDFF',
+        'dark-on-primary': '#000000',
+        'dark-primary-hover': '#74D4FF',
+        'dark-on-primary-hover': '#000000',
+        'dark-primary-subtle': '#233A45',
+        'dark-on-primary-subtle': '#99EBFF',
+        'dark-outline': '#353535',
+        'dark-outline-variant': '#454545',
+        'dark-muted': '#C8C8C8',
+        'dark-subtle': '#8F8F8F',
+        'dark-track': '#525252',
+        'dark-critical': '#FF99A4',
+        'dark-on-critical': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'md': '6px',
+        'DEFAULT': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'card-stack': '4px',
+        'grid-sm': '8px',
+        'control-gap': '10px',
+        'row-gap': '12px',
+        'section': '16px',
+        'pane-x': '24px',
+        'pane-top': '10px',
+        'nav-top': '12px',
+      },
+      fontFamily: {
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'caption': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'title-lg': ['26px', { lineHeight: '32px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-strong': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'caption-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'meter-smooth': '80ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'meter-smooth': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'meter-smooth': 'linear',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+
+    /* Subtle dark Windows 11 Bloom-inspired desktop background */
+    .win11-desktop-bg {
+      background-color: #0E131D;
+      background-image:
+        radial-gradient(ellipse 68% 58% at 52% 48%, rgba(34, 64, 108, 0.55) 0%, rgba(20, 36, 62, 0.25) 55%, transparent 80%),
+        radial-gradient(ellipse 46% 42% at 64% 40%, rgba(56, 104, 160, 0.32) 0%, transparent 72%),
+        radial-gradient(ellipse 50% 45% at 38% 60%, rgba(22, 42, 74, 0.4) 0%, transparent 75%);
+    }
+
+    /* Authentic Windows 11 Dark Acrylic/Mica Flyout Surface (#242424) */
+    .win11-flyout {
+      width: 360px;
+      border-radius: 12px;
+      background: rgba(36, 36, 36, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55), 0 4px 12px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(24px);
+    }
+
+    .win11-flyout-footer {
+      background: rgba(28, 28, 28, 0.92);
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .win11-taskbar {
+      background: rgba(24, 24, 24, 0.88);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px);
+    }
+
+    /* WinUI 3 Slider styling (4px track with dynamic accent fill + 16px ringed thumb) */
+    input[type="range"].win-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+      background: linear-gradient(
+        to right,
+        #60CDFF 0%,
+        #60CDFF var(--val, 78%),
+        #525252 var(--val, 78%),
+        #525252 100%
+      );
+    }
+    input[type="range"].win-slider.muted {
+      background: linear-gradient(
+        to right,
+        #7A7A7A 0%,
+        #7A7A7A var(--val, 45%),
+        #444444 var(--val, 45%),
+        #444444 100%
+      );
+    }
+    input[type="range"].win-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #60CDFF;
+      border: 4px solid #454545;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      transition: transform 100ms ease-out;
+    }
+    input[type="range"].win-slider.muted::-webkit-slider-thumb {
+      background: #8F8F8F;
+      border-color: #383838;
+    }
+    input[type="range"].win-slider:hover::-webkit-slider-thumb {
+      transform: scale(1.1);
+    }
+    input[type="range"].win-slider::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #60CDFF;
+      border: 4px solid #454545;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body class="win11-desktop-bg text-light-on-surface dark:text-dark-on-surface font-body antialiased select-none">
+
+  <!-- 1280x800 Desktop Canvas with Windows 11 Taskbar & Bottom-Right Sound Flyout -->
+  <div class="min-h-[1024px] w-full flex flex-col justify-end overflow-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Main Desktop Area with Flyout Anchored Above System Tray -->
+    <div class="flex-1 flex items-end justify-end p-3">
+
+      <!-- Authentic Windows 11 Sound Flyout Popup (360px wide, 12px radius, #242424 Acrylic/Mica) -->
+      <section class="win11-flyout overflow-hidden flex flex-col" aria-label="Control de volumen de Windows 11">
+        <!-- Compact Top Row: Profile ComboBox + Open Full Window & Settings Icon Buttons -->
+        <header class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
+          <div class="relative">
+            <select aria-label="Perfil de audio" class="h-8 pl-3 pr-7 py-0 rounded-sm bg-light-control dark:bg-dark-control text-light-on-control dark:text-dark-on-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover font-body text-body-sm focus:border-light-primary dark:focus:border-dark-primary focus:ring-0 outline-none transition-colors duration-state-change">
+              <option selected>Gaming y Discord</option>
+              <option>Reunión de trabajo</option>
+              <option>Estudio y altavoces</option>
+              <option>Modo noche</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <!-- Open Full Window Icon Button -->
+            <button type="button" aria-label="Abrir ventana completa" title="Abrir ventana completa" class="w-8 h-8 rounded-sm grid place-items-center text-light-muted dark:text-dark-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-control-hover dark:hover:bg-dark-control-hover transition-colors duration-state-change">
+              <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 16 16" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9.5 2.5 13.5 2.5 13.5 6.5"></polyline>
+                <polyline points="6.5 13.5 2.5 13.5 2.5 9.5"></polyline>
+                <line x1="13.5" y1="2.5" x2="9" y2="7"></line>
+                <line x1="2.5" y1="13.5" x2="7" y2="9"></line>
+              </svg>
+            </button>
+
+            <!-- Settings Gear Icon Button -->
+            <button type="button" aria-label="Configuración de sonido" title="Configuración de sonido" class="w-8 h-8 rounded-sm grid place-items-center text-light-muted dark:text-dark-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-control-hover dark:hover:bg-dark-control-hover transition-colors duration-state-change">
+              <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="10" cy="10" r="2.8"></circle>
+                <path d="M10 3v1.8M10 15.2V17M3 10h1.8M15.2 10H17M5.05 5.05l1.27 1.27M13.68 13.68l1.27 1.27M14.95 5.05l-1.27 1.27M6.32 13.68l-1.27 1.27"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Section 1: Salidas (3 Compact Quick Settings Sliders) -->
+        <div class="px-4 pt-1 pb-3 flex flex-col gap-3">
+          <h2 data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted">
+            Salidas
+          </h2>
+
+          <!-- Output 1: A1 · Auriculares (Maestro, 78) -->
+          <div class="flex flex-col gap-1.5" data-flyout-row>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <svg class="w-4 h-4 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 12v-2a6 6 0 0 1 12 0v2"></path>
+                  <rect x="3" y="11" width="3" height="5" rx="1.2"></rect>
+                  <rect x="14" y="11" width="3" height="5" rx="1.2"></rect>
+                </svg>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                  A1 · Auriculares
+                </span>
+              </div>
+              <span data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted shrink-0">
+                Maestro
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button type="button" data-mute-btn aria-label="Silenciar A1 Auriculares" aria-pressed="false" class="w-7 h-7 rounded-sm grid place-items-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-control-hover dark:hover:bg-dark-control-hover shrink-0 transition-colors duration-state-change">
+                <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 8 7 8 11.5 4.5 11.5 15.5 7 12 3 12"></polygon>
+                  <path d="M14.5 7.2a4 4 0 0 1 0 5.6"></path>
+                  <path d="M16.8 5.2a7 7 0 0 1 0 9.6"></path>
+                </svg>
+              </button>
+              <div class="flex-1 flex flex-col gap-1.5">
+                <input type="range" min="0" max="100" value="78" style="--val: 78%;" aria-label="Volumen de A1 Auriculares" class="win-slider">
+                <div class="h-0.5 w-full rounded-full bg-light-track dark:bg-dark-track overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width: 56%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Output 2: A2 · Altavoces (Muted, 45) -->
+          <div class="flex flex-col gap-1.5" data-flyout-row>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <svg class="w-4 h-4 stroke-current fill-none text-light-muted dark:text-dark-muted shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="5" y="2.5" width="10" height="15" rx="2"></rect>
+                  <circle cx="10" cy="6.5" r="1.2"></circle>
+                  <circle cx="10" cy="12.5" r="2.5"></circle>
+                </svg>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-muted dark:text-dark-muted truncate">
+                  A2 · Altavoces
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button type="button" data-mute-btn aria-label="Activar sonido de A2 Altavoces" aria-pressed="true" class="w-7 h-7 rounded-sm grid place-items-center text-light-muted dark:text-dark-muted hover:bg-light-control-hover dark:hover:bg-dark-control-hover shrink-0 transition-colors duration-state-change">
+                <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 8 7 8 11.5 4.5 11.5 15.5 7 12 3 12"></polygon>
+                  <line x1="14.5" y1="7.5" x2="18" y2="12.5"></line>
+                  <line x1="18" y1="7.5" x2="14.5" y2="12.5"></line>
+                </svg>
+              </button>
+              <div class="flex-1 flex flex-col">
+                <input type="range" min="0" max="100" value="45" style="--val: 45%;" aria-label="Volumen de A2 Altavoces" class="win-slider muted">
+              </div>
+            </div>
+          </div>
+
+          <!-- Output 3: B1 · Virtual (85) -->
+          <div class="flex flex-col gap-1.5" data-flyout-row>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <svg class="w-4 h-4 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="4" y1="8" x2="4" y2="12"></line>
+                  <line x1="8" y1="4" x2="8" y2="16"></line>
+                  <line x1="12" y1="6" x2="12" y2="14"></line>
+                  <line x1="16" y1="3" x2="16" y2="17"></line>
+                </svg>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                  B1 · Virtual
+                </span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button type="button" data-mute-btn aria-label="Silenciar B1 Virtual" aria-pressed="false" class="w-7 h-7 rounded-sm grid place-items-center text-light-on-surface dark:text-dark-on-surface hover:bg-light-control-hover dark:hover:bg-dark-control-hover shrink-0 transition-colors duration-state-change">
+                <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="3 8 7 8 11.5 4.5 11.5 15.5 7 12 3 12"></polygon>
+                  <path d="M14.5 7.2a4 4 0 0 1 0 5.6"></path>
+                  <path d="M16.8 5.2a7 7 0 0 1 0 9.6"></path>
+                </svg>
+              </button>
+              <div class="flex-1 flex flex-col gap-1.5">
+                <input type="range" min="0" max="100" value="85" style="--val: 85%;" aria-label="Volumen de B1 Virtual" class="win-slider">
+                <div class="h-0.5 w-full rounded-full bg-light-track dark:bg-dark-track overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary dark:bg-dark-primary" style="width: 48%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hairline Horizontal Divider -->
+        <div class="border-t border-light-outline dark:border-dark-outline"></div>
+
+        <!-- Section 2: Aplicaciones (4 Compact Win+Ctrl+V Volume Mixer Rows) -->
+        <div class="px-4 py-3 flex flex-col gap-2.5">
+          <h2 data-design-text-token="caption-md" class="font-caption text-caption-md text-light-muted dark:text-dark-muted">
+            Aplicaciones
+          </h2>
+
+          <!-- App 1: Micrófono (88) -->
+          <div class="flex items-center gap-2.5" data-flyout-row>
+            <div class="flex-1 flex flex-col gap-1 min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <svg class="w-4 h-4 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="7" y="3" width="6" height="9" rx="3"></rect>
+                  <path d="M4.5 9.5a5.5 5.5 0 0 0 11 0"></path>
+                  <line x1="10" y1="15" x2="10" y2="17.5"></line>
+                  <line x1="7" y1="17.5" x2="13" y2="17.5"></line>
+                </svg>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                  Micrófono
+                </span>
+              </div>
+              <input type="range" min="0" max="100" value="88" style="--val: 88%;" aria-label="Volumen de Micrófono" class="win-slider">
+            </div>
+            <button type="button" data-mute-btn aria-label="Silenciar Micrófono" aria-pressed="false" class="w-8 h-8 rounded-sm bg-light-control dark:bg-dark-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-on-control dark:text-dark-on-control shrink-0 transition-colors duration-state-change">
+              <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="7" y="3" width="6" height="9" rx="3"></rect>
+                <path d="M4.5 9.5a5.5 5.5 0 0 0 11 0"></path>
+                <line x1="10" y1="15" x2="10" y2="17.5"></line>
+              </svg>
+            </button>
+          </div>
+
+          <!-- App 2: Discord (92) -->
+          <div class="flex items-center gap-2.5" data-flyout-row>
+            <div class="flex-1 flex flex-col gap-1 min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <svg class="w-4 h-4 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 5.5h12a1.5 1.5 0 0 1 1.5 1.5v6.5A1.5 1.5 0 0 1 16 15H8l-4 3v-3H4a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 4 5.5Z"></path>
+                </svg>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                  Discord
+                </span>
+              </div>
+              <input type="range" min="0" max="100" value="92" style="--val: 92%;" aria-label="Volumen de Discord" class="win-slider">
+            </div>
+            <button type="button" data-mute-btn aria-label="Silenciar Discord" aria-pressed="false" class="w-8 h-8 rounded-sm bg-light-control dark:bg-dark-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-on-control dark:text-dark-on-control shrink-0 transition-colors duration-state-change">
+              <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="3 8 7 8 11.5 4.5 11.5 15.5 7 12 3 12"></polygon>
+                <path d="M14.5 7.2a4 4 0 0 1 0 5.6"></path>
+                <path d="M16.8 5.2a7 7 0 0 1 0 9.6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- App 3: Spotify (62) -->
+          <div class="flex items-center gap-2.5" data-flyout-row>
+            <div class="flex-1 flex flex-col gap-1 min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <svg class="w-4 h-4 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 15V5.5l8-1.5V13.5"></path>
+                  <circle cx="6" cy="15" r="2"></circle>
+                  <circle cx="14" cy="13.5" r="2"></circle>
+                </svg>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                  Spotify
+                </span>
+              </div>
+              <input type="range" min="0" max="100" value="62" style="--val: 62%;" aria-label="Volumen de Spotify" class="win-slider">
+            </div>
+            <button type="button" data-mute-btn aria-label="Silenciar Spotify" aria-pressed="false" class="w-8 h-8 rounded-sm bg-light-control dark:bg-dark-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-on-control dark:text-dark-on-control shrink-0 transition-colors duration-state-change">
+              <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="3 8 7 8 11.5 4.5 11.5 15.5 7 12 3 12"></polygon>
+                <path d="M14.5 7.2a4 4 0 0 1 0 5.6"></path>
+                <path d="M16.8 5.2a7 7 0 0 1 0 9.6"></path>
+              </svg>
+            </button>
+          </div>
+
+          <!-- App 4: Sistema (80) -->
+          <div class="flex items-center gap-2.5" data-flyout-row>
+            <div class="flex-1 flex flex-col gap-1 min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <svg class="w-4 h-4 stroke-current fill-none text-light-on-surface dark:text-dark-on-surface shrink-0" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="7"></circle>
+                  <ellipse cx="10" cy="10" rx="3" ry="7"></ellipse>
+                  <line x1="3.5" y1="8" x2="16.5" y2="8"></line>
+                  <line x1="3.5" y1="12" x2="16.5" y2="12"></line>
+                </svg>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface truncate">
+                  Sistema
+                </span>
+              </div>
+              <input type="range" min="0" max="100" value="80" style="--val: 80%;" aria-label="Volumen de Sistema" class="win-slider">
+            </div>
+            <button type="button" data-mute-btn aria-label="Silenciar Sistema" aria-pressed="false" class="w-8 h-8 rounded-sm bg-light-control dark:bg-dark-control border border-light-outline dark:border-dark-outline hover:bg-light-control-hover dark:hover:bg-dark-control-hover grid place-items-center text-light-on-control dark:text-dark-on-control shrink-0 transition-colors duration-state-change">
+              <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="3 8 7 8 11.5 4.5 11.5 15.5 7 12 3 12"></polygon>
+                <path d="M14.5 7.2a4 4 0 0 1 0 5.6"></path>
+                <path d="M16.8 5.2a7 7 0 0 1 0 9.6"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Subtle Windows 11 Flyout Footer Bar -->
+        <footer class="win11-flyout-footer px-4 py-2.5 flex items-center justify-between gap-2">
+          <button type="button" id="muteAllBtn" class="font-caption text-caption-md text-light-muted dark:text-dark-muted hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+            <span data-design-text-token="caption-md">Silenciar todo</span>
+          </button>
+          <button type="button" class="font-caption text-caption-md text-light-primary dark:text-dark-primary hover:underline transition-colors duration-state-change">
+            <span data-design-text-token="caption-md">Más opciones de volumen</span>
+          </button>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Minimal Windows 11 Taskbar Strip -->
+    <div class="win11-taskbar h-12 w-full px-4 flex items-center justify-between shrink-0" aria-hidden="true">
+      <div class="w-24"></div>
+
+      <!-- Centered Windows 11 Start & Pinned Icons -->
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-sm grid place-items-center hover:bg-light-control-hover dark:hover:bg-dark-control-hover">
+          <svg class="w-4 h-4 fill-dark-primary" viewBox="0 0 16 16">
+            <rect x="1" y="1" width="6.2" height="6.2" rx="0.6"></rect>
+            <rect x="8.8" y="1" width="6.2" height="6.2" rx="0.6"></rect>
+            <rect x="1" y="8.8" width="6.2" height="6.2" rx="0.6"></rect>
+            <rect x="8.8" y="8.8" width="6.2" height="6.2" rx="0.6"></rect>
+          </svg>
+        </div>
+        <div class="w-9 h-9 rounded-sm grid place-items-center text-light-muted dark:text-dark-muted">
+          <svg class="w-4 h-4 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round">
+            <circle cx="9" cy="9" r="5.5"></circle>
+            <line x1="13.5" y1="13.5" x2="17" y2="17"></line>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Bottom-Right System Tray & Clock -->
+      <div class="flex items-center gap-2">
+        <div class="h-8 px-2.5 rounded-sm bg-light-control dark:bg-dark-control flex items-center gap-2.5 text-light-on-surface dark:text-dark-on-surface">
+          <!-- Wi-Fi icon -->
+          <svg class="w-3.5 h-3.5 stroke-current fill-none" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round">
+            <path d="M3 8a10 10 0 0 1 14 0"></path>
+            <path d="M6 11.5a6 6 0 0 1 8 0"></path>
+            <circle cx="10" cy="15" r="1" fill="currentColor"></circle>
+          </svg>
+          <!-- Active Speaker Tray Icon -->
+          <svg class="w-3.5 h-3.5 stroke-current fill-none text-light-primary dark:text-dark-primary" viewBox="0 0 20 20" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="3 8 7 8 11.5 4.5 11.5 15.5 7 12 3 12"></polygon>
+            <path d="M14.5 7.2a4 4 0 0 1 0 5.6"></path>
+          </svg>
+        </div>
+        <div class="text-right leading-tight pr-1">
+          <div class="font-caption text-caption-md text-light-on-surface dark:text-dark-on-surface tabular-nums">22:54</div>
+          <div class="font-caption text-caption-md text-light-muted dark:text-dark-muted tabular-nums">23/12/2026</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Sync slider track fill
+    document.querySelectorAll('input[type="range"].win-slider').forEach((slider) => {
+      slider.addEventListener('input', () => {
+        slider.style.setProperty('--val', `${slider.value}%`);
+        if (Number(slider.value) > 0 && slider.classList.contains('muted')) {
+          slider.classList.remove('muted');
+        }
+      });
+    });
+
+    // Individual mute toggle
+    document.querySelectorAll('[data-mute-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const row = btn.closest('[data-flyout-row]');
+        const slider = row ? row.querySelector('input[type="range"].win-slider') : null;
+        if (!slider) return;
+        const muted = slider.classList.toggle('muted');
+        btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      });
+    });
+
+    // Mute all toggle
+    const muteAllBtn = document.getElementById('muteAllBtn');
+    let allMuted = false;
+    if (muteAllBtn) {
+      muteAllBtn.addEventListener('click', () => {
+        allMuted = !allMuted;
+        document.querySelectorAll('input[type="range"].win-slider').forEach((s) => {
+          s.classList.toggle('muted', allMuted);
+        });
+        muteAllBtn.querySelector('span').textContent = allMuted ? 'Activar todo' : 'Silenciar todo';
+      });
+    }
+  </script>
+
+
+</body></html>

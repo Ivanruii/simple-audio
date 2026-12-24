@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+  x:Class="SimpleAudio.App.Controls.AudioLevelBar"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Border
+    x:Name="TrackBorder"
+    Height="3"
+    CornerRadius="1.5"
+    Background="{ThemeResource ControlStrongFillColorDisabledBrush}">
+    <Border
+      x:Name="FillBorder"
+      Height="3"
+      CornerRadius="1.5"
+      HorizontalAlignment="Stretch"
+      Background="{ThemeResource AccentFillColorDefaultBrush}"
+      RenderTransformOrigin="0,0.5">
+      <Border.RenderTransform>
+        <ScaleTransform x:Name="FillScale" ScaleX="0" ScaleY="1" />
+      </Border.RenderTransform>
+    </Border>
+  </Border>
+</UserControl>

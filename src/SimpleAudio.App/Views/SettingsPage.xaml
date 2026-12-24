@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+  x:Class="SimpleAudio.App.Views.SettingsPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CommunityToolkit.WinUI.Controls">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Padding="24" Spacing="16">
+
+      <!-- Top Header Row -->
+      <TextBlock
+        Text="Ajustes"
+        Style="{StaticResource TitleTextBlockStyle}" />
+
+      <!-- Section 1: Motor de audio -->
+      <StackPanel Spacing="8">
+        <TextBlock Text="Motor de audio" Style="{StaticResource BodyStrongTextBlockStyle}" />
+
+        <StackPanel Spacing="4">
+          <controls:SettingsCard
+            Header="Frecuencia de muestreo"
+            Description="Frecuencia base de mezcla para todos los dispositivos">
+            <ComboBox
+              MinWidth="210"
+              ItemsSource="{x:Bind ViewModel.SampleRateOptions}"
+              SelectedIndex="{x:Bind ViewModel.SelectedSampleRateIndex, Mode=TwoWay}"
+              AutomationProperties.Name="Frecuencia de muestreo" />
+          </controls:SettingsCard>
+
+          <controls:SettingsCard
+            Header="Tamaño de búfer"
+            Description="Menor latencia requiere más uso de CPU">
+            <ComboBox
+              MinWidth="210"
+              ItemsSource="{x:Bind ViewModel.BufferSizeOptions}"
+              SelectedIndex="{x:Bind ViewModel.SelectedBufferSizeIndex, Mode=TwoWay}"
+              AutomationProperties.Name="Tamaño de búfer" />
+          </controls:SettingsCard>
+
+          <controls:SettingsCard
+            Header="Sincronización de reloj"
+            Description="Cómo se ajustan los dispositivos secundarios al reloj maestro">
+            <ComboBox
+              MinWidth="210"
+              ItemsSource="{x:Bind ViewModel.ClockSyncOptions}"
+              SelectedIndex="{x:Bind ViewModel.SelectedClockSyncIndex, Mode=TwoWay}"
+              AutomationProperties.Name="Sincronización de reloj" />
+          </controls:SettingsCard>
+
+          <controls:SettingsCard
+            Header="Reconexión automática de USB"
+            Description="Restaura micrófonos e interfaces al volver a conectarlos">
+            <ToggleSwitch
+              OnContent=""
+              OffContent=""
+              MinWidth="0"
+              IsOn="{x:Bind ViewModel.AutoReconnectUsb, Mode=TwoWay}" />
+          </controls:SettingsCard>
+
+          <controls:SettingsCard
+            Header="Estado del motor"
+            Description="{x:Bind ViewModel.EngineStatusDescription, Mode=OneWay}">
+            <Button
+              Content="Reiniciar motor"
+              Command="{x:Bind ViewModel.RestartEngineCommand}" />
+          </controls:SettingsCard>
+        </StackPanel>
+      </StackPanel>
+
+      <!-- Section 2: Sistema -->
+      <StackPanel Spacing="8">
+        <TextBlock Text="Sistema" Style="{StaticResource BodyStrongTextBlockStyle}" />
+
+        <StackPanel Spacing="4">
+          <controls:SettingsCard
+            Header="Tema y colores"
+            Description="Usa automáticamente el tema y color de énfasis configurados en Windows">
+            <HyperlinkButton
+              Content="Abrir colores de Windows ↗"
+              Command="{x:Bind ViewModel.OpenWindowsColorsCommand}" />
+          </controls:SettingsCard>
+
+          <controls:SettingsCard
+            Header="Iniciar con Windows"
+            Description="Abrir minimizado en el área de notificación">
+            <ToggleSwitch
+              OnContent=""
+              OffContent=""
+              MinWidth="0"
+              IsOn="{x:Bind ViewModel.LaunchOnStartupMinimized, Mode=TwoWay}" />
+          </controls:SettingsCard>
+
+          <controls:SettingsCard
+            Header="Mostrar medidores de nivel"
+            Description="Muestra una barra sutil de actividad debajo de cada control de volumen">
+            <ToggleSwitch
+              OnContent=""
+              OffContent=""
+              MinWidth="0"
+              IsOn="{x:Bind ViewModel.ShowLevelMeters, Mode=TwoWay}" />
+          </controls:SettingsCard>
+        </StackPanel>
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</Page>

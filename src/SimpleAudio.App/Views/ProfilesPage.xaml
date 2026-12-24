@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+  x:Class="SimpleAudio.App.Views.ProfilesPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+  xmlns:vm="using:SimpleAudio.App.ViewModels">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Padding="24" Spacing="16">
+
+      <!-- Top Header Row -->
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <TextBlock
+          Grid.Column="0"
+          Text="Perfiles"
+          Style="{StaticResource TitleTextBlockStyle}"
+          VerticalAlignment="Center" />
+
+        <Button
+          Grid.Column="1"
+          Content="Guardar estado actual"
+          Style="{StaticResource AccentButtonStyle}"
+          Click="SaveCurrentStateButton_Click"
+          VerticalAlignment="Center" />
+      </Grid>
+
+      <!-- Perfiles guardados -->
+      <StackPanel Spacing="8">
+        <TextBlock Text="Perfiles guardados" Style="{StaticResource BodyStrongTextBlockStyle}" />
+
+        <ItemsControl ItemsSource="{x:Bind ViewModel.Profiles}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ProfileItemViewModel">
+              <controls:SettingsCard
+                Header="{x:Bind Name, Mode=OneWay}"
+                Description="{x:Bind SummarySubtitle, Mode=OneWay}">
+                <controls:SettingsCard.HeaderIcon>
+                  <FontIcon Glyph="{x:Bind Glyph, Mode=OneWay}" />
+                </controls:SettingsCard.HeaderIcon>
+
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <TextBlock
+                    Text="Activo"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                    FontWeight="SemiBold"
+                    VerticalAlignment="Center"
+                    Margin="0,0,6,0"
+                    Visibility="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                  <Button
+                    Content="Aplicar"
+                    Command="{x:Bind ApplyCommand}"
+                    Visibility="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+
+                  <Button
+                    Style="{StaticResource SubtleIconButtonStyle}"
+                    AutomationProperties.Name="Más opciones">
+                    <FontIcon Glyph="&#xE712;" FontSize="14" />
+                    <Button.Flyout>
+                      <MenuFlyout>
+                        <MenuFlyoutItem Text="Duplicar" Command="{x:Bind DuplicateCommand}" />
+                        <MenuFlyoutItem Text="Eliminar" Command="{x:Bind DeleteCommand}" />
+                      </MenuFlyout>
+                    </Button.Flyout>
+                  </Button>
+                </StackPanel>
+              </controls:SettingsCard>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</Page>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="WindowTitle" xml:space="preserve"><value>Audio Manager</value></data>
+  <data name="SearchPlaceholder" xml:space="preserve"><value>Find a setting</value></data>
+
+  <data name="NavMixer" xml:space="preserve"><value>Mixer</value></data>
+  <data name="NavDevices" xml:space="preserve"><value>Devices</value></data>
+  <data name="NavProfiles" xml:space="preserve"><value>Profiles</value></data>
+  <data name="NavSettings" xml:space="preserve"><value>Settings</value></data>
+
+  <data name="MixerOutputsHeading" xml:space="preserve"><value>Outputs</value></data>
+  <data name="MixerSourcesHeading" xml:space="preserve"><value>Apps and inputs</value></data>
+  <data name="FilterAll" xml:space="preserve"><value>All</value></data>
+  <data name="FilterAllDevices" xml:space="preserve"><value>All</value></data>
+  <data name="FilterApplications" xml:space="preserve"><value>Apps</value></data>
+  <data name="FilterInputs" xml:space="preserve"><value>Inputs</value></data>
+  <data name="FilterOutputs" xml:space="preserve"><value>Outputs</value></data>
+  <data name="FilterVirtualChannels" xml:space="preserve"><value>Virtual channels</value></data>
+  <data name="ActionAdd" xml:space="preserve"><value>Add</value></data>
+  <data name="ActionAddDevice" xml:space="preserve"><value>Add device</value></data>
+  <data name="ActionSolo" xml:space="preserve"><value>Solo</value></data>
+  <data name="ActionApply" xml:space="preserve"><value>Apply</value></data>
+  <data name="ActionSaveCurrentState" xml:space="preserve"><value>Save current state</value></data>
+  <data name="ActionRestartEngine" xml:space="preserve"><value>Restart engine</value></data>
+  <data name="ActionSetAsMaster" xml:space="preserve"><value>Set as master</value></data>
+  <data name="ActionResetVolume" xml:space="preserve"><value>Reset</value></data>
+  <data name="ActionDuplicate" xml:space="preserve"><value>Duplicate</value></data>
+  <data name="ActionDelete" xml:space="preserve"><value>Delete</value></data>
+  <data name="ActionMuteAll" xml:space="preserve"><value>Mute all</value></data>
+  <data name="ActionUnmuteAll" xml:space="preserve"><value>Unmute all</value></data>
+  <data name="ActionMoreVolumeOptions" xml:space="preserve"><value>More volume settings</value></data>
+  <data name="ActionOpenWindowsColors" xml:space="preserve"><value>Open Windows colors ↗</value></data>
+
+  <data name="LabelMasterClock" xml:space="preserve"><value>Master clock</value></data>
+  <data name="LabelMasterShort" xml:space="preserve"><value>Master</value></data>
+  <data name="LabelSynchronized" xml:space="preserve"><value>Synchronized</value></data>
+  <data name="LabelActive" xml:space="preserve"><value>Active</value></data>
+  <data name="LabelDirectMonitoring" xml:space="preserve"><value>Direct monitoring</value></data>
+  <data name="LabelDirectMonitoringDesc" xml:space="preserve"><value>Listen to this input through your main headphones</value></data>
+  <data name="LabelExactGain" xml:space="preserve"><value>Exact level</value></data>
+  <data name="LabelExactGainDesc" xml:space="preserve"><value>Current channel gain</value></data>
+  <data name="LabelResetChannelDesc" xml:space="preserve"><value>Restores volume to 100% and clears mute</value></data>
+
+  <data name="DevicesEngineStatusTitle" xml:space="preserve"><value>Audio engine status</value></data>
+  <data name="ProfilesSavedHeading" xml:space="preserve"><value>Saved profiles</value></data>
+  <data name="ProfileIconLabel" xml:space="preserve"><value>Icon</value></data>
+
+  <data name="EngineQualityHeading" xml:space="preserve"><value>Audio engine</value></data>
+  <data name="EngineSampleRateTitle" xml:space="preserve"><value>Sample rate</value></data>
+  <data name="EngineSampleRateDesc" xml:space="preserve"><value>Base mixing sample rate for all devices</value></data>
+  <data name="EngineBufferTitle" xml:space="preserve"><value>Buffer size</value></data>
+  <data name="EngineBufferDesc" xml:space="preserve"><value>Lower latency requires higher CPU usage</value></data>
+  <data name="EngineClockSyncTitle" xml:space="preserve"><value>Clock synchronization</value></data>
+  <data name="EngineClockSyncDesc" xml:space="preserve"><value>How secondary devices stay synchronized with the master clock</value></data>
+  <data name="EngineAutoUsbTitle" xml:space="preserve"><value>Automatic USB reconnection</value></data>
+  <data name="EngineAutoUsbDesc" xml:space="preserve"><value>Restores microphones and audio interfaces when reconnected</value></data>
+  <data name="EngineStatusTitle" xml:space="preserve"><value>Engine status</value></data>
+  <data name="EngineSystemHeading" xml:space="preserve"><value>System</value></data>
+  <data name="EngineThemeTitle" xml:space="preserve"><value>Theme and colors</value></data>
+  <data name="EngineThemeDesc" xml:space="preserve"><value>Automatically uses your Windows system theme and accent color</value></data>
+  <data name="EngineStartupTitle" xml:space="preserve"><value>Start with Windows</value></data>
+  <data name="EngineStartupDesc" xml:space="preserve"><value>Start minimized in the notification area</value></data>
+  <data name="EngineMetersTitle" xml:space="preserve"><value>Show level meters</value></data>
+  <data name="EngineMetersDesc" xml:space="preserve"><value>Displays a subtle activity bar below each volume slider</value></data>
+
+  <data name="TrayShowWindow" xml:space="preserve"><value>Open Audio Manager</value></data>
+  <data name="TrayExit" xml:space="preserve"><value>Exit</value></data>
+</root>

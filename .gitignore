@@ -1,0 +1,41 @@
+# .NET / Visual Studio / WinUI 3
+bin/
+obj/
+out/
+publish/
+Releases/
+AppPackages/
+BundleArtifacts/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# NuGet, Velopack & Test Results
+*.nupkg
+*.snupkg
+*.exe
+*.msi
+*.msix
+*.appx
+TestResults/
+coverage*/
+*.trx
+
+# Logs & Local Secrets / Certificates
+*.log
+*.pfx
+*.snk
+*.cer
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini

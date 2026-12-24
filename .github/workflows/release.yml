@@ -1,0 +1,146 @@
+name: Release (Velopack)
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Semantic version to publish (e.g. 0.1.0 or 0.2.0-beta.1)'
+        required: true
+        type: string
+      prerelease:
+        description: 'Mark GitHub Release as pre-release'
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  VELOPACK_VERSION: '1.2.161'
+  PACK_ID: 'SimpleAudio'
+  PACK_TITLE: 'SimpleAudio'
+  PACK_AUTHORS: 'Ivanruii'
+  MAIN_EXE: 'SimpleAudio.App.exe'
+
+jobs:
+  release-windows-x64:
+    name: Publish Windows x64 Installer (Velopack)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: version
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $raw = "${{ inputs.version }}".Trim()
+          } else {
+            $raw = "${{ github.ref_name }}".Trim()
+          }
+
+          $cleanVersion = $raw.TrimStart('v')
+          if ($cleanVersion -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') {
+            throw "Invalid semantic version '$cleanVersion'. Expected format: MAJOR.MINOR.PATCH (optional -prerelease)."
+          }
+
+          $isPrerelease = ("${{ inputs.prerelease }}" -eq "true") -or ($cleanVersion -match '-')
+          "semver=$cleanVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "tag=v$cleanVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "prerelease=$($isPrerelease.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Resolved release version: $cleanVersion (tag: v$cleanVersion, prerelease: $isPrerelease)"
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore & run unit tests
+        run: |
+          dotnet restore SimpleAudio.slnx
+          dotnet test tests/SimpleAudio.Core.Tests/SimpleAudio.Core.Tests.csproj -c Release --no-restore -p:TreatWarningsAsErrors=true
+
+      - name: Publish self-contained WinUI 3 app (win-x64)
+        run: |
+          dotnet publish src/SimpleAudio.App/SimpleAudio.App.csproj `
+            -c Release `
+            -r win-x64 `
+            -p:Platform=x64 `
+            --self-contained true `
+            -p:WindowsAppSDKSelfContained=true `
+            -p:Version=${{ steps.version.outputs.semver }} `
+            -p:TreatWarningsAsErrors=true `
+            -o publish
+
+      - name: Install Velopack CLI (vpk)
+        shell: pwsh
+        run: |
+          dotnet tool install -g vpk --version $env:VELOPACK_VERSION
+          vpk --version
+
+      - name: Download previous release baseline for delta updates
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          New-Item -ItemType Directory -Force -Path Releases | Out-Null
+          try {
+            vpk download github `
+              --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" `
+              --token "$env:GITHUB_TOKEN" `
+              --outputDir Releases
+          } catch {
+            Write-Host "No previous GitHub release baseline found; building full initial package."
+          }
+
+      - name: Pack Velopack installer & update packages
+        shell: pwsh
+        run: |
+          vpk pack `
+            --packId "$env:PACK_ID" `
+            --packVersion "${{ steps.version.outputs.semver }}" `
+            --packDir publish `
+            --mainExe "$env:MAIN_EXE" `
+            --packTitle "$env:PACK_TITLE" `
+            --packAuthors "$env:PACK_AUTHORS" `
+            --icon "src/SimpleAudio.App/Assets/TraySpeaker.ico" `
+            --outputDir Releases `
+            --yes
+
+      - name: Upload Velopack release to GitHub Releases
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $uploadArgs = @(
+            'upload', 'github',
+            '--repoUrl', "https://github.com/$env:GITHUB_REPOSITORY",
+            '--token', "$env:GITHUB_TOKEN",
+            '--outputDir', 'Releases',
+            '--tag', "${{ steps.version.outputs.tag }}",
+            '--releaseName', "$env:PACK_TITLE ${{ steps.version.outputs.tag }}",
+            '--publish'
+          )
+
+          if ("${{ steps.version.outputs.prerelease }}" -eq "true") {
+            $uploadArgs += '--pre'
+          }
+
+          & vpk @uploadArgs
+
+      - name: Archive release bundle as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SimpleAudio-win-x64-v${{ steps.version.outputs.semver }}
+          path: Releases/
+          retention-days: 30

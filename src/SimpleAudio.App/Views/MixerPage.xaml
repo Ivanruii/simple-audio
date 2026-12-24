@@ -1,0 +1,360 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+  x:Class="SimpleAudio.App.Views.MixerPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+  xmlns:appcontrols="using:SimpleAudio.App.Controls"
+  xmlns:vm="using:SimpleAudio.App.ViewModels">
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Padding="24" Spacing="16">
+
+      <!-- Top Header Row: Mezclador + Telemetry + Profile ComboBox -->
+      <Grid ColumnSpacing="16">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <TextBlock
+          Grid.Column="0"
+          Text="Mezclador"
+          Style="{StaticResource TitleTextBlockStyle}"
+          VerticalAlignment="Center" />
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <TextBlock
+            Text="{x:Bind ViewModel.TelemetrySummary, Mode=OneWay}"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            VerticalAlignment="Center" />
+
+          <ComboBox
+            MinWidth="200"
+            ItemsSource="{x:Bind ViewModel.Profiles}"
+            SelectedItem="{x:Bind ViewModel.SelectedProfile, Mode=TwoWay}"
+            DisplayMemberPath="ComboDisplayName"
+            AutomationProperties.Name="Perfil activo" />
+        </StackPanel>
+      </Grid>
+
+      <!-- Section 1: Salidas (3 Equal-Width Native Windows 11 Cards) -->
+      <StackPanel Spacing="8">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+
+          <TextBlock
+            Grid.Column="0"
+            Text="Salidas"
+            Style="{StaticResource BodyStrongTextBlockStyle}"
+            VerticalAlignment="Center" />
+
+          <Button
+            Grid.Column="1"
+            Content="Mostrar todas las fuentes"
+            Style="{StaticResource SubtleButtonStyle}"
+            Visibility="{x:Bind ViewModel.HasHighlightedOutput, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+            Command="{x:Bind ViewModel.ClearOutputHighlightCommand}" />
+        </Grid>
+
+        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Outputs}">
+          <ItemsRepeater.Layout>
+            <UniformGridLayout
+              MaximumRowsOrColumns="3"
+              MinItemWidth="260"
+              MinColumnSpacing="8"
+              MinRowSpacing="8"
+              ItemsStretch="Fill" />
+          </ItemsRepeater.Layout>
+
+          <ItemsRepeater.ItemTemplate>
+            <DataTemplate x:DataType="vm:OutputBusItemViewModel">
+              <Border Style="{StaticResource NativeCardBorderStyle}">
+                <Grid RowSpacing="12">
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
+
+                  <!-- Output Identity -->
+                  <Grid Grid.Row="0" ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <FontIcon
+                      Grid.Column="0"
+                      Glyph="{x:Bind Glyph, Mode=OneWay}"
+                      FontSize="18"
+                      VerticalAlignment="Top"
+                      Margin="0,2,0,0" />
+
+                    <StackPanel Grid.Column="1" Spacing="2">
+                      <TextBlock
+                        Text="{x:Bind Title, Mode=OneWay}"
+                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                        TextTrimming="CharacterEllipsis" />
+                      <TextBlock
+                        Text="{x:Bind HardwareSubtitle, Mode=OneWay}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </Grid>
+
+                  <!-- Volume Slider + Live 3px System Accent Level Bar -->
+                  <Grid Grid.Row="1" ColumnSpacing="10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="30" />
+                    </Grid.ColumnDefinitions>
+
+                    <Button
+                      Grid.Column="0"
+                      Style="{StaticResource SubtleIconButtonStyle}"
+                      Command="{x:Bind ToggleMuteCommand}"
+                      AutomationProperties.Name="{x:Bind Title, Mode=OneWay}">
+                      <FontIcon
+                        Glyph="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource MuteGlyphConverter}}"
+                        FontSize="15" />
+                    </Button>
+
+                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                      <Slider
+                        Minimum="0"
+                        Maximum="100"
+                        StepFrequency="1"
+                        TickPlacement="None"
+                        IsThumbToolTipEnabled="False"
+                        Value="{x:Bind VolumeValue, Mode=TwoWay}"
+                        Opacity="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource OpacityDimConverter}}"
+                        AutomationProperties.Name="{x:Bind Title, Mode=OneWay}" />
+                      <appcontrols:AudioLevelBar
+                        Level="{x:Bind MeterLevel, Mode=OneWay}"
+                        IsClipping="{x:Bind IsClipping, Mode=OneWay}"
+                        IsMuted="{x:Bind IsEffectivelyMuted, Mode=OneWay}"
+                        Visibility="{x:Bind ShowLevelMeter, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                    </StackPanel>
+
+                    <TextBlock
+                      Grid.Column="2"
+                      Text="{x:Bind VolumePercent, Mode=OneWay}"
+                      Style="{StaticResource CaptionTextBlockStyle}"
+                      Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                      HorizontalAlignment="Right"
+                      VerticalAlignment="Center" />
+                  </Grid>
+
+                  <!-- Footer: Solo + Routed Sources Filter Link -->
+                  <Border
+                    Grid.Row="2"
+                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="0,10,0,0">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+
+                      <ToggleButton
+                        Grid.Column="0"
+                        Content="Solo"
+                        Style="{StaticResource SoloToggleButtonStyle}"
+                        IsChecked="{x:Bind IsSolo, Mode=OneWay}"
+                        Command="{x:Bind ToggleSoloCommand}"
+                        HorizontalAlignment="Left" />
+
+                      <HyperlinkButton
+                        Grid.Column="1"
+                        Content="{x:Bind RoutedSourceCountLabel, Mode=OneWay}"
+                        Command="{x:Bind FilterRoutesCommand}"
+                        Padding="6,2"
+                        FontSize="12"
+                        VerticalAlignment="Center" />
+                    </Grid>
+                  </Border>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsRepeater.ItemTemplate>
+        </ItemsRepeater>
+      </StackPanel>
+
+      <!-- Section 2: Aplicaciones y entradas -->
+      <StackPanel Spacing="8">
+        <Grid ColumnSpacing="12">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+
+          <TextBlock
+            Grid.Column="0"
+            Text="Aplicaciones y entradas"
+            Style="{StaticResource BodyStrongTextBlockStyle}"
+            VerticalAlignment="Center" />
+
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <ToggleButton
+              Content="Todas"
+              Style="{StaticResource FilterPillToggleButtonStyle}"
+              IsChecked="{x:Bind ViewModel.IsFilterAll, Mode=OneWay}"
+              Command="{x:Bind ViewModel.SelectFilterAllCommand}" />
+            <ToggleButton
+              Content="Aplicaciones"
+              Style="{StaticResource FilterPillToggleButtonStyle}"
+              IsChecked="{x:Bind ViewModel.IsFilterApplications, Mode=OneWay}"
+              Command="{x:Bind ViewModel.SelectFilterApplicationsCommand}" />
+            <ToggleButton
+              Content="Entradas"
+              Style="{StaticResource FilterPillToggleButtonStyle}"
+              IsChecked="{x:Bind ViewModel.IsFilterInputs, Mode=OneWay}"
+              Command="{x:Bind ViewModel.SelectFilterInputsCommand}" />
+          </StackPanel>
+
+          <Button
+            Grid.Column="2"
+            Click="AddSourceButton_Click"
+            VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <FontIcon Glyph="&#xE710;" FontSize="12" />
+              <TextBlock Text="Añadir" />
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <!-- 4px-Gap Native Windows 11 SettingsExpander Stack (ItemsControl avoids nested ItemsRepeater recycling crashes) -->
+        <ItemsControl ItemsSource="{x:Bind ViewModel.FilteredSources}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:AudioSourceItemViewModel">
+              <controls:SettingsExpander
+                Header="{x:Bind DisplayName, Mode=OneWay}"
+                Description="{x:Bind Subtitle, Mode=OneWay}"
+                Opacity="{x:Bind IsDimmed, Mode=OneWay, Converter={StaticResource OpacityDimConverter}}">
+                <controls:SettingsExpander.HeaderIcon>
+                  <FontIcon Glyph="{x:Bind Glyph, Mode=OneWay}" />
+                </controls:SettingsExpander.HeaderIcon>
+
+                <!-- Main Mixer Row Controls: Mute + Slider + LevelBar + Direct A1/A2/B1 Routing Toggles -->
+                <Grid ColumnSpacing="12" MinWidth="470">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="30" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+
+                  <Button
+                    Grid.Column="0"
+                    Style="{StaticResource SubtleIconButtonStyle}"
+                    Command="{x:Bind ToggleMuteCommand}"
+                    AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}">
+                    <FontIcon
+                      Glyph="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource MuteGlyphConverter}}"
+                      FontSize="15" />
+                  </Button>
+
+                  <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <Slider
+                      Minimum="0"
+                      Maximum="100"
+                      StepFrequency="1"
+                      TickPlacement="None"
+                      IsThumbToolTipEnabled="False"
+                      Value="{x:Bind VolumeValue, Mode=TwoWay}"
+                      Opacity="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource OpacityDimConverter}}"
+                      AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}" />
+                    <appcontrols:AudioLevelBar
+                      Level="{x:Bind MeterLevel, Mode=OneWay}"
+                      IsClipping="{x:Bind IsClipping, Mode=OneWay}"
+                      IsMuted="{x:Bind IsEffectivelyMuted, Mode=OneWay}"
+                      Visibility="{x:Bind ShowLevelMeter, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                  </StackPanel>
+
+                  <TextBlock
+                    Grid.Column="2"
+                    Text="{x:Bind VolumePercent, Mode=OneWay}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center" />
+
+                  <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <ToggleButton
+                      Content="A1"
+                      Style="{StaticResource DestinationToggleButtonStyle}"
+                      IsChecked="{x:Bind IsRoutedToA1, Mode=OneWay}"
+                      Command="{x:Bind ToggleRouteA1Command}"
+                      Visibility="{x:Bind HasOutputA1, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                      ToolTipService.ToolTip="{x:Bind OutputA1Tooltip, Mode=OneWay}" />
+                    <ToggleButton
+                      Content="A2"
+                      Style="{StaticResource DestinationToggleButtonStyle}"
+                      IsChecked="{x:Bind IsRoutedToA2, Mode=OneWay}"
+                      Command="{x:Bind ToggleRouteA2Command}"
+                      Visibility="{x:Bind HasOutputA2, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                      ToolTipService.ToolTip="{x:Bind OutputA2Tooltip, Mode=OneWay}" />
+                    <ToggleButton
+                      Content="B1"
+                      Style="{StaticResource DestinationToggleButtonStyle}"
+                      IsChecked="{x:Bind IsRoutedToB1, Mode=OneWay}"
+                      Command="{x:Bind ToggleRouteB1Command}"
+                      Visibility="{x:Bind HasOutputB1, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                      ToolTipService.ToolTip="{x:Bind OutputB1Tooltip, Mode=OneWay}" />
+                  </StackPanel>
+                </Grid>
+
+                <!-- Expandable Channel Options (Native Windows 11 Volume Mixer style) -->
+                <controls:SettingsExpander.Items>
+                  <controls:SettingsCard
+                    Header="Nivel exacto"
+                    Description="Ganancia perceptual actual de la fuente">
+                    <TextBlock
+                      Text="{x:Bind DecibelsText, Mode=OneWay}"
+                      Style="{StaticResource BodyStrongTextBlockStyle}"
+                      VerticalAlignment="Center" />
+                  </controls:SettingsCard>
+
+                  <controls:SettingsCard
+                    Header="Monitorización directa"
+                    Description="Escuchar esta entrada en tus auriculares principales"
+                    Visibility="{x:Bind IsPhysicalInput, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <ToggleSwitch
+                      OnContent=""
+                      OffContent=""
+                      MinWidth="0"
+                      IsOn="{x:Bind IsDirectMonitoringEnabled, Mode=TwoWay}" />
+                  </controls:SettingsCard>
+
+                  <controls:SettingsCard
+                    Header="Restablecer canal"
+                    Description="Devuelve el volumen al 100 % y quita el silencio">
+                    <Button
+                      Content="Restablecer"
+                      Command="{x:Bind ResetVolumeCommand}" />
+                  </controls:SettingsCard>
+                </controls:SettingsExpander.Items>
+              </controls:SettingsExpander>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</Page>
