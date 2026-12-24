@@ -38,7 +38,7 @@ jobs:
             echo "Could not resolve Release Please PR number." >&2
             exit 1
           fi
-          gh pr merge "$PR_NUMBER" --squash --delete-branch
+          gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
           sleep 2
 
       - name: Finalize GitHub Release and tag
