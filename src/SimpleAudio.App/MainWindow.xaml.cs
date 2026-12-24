@@ -60,7 +60,15 @@ public sealed partial class MainWindow : Window
 
         ToggleTrayFlyoutCommand = new RelayCommand(ToggleTrayFlyout);
 
-        InitializeComponent();
+        try
+        {
+            InitializeComponent();
+        }
+        catch (Exception ex)
+        {
+            App.LogMainWindowInitFailure(ex);
+            throw;
+        }
 
         uiDispatcher.Attach(DispatcherQueue);
 

@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
@@ -12,8 +14,15 @@ public sealed partial class App : Application
     private const string AppDataFolderName = "SimpleAudio";
     private const string CrashLogFileName = "crash.log";
     private const string UiCrashCategory = "WinUI.UnhandledException";
+    private const string MainWindowInitCrashCategory = "MainWindow.InitializeComponent";
     private const string DomainCrashCategory = "AppDomain.UnhandledException";
     private const string TaskCrashCategory = "TaskScheduler.UnobservedTaskException";
+    private const string MessageLabel = "Message";
+    private const string HResultLabel = "HResult";
+    private const string ExceptionLabel = "Exception";
+    private const string InnerExceptionLabel = "InnerException";
+    private const string HexFormat = "X8";
+    private const string NoneValue = "(none)";
 
     private readonly ServiceProvider _serviceProvider;
     private MainWindow? _mainWindow;
@@ -87,18 +96,50 @@ public sealed partial class App : Application
 
     private void OnAppUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs args)
     {
-        WriteCrashLogSafe(UiCrashCategory, args.Exception?.ToString() ?? args.Message);
+        WriteCrashLogSafe(UiCrashCategory, FormatExceptionDetails(args.Exception, args.Message));
     }
 
     private void OnDomainUnhandledException(object? sender, System.UnhandledExceptionEventArgs args)
     {
-        WriteCrashLogSafe(DomainCrashCategory, args.ExceptionObject?.ToString() ?? string.Empty);
+        Exception? exception = args.ExceptionObject as Exception;
+        string details = exception is not null
+            ? FormatExceptionDetails(exception, exception.Message)
+            : args.ExceptionObject?.ToString() ?? NoneValue;
+
+        WriteCrashLogSafe(DomainCrashCategory, details);
     }
 
     private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs args)
     {
-        WriteCrashLogSafe(TaskCrashCategory, args.Exception.ToString());
+        WriteCrashLogSafe(TaskCrashCategory, FormatExceptionDetails(args.Exception, args.Exception.Message));
         args.SetObserved();
+    }
+
+    internal static void LogMainWindowInitFailure(Exception exception)
+    {
+        ArgumentNullException.ThrowIfNull(exception);
+        WriteCrashLogSafe(MainWindowInitCrashCategory, FormatExceptionDetails(exception, exception.Message));
+    }
+
+    private static string FormatExceptionDetails(Exception? exception, string? message)
+    {
+        StringBuilder builder = new();
+        _ = builder.Append(MessageLabel).Append(": ").AppendLine(string.IsNullOrWhiteSpace(message) ? NoneValue : message);
+
+        if (exception is not null)
+        {
+            _ = builder.Append(HResultLabel).Append(": 0x").AppendLine(exception.HResult.ToString(HexFormat, CultureInfo.InvariantCulture));
+            _ = builder.Append(ExceptionLabel).Append(": ").AppendLine(exception.ToString());
+
+            Exception? inner = exception.InnerException;
+            while (inner is not null)
+            {
+                _ = builder.Append(InnerExceptionLabel).Append(" (0x").Append(inner.HResult.ToString(HexFormat, CultureInfo.InvariantCulture)).Append("): ").AppendLine(inner.ToString());
+                inner = inner.InnerException;
+            }
+        }
+
+        return builder.ToString().TrimEnd();
     }
 
     private static void WriteCrashLogSafe(string category, string details)
