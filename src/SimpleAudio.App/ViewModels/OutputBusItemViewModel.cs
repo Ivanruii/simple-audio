@@ -36,6 +36,10 @@ public sealed partial class OutputBusItemViewModel : ObservableObject
     private const string BoostFlyoutTitlePrefix = "Ganancia extra · ";
     private const string ConsoleFlyoutTitlePrefix = "Ganancia · ";
     private const string EffectiveLevelPrefix = "Nivel efectivo: ";
+    private const string MuteTooltipText = "Silenciar";
+    private const string UnmuteTooltipText = "Activar sonido";
+    private const string EnableSoloTooltipText = "Escuchar solo esta salida (silencia las demás)";
+    private const string DisableSoloTooltipText = "Desactivar modo Solo";
 
     private const string AsioDriverLabel = "ASIO";
     private const string WasapiExclusiveDriverLabel = "WASAPI Excl.";
@@ -135,6 +139,12 @@ public sealed partial class OutputBusItemViewModel : ObservableObject
     public partial bool IsSolo { get; set; }
 
     [ObservableProperty]
+    public partial string MuteTooltip { get; set; }
+
+    [ObservableProperty]
+    public partial string SoloTooltip { get; set; }
+
+    [ObservableProperty]
     public partial bool IsMasterClock { get; set; }
 
     [ObservableProperty]
@@ -206,6 +216,8 @@ public sealed partial class OutputBusItemViewModel : ObservableObject
         EffectiveLevelLabel = $"{EffectiveLevelPrefix}{ZeroDecibelsText}";
         BoostFlyoutTitle = string.Empty;
         ConsoleFlyoutTitle = string.Empty;
+        MuteTooltip = MuteTooltipText;
+        SoloTooltip = EnableSoloTooltipText;
         RoutedSourceCountLabel = string.Empty;
 
         SyncFromModel(
@@ -263,6 +275,8 @@ public sealed partial class OutputBusItemViewModel : ObservableObject
             IsMuted = model.IsMuted;
             IsEffectivelyMuted = isEffectivelyMuted;
             IsSolo = model.IsSolo;
+            MuteTooltip = model.IsMuted ? UnmuteTooltipText : MuteTooltipText;
+            SoloTooltip = model.IsSolo ? DisableSoloTooltipText : EnableSoloTooltipText;
             IsMasterClock = model.IsMasterClock;
             IsPhysicalOutput = model.Kind == OutputBusKind.PhysicalOutput;
             IsEnabled = model.IsEnabled;

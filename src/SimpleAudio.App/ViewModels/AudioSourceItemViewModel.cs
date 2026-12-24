@@ -32,6 +32,10 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
     private const string BoostFlyoutTitlePrefix = "Ganancia extra · ";
     private const string ConsoleFlyoutTitlePrefix = "Ganancia · ";
     private const string EffectiveLevelPrefix = "Nivel efectivo: ";
+    private const string MuteTooltipText = "Silenciar";
+    private const string UnmuteTooltipText = "Activar sonido";
+    private const string EnableSoloTooltipText = "Escuchar solo esta fuente (silencia las demás)";
+    private const string DisableSoloTooltipText = "Desactivar modo Solo";
 
     private const string DefaultVolumeGlyph = "\uE767";
     private const string MonoMicrophoneGlyph = "\uE720";
@@ -124,6 +128,12 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
     public partial bool IsSolo { get; set; }
 
     [ObservableProperty]
+    public partial string MuteTooltip { get; set; }
+
+    [ObservableProperty]
+    public partial string SoloTooltip { get; set; }
+
+    [ObservableProperty]
     public partial bool IsEffectivelyMuted { get; set; }
 
     [ObservableProperty]
@@ -208,6 +218,8 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
         EffectiveLevelLabel = $"{EffectiveLevelPrefix}{ZeroDecibelsText}";
         BoostFlyoutTitle = string.Empty;
         ConsoleFlyoutTitle = string.Empty;
+        MuteTooltip = MuteTooltipText;
+        SoloTooltip = EnableSoloTooltipText;
         OutputA1Tooltip = string.Empty;
         OutputA2Tooltip = string.Empty;
         OutputB1Tooltip = string.Empty;
@@ -262,6 +274,8 @@ public sealed partial class AudioSourceItemViewModel : ObservableObject
             ApplyGainPresentation(model.Volume, model.GainBoost);
             IsMuted = model.IsMuted;
             IsSolo = model.IsSolo;
+            MuteTooltip = model.IsMuted ? UnmuteTooltipText : MuteTooltipText;
+            SoloTooltip = model.IsSolo ? DisableSoloTooltipText : EnableSoloTooltipText;
             IsEffectivelyMuted = isEffectivelyMuted;
             IsDirectMonitoringEnabled = model.IsDirectMonitoringEnabled;
             IsPhysicalInput = model.Kind == AudioSourceKind.PhysicalInput;
