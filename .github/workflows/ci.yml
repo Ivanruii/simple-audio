@@ -40,3 +40,32 @@ jobs:
 
       - name: Run unit tests
         run: dotnet test tests/SimpleAudio.Core.Tests/SimpleAudio.Core.Tests.csproj -c Release --no-restore -p:TreatWarningsAsErrors=true --verbosity normal
+
+  changeset-check:
+    name: Changeset / Version Check
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify changeset or version bump
+        shell: bash
+        run: |
+          set +e
+          RESULT="$(python3 scripts/versioning.py check --base "${{ github.event.pull_request.base.sha }}" --head "${{ github.event.pull_request.head.sha }}" --json)"
+          STATUS=$?
+          set -e
+          echo "$RESULT"
+
+          if [[ "$STATUS" -ne 0 ]]; then
+            INFERRED="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["inferredBump"])' "$RESULT")"
+            if [[ "$INFERRED" == "none" ]]; then
+              echo "::error::PR is missing a changeset (.changesets/*.md) or version bump. Run ./scripts/new-changeset.sh to add one."
+              exit 1
+            fi
+            echo "::notice::No explicit .changesets/*.md found, but Conventional Commits will auto-bump ($INFERRED) on merge to main."
+          fi

@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ "${SIMPLEAUDIO_SKIP_VERSION_CHECK:-0}" == "1" ]]; then
+  exit 0
+fi
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+GIT_DIR_PATH="$(git rev-parse --git-dir)"
+VERSIONING_SCRIPT="$REPO_ROOT/scripts/versioning.py"
+
+if ! git rev-parse --verify --quiet ORIG_HEAD >/dev/null 2>&1; then
+  exit 0
+fi
+
+if command -v python3 >/dev/null 2>&1; then
+  PYTHON_BIN="python3"
+elif command -v python >/dev/null 2>&1; then
+  PYTHON_BIN="python"
+else
+  exit 0
+fi
+
+set +e
+CHECK_JSON="$("$PYTHON_BIN" "$VERSIONING_SCRIPT" check --base ORIG_HEAD --head HEAD --json)"
+CHECK_EXIT=$?
+set -e
+
+if [[ "$CHECK_EXIT" -eq 0 ]]; then
+  exit 0
+fi
+
+SUGGESTED_BUMP="$("$PYTHON_BIN" -c 'import json,sys; print(json.loads(sys.argv[1])["suggestedBump"])' "$CHECK_JSON")"
+SUGGESTED_SUMMARY="$("$PYTHON_BIN" -c 'import json,sys; print(json.loads(sys.argv[1])["suggestedSummary"])' "$CHECK_JSON")"
+AUTO_BUMP_CFG="$(git config --bool simpleaudio.autoBump 2>/dev/null || echo "false")"
+
+# On 2-parent merge commits, Git still holds MERGE_HEAD until post-merge exits, so defer committing to pre-push.
+if [[ -f "$GIT_DIR_PATH/MERGE_HEAD" ]]; then
+  echo "[SimpleAudio] Merged branch has no changeset yet (suggested: $SUGGESTED_BUMP)."
+  echo "[SimpleAudio] Run './scripts/new-changeset.sh $SUGGESTED_BUMP \"$SUGGESTED_SUMMARY\"' or let 'git push' create it automatically."
+  exit 0
+fi
+
+CHOSEN_BUMP=""
+if [[ "$AUTO_BUMP_CFG" == "true" || "${AUTO_VERSION_BUMP:-0}" == "1" ]]; then
+  CHOSEN_BUMP="$SUGGESTED_BUMP"
+  echo "[SimpleAudio] Merge lacks a changeset — auto-creating '$CHOSEN_BUMP' changeset..."
+elif [[ ( -t 1 || -t 2 ) && -r /dev/tty && "${CI:-}" != "true" && "${SIMPLEAUDIO_NON_INTERACTIVE:-0}" != "1" ]]; then
+  echo ""
+  echo "[SimpleAudio] Merged changes do not include a changeset or version bump."
+  printf "[SimpleAudio] Create '%s' changeset now? [Y=%s / p=patch / m=minor / M=major / n=skip]: " "$SUGGESTED_BUMP" "$SUGGESTED_BUMP" >/dev/tty
+  read -r REPLY </dev/tty || REPLY="n"
+  case "$REPLY" in
+    ""|y|Y) CHOSEN_BUMP="$SUGGESTED_BUMP" ;;
+    p|P) CHOSEN_BUMP="patch" ;;
+    m) CHOSEN_BUMP="minor" ;;
+    M) CHOSEN_BUMP="major" ;;
+    *) exit 0 ;;
+  esac
+else
+  exit 0
+fi
+
+CREATED_CS="$("$PYTHON_BIN" "$VERSIONING_SCRIPT" create --bump "$CHOSEN_BUMP" --summary "$SUGGESTED_SUMMARY")"
+git add -- "$CREATED_CS"
+git commit --only "$CREATED_CS" -m "chore(changeset): add $CHOSEN_BUMP changeset"
+echo "[SimpleAudio] ✓ Created and committed changeset '$CREATED_CS' after merge."
