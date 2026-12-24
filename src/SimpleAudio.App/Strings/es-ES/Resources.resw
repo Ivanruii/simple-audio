@@ -23,6 +23,10 @@
 
   <data name="MixerOutputsHeading" xml:space="preserve"><value>Salidas</value></data>
   <data name="MixerSourcesHeading" xml:space="preserve"><value>Aplicaciones y entradas</value></data>
+  <data name="MixerInputsHeading" xml:space="preserve"><value>Entradas</value></data>
+  <data name="MixerApplicationsHeading" xml:space="preserve"><value>Aplicaciones</value></data>
+  <data name="MixerInputsEmpty" xml:space="preserve"><value>No hay entradas disponibles</value></data>
+  <data name="MixerApplicationsEmpty" xml:space="preserve"><value>No hay aplicaciones reproduciendo audio</value></data>
   <data name="FilterAll" xml:space="preserve"><value>Todas</value></data>
   <data name="FilterAllDevices" xml:space="preserve"><value>Todos</value></data>
   <data name="FilterApplications" xml:space="preserve"><value>Aplicaciones</value></data>

@@ -14,6 +14,7 @@ public sealed partial class MixerViewModel : ObservableObject
 {
     private const double HertzPerKilohertz = 1000.0;
     private const int StartIndex = 0;
+    private const int EmptyCount = 0;
     private const int LastIndexOffset = 1;
     private const int NotFoundIndex = -1;
     private const string KilohertzFormat = "0.#";
@@ -33,6 +34,8 @@ public sealed partial class MixerViewModel : ObservableObject
 
     public ObservableCollection<OutputBusItemViewModel> Outputs { get; } = [];
     public ObservableCollection<AudioSourceItemViewModel> FilteredSources { get; } = [];
+    public ObservableCollection<AudioSourceItemViewModel> InputSources { get; } = [];
+    public ObservableCollection<AudioSourceItemViewModel> ApplicationSources { get; } = [];
     public ObservableCollection<ProfileItemViewModel> Profiles { get; } = [];
 
     [ObservableProperty]
@@ -42,16 +45,10 @@ public sealed partial class MixerViewModel : ObservableObject
     public partial string TelemetrySummary { get; set; }
 
     [ObservableProperty]
-    public partial SourceFilterKind SelectedFilter { get; set; }
+    public partial bool IsInputSectionEmpty { get; set; }
 
     [ObservableProperty]
-    public partial bool IsFilterAll { get; set; }
-
-    [ObservableProperty]
-    public partial bool IsFilterApplications { get; set; }
-
-    [ObservableProperty]
-    public partial bool IsFilterInputs { get; set; }
+    public partial bool IsApplicationSectionEmpty { get; set; }
 
     [ObservableProperty]
     public partial bool HasHighlightedOutput { get; set; }
@@ -81,8 +78,6 @@ public sealed partial class MixerViewModel : ObservableObject
         _uiDispatcher = uiDispatcher;
 
         TelemetrySummary = DefaultTelemetrySummary;
-        SelectedFilter = SourceFilterKind.All;
-        IsFilterAll = true;
         ShowLevelMeters = true;
         SearchQuery = string.Empty;
         _isInitialized = true;
@@ -139,15 +134,6 @@ public sealed partial class MixerViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void SelectFilterAll() => SetFilter(SourceFilterKind.All);
-
-    [RelayCommand]
-    private void SelectFilterApplications() => SetFilter(SourceFilterKind.Applications);
-
-    [RelayCommand]
-    private void SelectFilterInputs() => SetFilter(SourceFilterKind.Inputs);
-
-    [RelayCommand]
     private void ClearOutputHighlight()
     {
         _highlightedOutputId = null;
@@ -165,18 +151,6 @@ public sealed partial class MixerViewModel : ObservableObject
     [RelayCommand]
     private Task RefreshSourcesAsync(CancellationToken cancellationToken) =>
         _engineService.RefreshDevicesAndSessionsAsync(cancellationToken);
-
-    private void SetFilter(SourceFilterKind filter)
-    {
-        SelectedFilter = filter;
-        IsFilterAll = filter == SourceFilterKind.All;
-        IsFilterApplications = filter == SourceFilterKind.Applications;
-        IsFilterInputs = filter == SourceFilterKind.Inputs;
-        OnPropertyChanged(nameof(IsFilterAll));
-        OnPropertyChanged(nameof(IsFilterApplications));
-        OnPropertyChanged(nameof(IsFilterInputs));
-        SyncFromSnapshot(_stateStore.CurrentSnapshot);
-    }
 
     private void ToggleOutputHighlight(OutputBusId outputId)
     {
@@ -309,12 +283,12 @@ public sealed partial class MixerViewModel : ObservableObject
             Outputs.RemoveAt(Outputs.Count - LastIndexOffset);
         }
 
-        IReadOnlyList<AudioSource> filtered = RoutingQueries.FilterSources(snapshot, SelectedFilter, SearchQuery);
-        HashSet<SourceId> visibleIds = new(filtered.Count);
+        IReadOnlyList<AudioSource> filtered = RoutingQueries.FilterSources(snapshot, SourceFilterKind.All, SearchQuery);
+        IReadOnlyList<AudioSource> inputs = RoutingQueries.FilterSources(snapshot, SourceFilterKind.Inputs, SearchQuery);
+        IReadOnlyList<AudioSource> applications = RoutingQueries.FilterSources(snapshot, SourceFilterKind.Applications, SearchQuery);
 
         foreach (AudioSource model in filtered)
         {
-            visibleIds.Add(model.Id);
             IReadOnlySet<OutputBusId> routedOutputs = snapshot.GetOutputsForSource(model.Id);
             bool effectivelyMuted = snapshot.IsSourceEffectivelyMuted(model.Id);
             bool isDimmed = _highlightedOutputId.HasValue && !routedOutputs.Contains(_highlightedOutputId.Value);
@@ -332,31 +306,49 @@ public sealed partial class MixerViewModel : ObservableObject
             vm.SyncFromModel(model, effectivelyMuted, routedOutputs, sampleRateHz, isDimmed, ShowLevelMeters, snapshot.Outputs);
         }
 
-        for (int index = FilteredSources.Count - LastIndexOffset; index >= StartIndex; index--)
+        SyncSourceCollection(FilteredSources, filtered);
+        SyncSourceCollection(InputSources, inputs);
+        SyncSourceCollection(ApplicationSources, applications);
+
+        IsInputSectionEmpty = InputSources.Count == EmptyCount;
+        IsApplicationSectionEmpty = ApplicationSources.Count == EmptyCount;
+    }
+
+    private void SyncSourceCollection(
+        ObservableCollection<AudioSourceItemViewModel> target,
+        IReadOnlyList<AudioSource> desiredModels)
+    {
+        HashSet<SourceId> visibleIds = new(desiredModels.Count);
+        foreach (AudioSource model in desiredModels)
         {
-            if (!visibleIds.Contains(FilteredSources[index].Id))
+            visibleIds.Add(model.Id);
+        }
+
+        for (int index = target.Count - LastIndexOffset; index >= StartIndex; index--)
+        {
+            if (!visibleIds.Contains(target[index].Id))
             {
-                FilteredSources.RemoveAt(index);
+                target.RemoveAt(index);
             }
         }
 
-        for (int index = StartIndex; index < filtered.Count; index++)
+        for (int index = StartIndex; index < desiredModels.Count; index++)
         {
-            AudioSourceItemViewModel desired = _sourceVmCache[filtered[index].Id];
-            if (index >= FilteredSources.Count)
+            AudioSourceItemViewModel desired = _sourceVmCache[desiredModels[index].Id];
+            if (index >= target.Count)
             {
-                FilteredSources.Add(desired);
+                target.Add(desired);
             }
-            else if (!ReferenceEquals(FilteredSources[index], desired))
+            else if (!ReferenceEquals(target[index], desired))
             {
-                int currentIdx = FilteredSources.IndexOf(desired);
+                int currentIdx = target.IndexOf(desired);
                 if (currentIdx != NotFoundIndex)
                 {
-                    FilteredSources.Move(currentIdx, index);
+                    target.Move(currentIdx, index);
                 }
                 else
                 {
-                    FilteredSources.Insert(index, desired);
+                    target.Insert(index, desired);
                 }
             }
         }
