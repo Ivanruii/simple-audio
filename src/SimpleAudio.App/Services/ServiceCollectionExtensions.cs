@@ -48,10 +48,13 @@ public static class ServiceCollectionExtensions
         services.AddWindowsAudioEngine();
 
         // UI infrastructure services
+        services.AddSingleton(TimeProvider.System);
         services.AddSingleton<DispatcherQueueUiDispatcher>();
         services.AddSingleton<IUiDispatcher>(sp => sp.GetRequiredService<DispatcherQueueUiDispatcher>());
         services.AddSingleton<INavigationService, NavigationService>();
         services.AddSingleton<ISystemLauncher, WindowsSystemLauncher>();
+        services.AddSingleton<IAppRestartPreparer, AppRestartPreparer>();
+        services.AddSingleton<IAppUpdateService, VelopackAppUpdateService>();
         services.AddSingleton<TrayFlyoutController>();
 
         // MVVM ViewModels (Singletons preserve live subscriptions and smooth 30-60 FPS meter state across navigation)

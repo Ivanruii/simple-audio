@@ -33,10 +33,11 @@ public sealed class JsonFileSettingsStoreTests : IDisposable
         Assert.NotNull(result.Value);
         Assert.Equal(new AudioEngineSettings(), result.Value);
         Assert.False(result.Value.IsAdvancedMixerMode);
+        Assert.True(result.Value.AutoCheckForUpdates);
     }
 
     [Fact]
-    public async Task SaveAndLoadAsync_RoundTripsAllSettingsIncludingAdvancedMixerMode()
+    public async Task SaveAndLoadAsync_RoundTripsAllSettingsIncludingUpdatesPreference()
     {
         // Arrange
         using JsonFileSettingsStore store = new(_settingsFilePath);
@@ -49,6 +50,7 @@ public sealed class JsonFileSettingsStoreTests : IDisposable
             LaunchOnStartupMinimized = false,
             ShowLevelMeters = false,
             IsAdvancedMixerMode = true,
+            AutoCheckForUpdates = false,
         };
 
         // Act
@@ -59,6 +61,35 @@ public sealed class JsonFileSettingsStoreTests : IDisposable
         Assert.True(saveResult.IsSuccess);
         Assert.True(loadResult.IsSuccess);
         Assert.Equal(expected, loadResult.Value);
+    }
+
+    [Fact]
+    public async Task LoadAsync_WhenLegacyFileOmitsAutoCheckForUpdates_DefaultsToTrue()
+    {
+        // Arrange
+        const string legacyJson = """
+            {
+              "schemaVersion": 1,
+              "sampleRateHz": 48000,
+              "bufferSizeSamples": 256,
+              "clockSyncMode": 0,
+              "autoReconnectUsb": true,
+              "launchOnStartupMinimized": true,
+              "showLevelMeters": true,
+              "isAdvancedMixerMode": false
+            }
+            """;
+        Directory.CreateDirectory(_tempDirectory);
+        await File.WriteAllTextAsync(_settingsFilePath, legacyJson);
+        using JsonFileSettingsStore store = new(_settingsFilePath);
+
+        // Act
+        OperationResult<AudioEngineSettings> result = await store.LoadAsync();
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        Assert.NotNull(result.Value);
+        Assert.True(result.Value.AutoCheckForUpdates);
     }
 
     [Fact]

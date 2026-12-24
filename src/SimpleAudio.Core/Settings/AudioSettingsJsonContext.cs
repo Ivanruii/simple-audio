@@ -11,7 +11,8 @@ internal sealed record AudioEngineSettingsDto(
     bool AutoReconnectUsb,
     bool LaunchOnStartupMinimized,
     bool ShowLevelMeters,
-    bool IsAdvancedMixerMode);
+    bool IsAdvancedMixerMode,
+    bool? AutoCheckForUpdates = null);
 
 [JsonSourceGenerationOptions(
     WriteIndented = true,

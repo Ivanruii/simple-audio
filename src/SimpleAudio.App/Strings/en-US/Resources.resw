@@ -84,6 +84,21 @@
   <data name="EngineAdvancedMixerTitle" xml:space="preserve"><value>Advanced mixer mode</value></data>
   <data name="EngineAdvancedMixerDesc" xml:space="preserve"><value>Displays a vertical console view with faders, stereo meters, and buses</value></data>
 
+  <data name="UpdatesHeading" xml:space="preserve"><value>Updates</value></data>
+  <data name="UpdatesAutoCheckTitle" xml:space="preserve"><value>Check for updates automatically</value></data>
+  <data name="UpdatesAutoCheckDesc" xml:space="preserve"><value>Checks for new versions when the application starts</value></data>
+  <data name="UpdatesUpToDate" xml:space="preserve"><value>You are up to date</value></data>
+  <data name="UpdatesChecking" xml:space="preserve"><value>Checking for updates…</value></data>
+  <data name="UpdatesAvailable" xml:space="preserve"><value>Update available</value></data>
+  <data name="UpdatesReadyToInstall" xml:space="preserve"><value>Ready to install</value></data>
+  <data name="UpdatesActionCheck" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="UpdatesActionDownloadAndInstall" xml:space="preserve"><value>Download and install</value></data>
+  <data name="UpdatesActionDownloading" xml:space="preserve"><value>Downloading…</value></data>
+  <data name="UpdatesActionRestartAndUpdate" xml:space="preserve"><value>Restart and update</value></data>
+  <data name="UpdatesActionViewNotes" xml:space="preserve"><value>View notes ↗</value></data>
+  <data name="UpdatesSidebarActionUpdate" xml:space="preserve"><value>Update</value></data>
+  <data name="UpdatesSidebarActionRestart" xml:space="preserve"><value>Restart</value></data>
+
   <data name="TrayShowWindow" xml:space="preserve"><value>Open Audio Manager</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Exit</value></data>
 </root>

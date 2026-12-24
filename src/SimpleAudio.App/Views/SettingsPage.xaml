@@ -5,114 +5,207 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:controls="using:CommunityToolkit.WinUI.Controls">
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Padding="24" Spacing="16">
+  <Grid>
+    <VisualStateManager.VisualStateGroups>
+      <VisualStateGroup x:Name="UpdateIconStates">
+        <VisualState x:Name="NeutralUpdateIcon">
+          <VisualState.Setters>
+            <Setter Target="UpdateStatusIcon.Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+          </VisualState.Setters>
+        </VisualState>
+        <VisualState x:Name="AccentUpdateIcon">
+          <VisualState.Setters>
+            <Setter Target="UpdateStatusIcon.Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+          </VisualState.Setters>
+        </VisualState>
+      </VisualStateGroup>
+    </VisualStateManager.VisualStateGroups>
 
-      <!-- Top Header Row -->
-      <TextBlock
-        Text="Ajustes"
-        Style="{StaticResource TitleTextBlockStyle}" />
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Padding="24" Spacing="16">
 
-      <!-- Section 1: Motor de audio -->
-      <StackPanel Spacing="8">
-        <TextBlock Text="Motor de audio" Style="{StaticResource BodyStrongTextBlockStyle}" />
+        <!-- Top Header Row -->
+        <TextBlock
+          Text="Ajustes"
+          Style="{StaticResource TitleTextBlockStyle}" />
 
-        <StackPanel Spacing="4">
-          <controls:SettingsCard
-            Header="Frecuencia de muestreo"
-            Description="Frecuencia base de mezcla para todos los dispositivos">
-            <ComboBox
-              MinWidth="210"
-              ItemsSource="{x:Bind ViewModel.SampleRateOptions}"
-              SelectedIndex="{x:Bind ViewModel.SelectedSampleRateIndex, Mode=TwoWay}"
-              AutomationProperties.Name="Frecuencia de muestreo" />
-          </controls:SettingsCard>
+        <!-- Section 1: Motor de audio -->
+        <StackPanel Spacing="8">
+          <TextBlock Text="Motor de audio" Style="{StaticResource BodyStrongTextBlockStyle}" />
 
-          <controls:SettingsCard
-            Header="Tamaño de búfer"
-            Description="Menor latencia requiere más uso de CPU">
-            <ComboBox
-              MinWidth="210"
-              ItemsSource="{x:Bind ViewModel.BufferSizeOptions}"
-              SelectedIndex="{x:Bind ViewModel.SelectedBufferSizeIndex, Mode=TwoWay}"
-              AutomationProperties.Name="Tamaño de búfer" />
-          </controls:SettingsCard>
+          <StackPanel Spacing="4">
+            <controls:SettingsCard
+              Header="Frecuencia de muestreo"
+              Description="Frecuencia base de mezcla para todos los dispositivos">
+              <ComboBox
+                MinWidth="210"
+                ItemsSource="{x:Bind ViewModel.SampleRateOptions}"
+                SelectedIndex="{x:Bind ViewModel.SelectedSampleRateIndex, Mode=TwoWay}"
+                AutomationProperties.Name="Frecuencia de muestreo" />
+            </controls:SettingsCard>
 
-          <controls:SettingsCard
-            Header="Sincronización de reloj"
-            Description="Cómo se ajustan los dispositivos secundarios al reloj maestro">
-            <ComboBox
-              MinWidth="210"
-              ItemsSource="{x:Bind ViewModel.ClockSyncOptions}"
-              SelectedIndex="{x:Bind ViewModel.SelectedClockSyncIndex, Mode=TwoWay}"
-              AutomationProperties.Name="Sincronización de reloj" />
-          </controls:SettingsCard>
+            <controls:SettingsCard
+              Header="Tamaño de búfer"
+              Description="Menor latencia requiere más uso de CPU">
+              <ComboBox
+                MinWidth="210"
+                ItemsSource="{x:Bind ViewModel.BufferSizeOptions}"
+                SelectedIndex="{x:Bind ViewModel.SelectedBufferSizeIndex, Mode=TwoWay}"
+                AutomationProperties.Name="Tamaño de búfer" />
+            </controls:SettingsCard>
 
-          <controls:SettingsCard
-            Header="Reconexión automática de USB"
-            Description="Restaura micrófonos e interfaces al volver a conectarlos">
-            <ToggleSwitch
-              OnContent=""
-              OffContent=""
-              MinWidth="0"
-              IsOn="{x:Bind ViewModel.AutoReconnectUsb, Mode=TwoWay}" />
-          </controls:SettingsCard>
+            <controls:SettingsCard
+              Header="Sincronización de reloj"
+              Description="Cómo se ajustan los dispositivos secundarios al reloj maestro">
+              <ComboBox
+                MinWidth="210"
+                ItemsSource="{x:Bind ViewModel.ClockSyncOptions}"
+                SelectedIndex="{x:Bind ViewModel.SelectedClockSyncIndex, Mode=TwoWay}"
+                AutomationProperties.Name="Sincronización de reloj" />
+            </controls:SettingsCard>
 
-          <controls:SettingsCard
-            Header="Estado del motor"
-            Description="{x:Bind ViewModel.EngineStatusDescription, Mode=OneWay}">
-            <Button
-              Content="Reiniciar motor"
-              Command="{x:Bind ViewModel.RestartEngineCommand}" />
-          </controls:SettingsCard>
+            <controls:SettingsCard
+              Header="Reconexión automática de USB"
+              Description="Restaura micrófonos e interfaces al volver a conectarlos">
+              <ToggleSwitch
+                OnContent=""
+                OffContent=""
+                MinWidth="0"
+                IsOn="{x:Bind ViewModel.AutoReconnectUsb, Mode=TwoWay}" />
+            </controls:SettingsCard>
+
+            <controls:SettingsCard
+              Header="Estado del motor"
+              Description="{x:Bind ViewModel.EngineStatusDescription, Mode=OneWay}">
+              <Button
+                Content="Reiniciar motor"
+                Command="{x:Bind ViewModel.RestartEngineCommand}" />
+            </controls:SettingsCard>
+          </StackPanel>
         </StackPanel>
-      </StackPanel>
 
-      <!-- Section 2: Sistema -->
-      <StackPanel Spacing="8">
-        <TextBlock Text="Sistema" Style="{StaticResource BodyStrongTextBlockStyle}" />
+        <!-- Section 2: Sistema -->
+        <StackPanel Spacing="8">
+          <TextBlock Text="Sistema" Style="{StaticResource BodyStrongTextBlockStyle}" />
 
-        <StackPanel Spacing="4">
-          <controls:SettingsCard
-            Header="Tema y colores"
-            Description="Usa automáticamente el tema y color de énfasis configurados en Windows">
-            <HyperlinkButton
-              Content="Abrir colores de Windows ↗"
-              Command="{x:Bind ViewModel.OpenWindowsColorsCommand}" />
-          </controls:SettingsCard>
+          <StackPanel Spacing="4">
+            <controls:SettingsCard
+              Header="Tema y colores"
+              Description="Usa automáticamente el tema y color de énfasis configurados en Windows">
+              <HyperlinkButton
+                Content="Abrir colores de Windows ↗"
+                Command="{x:Bind ViewModel.OpenWindowsColorsCommand}" />
+            </controls:SettingsCard>
 
-          <controls:SettingsCard
-            Header="Iniciar con Windows"
-            Description="Abrir minimizado en el área de notificación">
-            <ToggleSwitch
-              OnContent=""
-              OffContent=""
-              MinWidth="0"
-              IsOn="{x:Bind ViewModel.LaunchOnStartupMinimized, Mode=TwoWay}" />
-          </controls:SettingsCard>
+            <controls:SettingsCard
+              Header="Iniciar con Windows"
+              Description="Abrir minimizado en el área de notificación">
+              <ToggleSwitch
+                OnContent=""
+                OffContent=""
+                MinWidth="0"
+                IsOn="{x:Bind ViewModel.LaunchOnStartupMinimized, Mode=TwoWay}" />
+            </controls:SettingsCard>
 
-          <controls:SettingsCard
-            Header="Mostrar medidores de nivel"
-            Description="Muestra una barra sutil de actividad debajo de cada control de volumen">
-            <ToggleSwitch
-              OnContent=""
-              OffContent=""
-              MinWidth="0"
-              IsOn="{x:Bind ViewModel.ShowLevelMeters, Mode=TwoWay}" />
-          </controls:SettingsCard>
+            <controls:SettingsCard
+              Header="Mostrar medidores de nivel"
+              Description="Muestra una barra sutil de actividad debajo de cada control de volumen">
+              <ToggleSwitch
+                OnContent=""
+                OffContent=""
+                MinWidth="0"
+                IsOn="{x:Bind ViewModel.ShowLevelMeters, Mode=TwoWay}" />
+            </controls:SettingsCard>
 
-          <controls:SettingsCard
-            Header="Modo avanzado del mezclador"
-            Description="Muestra una vista de consola vertical con faders, medidores estéreo y buses">
-            <ToggleSwitch
-              OnContent=""
-              OffContent=""
-              MinWidth="0"
-              IsOn="{x:Bind ViewModel.IsAdvancedMixerMode, Mode=TwoWay}" />
-          </controls:SettingsCard>
+            <controls:SettingsCard
+              Header="Modo avanzado del mezclador"
+              Description="Muestra una vista de consola vertical con faders, medidores estéreo y buses">
+              <ToggleSwitch
+                OnContent=""
+                OffContent=""
+                MinWidth="0"
+                IsOn="{x:Bind ViewModel.IsAdvancedMixerMode, Mode=TwoWay}" />
+            </controls:SettingsCard>
+          </StackPanel>
         </StackPanel>
-      </StackPanel>
 
-    </StackPanel>
-  </ScrollViewer>
+        <!-- Section 3: Actualizaciones -->
+        <StackPanel Spacing="8">
+          <TextBlock Text="Actualizaciones" Style="{StaticResource BodyStrongTextBlockStyle}" />
+
+          <StackPanel Spacing="4">
+            <controls:SettingsCard
+              Header="{x:Bind ViewModel.UpdateHeader, Mode=OneWay}">
+              <controls:SettingsCard.HeaderIcon>
+                <FontIcon
+                  x:Name="UpdateStatusIcon"
+                  Glyph="{x:Bind ViewModel.UpdateIconGlyph, Mode=OneWay}"
+                  FontSize="18"
+                  Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+              </controls:SettingsCard.HeaderIcon>
+
+              <controls:SettingsCard.Description>
+                <StackPanel Spacing="6">
+                  <TextBlock
+                    Text="{x:Bind ViewModel.UpdateDescription, Mode=OneWay}"
+                    TextWrapping="Wrap"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                  <ProgressBar
+                    Minimum="0"
+                    Maximum="100"
+                    Value="{x:Bind ViewModel.UpdateDownloadProgress, Mode=OneWay}"
+                    MaxWidth="360"
+                    Height="3"
+                    HorizontalAlignment="Left"
+                    Visibility="{x:Bind ViewModel.IsUpdateProgressVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </StackPanel>
+              </controls:SettingsCard.Description>
+
+              <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <HyperlinkButton
+                  Content="Ver notas ↗"
+                  Command="{x:Bind ViewModel.OpenReleaseNotesCommand}"
+                  Visibility="{x:Bind ViewModel.HasReleaseNotes, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                <Button
+                  Content="{x:Bind ViewModel.CheckUpdatesButtonLabel, Mode=OneWay}"
+                  IsEnabled="{x:Bind ViewModel.IsCheckUpdatesButtonEnabled, Mode=OneWay}"
+                  Command="{x:Bind ViewModel.CheckForUpdatesCommand}"
+                  Visibility="{x:Bind ViewModel.IsCheckUpdatesButtonVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                <Button
+                  Content="Descargar e instalar"
+                  Style="{StaticResource AccentButtonStyle}"
+                  Command="{x:Bind ViewModel.DownloadUpdateCommand}"
+                  Visibility="{x:Bind ViewModel.IsDownloadUpdateButtonVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                <Button
+                  Content="Descargando…"
+                  IsEnabled="False"
+                  Visibility="{x:Bind ViewModel.IsDownloadingButtonVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                <Button
+                  Content="Reiniciar y actualizar"
+                  Style="{StaticResource AccentButtonStyle}"
+                  Command="{x:Bind ViewModel.RestartAndUpdateCommand}"
+                  Visibility="{x:Bind ViewModel.IsRestartUpdateButtonVisible, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+              </StackPanel>
+            </controls:SettingsCard>
+
+            <controls:SettingsCard
+              Header="Buscar actualizaciones automáticamente"
+              Description="Comprueba si hay nuevas versiones al iniciar la aplicación">
+              <ToggleSwitch
+                OnContent=""
+                OffContent=""
+                MinWidth="0"
+                IsOn="{x:Bind ViewModel.AutoCheckForUpdates, Mode=TwoWay}" />
+            </controls:SettingsCard>
+          </StackPanel>
+        </StackPanel>
+
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
 </Page>

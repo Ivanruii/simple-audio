@@ -84,6 +84,21 @@
   <data name="EngineAdvancedMixerTitle" xml:space="preserve"><value>Modo avanzado del mezclador</value></data>
   <data name="EngineAdvancedMixerDesc" xml:space="preserve"><value>Muestra una vista de consola vertical con faders, medidores estéreo y buses</value></data>
 
+  <data name="UpdatesHeading" xml:space="preserve"><value>Actualizaciones</value></data>
+  <data name="UpdatesAutoCheckTitle" xml:space="preserve"><value>Buscar actualizaciones automáticamente</value></data>
+  <data name="UpdatesAutoCheckDesc" xml:space="preserve"><value>Comprueba si hay nuevas versiones al iniciar la aplicación</value></data>
+  <data name="UpdatesUpToDate" xml:space="preserve"><value>Todo está actualizado</value></data>
+  <data name="UpdatesChecking" xml:space="preserve"><value>Buscando actualizaciones…</value></data>
+  <data name="UpdatesAvailable" xml:space="preserve"><value>Actualización disponible</value></data>
+  <data name="UpdatesReadyToInstall" xml:space="preserve"><value>Lista para instalar</value></data>
+  <data name="UpdatesActionCheck" xml:space="preserve"><value>Buscar actualizaciones</value></data>
+  <data name="UpdatesActionDownloadAndInstall" xml:space="preserve"><value>Descargar e instalar</value></data>
+  <data name="UpdatesActionDownloading" xml:space="preserve"><value>Descargando…</value></data>
+  <data name="UpdatesActionRestartAndUpdate" xml:space="preserve"><value>Reiniciar y actualizar</value></data>
+  <data name="UpdatesActionViewNotes" xml:space="preserve"><value>Ver notas ↗</value></data>
+  <data name="UpdatesSidebarActionUpdate" xml:space="preserve"><value>Actualizar</value></data>
+  <data name="UpdatesSidebarActionRestart" xml:space="preserve"><value>Reiniciar</value></data>
+
   <data name="TrayShowWindow" xml:space="preserve"><value>Abrir gestor de audio</value></data>
   <data name="TrayExit" xml:space="preserve"><value>Salir</value></data>
 </root>
