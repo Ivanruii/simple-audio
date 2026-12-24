@@ -4,6 +4,13 @@ All notable changes to SimpleAudio are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.8](https://github.com/Ivanruii/simple-audio/compare/v0.1.7...v0.1.8) (2026-12-24)
+
+
+### Features
+
+* **audio:** add +12 dB gain boost with soft limiter, APO adapter, and mixer UI ([#16](https://github.com/Ivanruii/simple-audio/issues/16)) ([16c15d2](https://github.com/Ivanruii/simple-audio/commit/16c15d2f4bc977793cf8bb3c49f4477226b778a9))
+
 ## [0.1.7](https://github.com/Ivanruii/simple-audio/compare/v0.1.6...v0.1.7) (2026-12-24)
 
 
