@@ -4,6 +4,10 @@ All notable changes to SimpleAudio are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-24 (patch)
+
+- Add Changesets-style automatic versioning, push/merge Git hooks, and chained Velopack releases
+
 ## [0.1.0] - 2026-12-24 (initial)
 
 - Initial Windows 11 native WinUI 3 audio manager with direct `A1`/`A2`/`B1` routing, real WASAPI/CoreAudio device and session control, Windows 11 per-app routing and process loopback mirroring, customizable profile icons, and Velopack packaging.
