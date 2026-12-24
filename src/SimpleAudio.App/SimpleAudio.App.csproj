@@ -5,7 +5,7 @@
     <TargetPlatformMinVersion>10.0.22621.0</TargetPlatformMinVersion>
     <RootNamespace>SimpleAudio.App</RootNamespace>
     <AssemblyName>SimpleAudio.App</AssemblyName>
-    <Version>0.1.3</Version>
+    <Version>0.1.4</Version>
     <ApplicationIcon>Assets\TraySpeaker.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Platforms>x64;ARM64</Platforms>
@@ -27,18 +27,18 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SimpleAudio.Core\SimpleAudio.Core.csproj" />
-    <ProjectReference Include="..\SimpleAudio.Audio.Windows\SimpleAudio.Audio.Windows.csproj" />
+    <ProjectReference Include="..\SimpleAudio.Core\SimpleAudio.Core.csproj"/>
+    <ProjectReference Include="..\SimpleAudio.Audio.Windows\SimpleAudio.Audio.Windows.csproj"/>
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="CommunityToolkit.Mvvm" />
-    <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" />
-    <PackageReference Include="H.NotifyIcon.WinUI" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
-    <PackageReference Include="Microsoft.Extensions.Logging" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
-    <PackageReference Include="Microsoft.WindowsAppSDK" />
-    <PackageReference Include="Velopack" />
+    <PackageReference Include="CommunityToolkit.Mvvm"/>
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls"/>
+    <PackageReference Include="H.NotifyIcon.WinUI"/>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection"/>
+    <PackageReference Include="Microsoft.Extensions.Logging"/>
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools"/>
+    <PackageReference Include="Microsoft.WindowsAppSDK"/>
+    <PackageReference Include="Velopack"/>
   </ItemGroup>
 </Project>
