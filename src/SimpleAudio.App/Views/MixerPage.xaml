@@ -31,6 +31,7 @@
             Grid.Column="0"
             Style="{StaticResource SubtleIconButtonStyle}"
             Command="{x:Bind ToggleMuteCommand}"
+            ToolTipService.ToolTip="{x:Bind MuteTooltip, Mode=OneWay}"
             AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}">
             <FontIcon
               Glyph="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource MuteGlyphConverter}}"
@@ -534,6 +535,7 @@
           <Button
             Style="{StaticResource ConsoleMuteIconButtonStyle}"
             Command="{x:Bind ToggleMuteCommand}"
+            ToolTipService.ToolTip="{x:Bind MuteTooltip, Mode=OneWay}"
             AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}">
             <FontIcon
               Glyph="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource MuteGlyphConverter}}"
@@ -544,7 +546,8 @@
             Content="Solo"
             Style="{StaticResource ConsoleSoloToggleButtonStyle}"
             IsChecked="{x:Bind IsSolo, Mode=OneWay}"
-            Command="{x:Bind ToggleSoloCommand}" />
+            Command="{x:Bind ToggleSoloCommand}"
+            ToolTipService.ToolTip="{x:Bind SoloTooltip, Mode=OneWay}" />
         </StackPanel>
       </Grid>
     </DataTemplate>
@@ -774,6 +777,7 @@
           <Button
             Style="{StaticResource ConsoleMuteIconButtonStyle}"
             Command="{x:Bind ToggleMuteCommand}"
+            ToolTipService.ToolTip="{x:Bind MuteTooltip, Mode=OneWay}"
             AutomationProperties.Name="{x:Bind Title, Mode=OneWay}">
             <FontIcon
               Glyph="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource MuteGlyphConverter}}"
@@ -784,7 +788,8 @@
             Content="Solo"
             Style="{StaticResource ConsoleSoloToggleButtonStyle}"
             IsChecked="{x:Bind IsSolo, Mode=OneWay}"
-            Command="{x:Bind ToggleSoloCommand}" />
+            Command="{x:Bind ToggleSoloCommand}"
+            ToolTipService.ToolTip="{x:Bind SoloTooltip, Mode=OneWay}" />
         </StackPanel>
       </Grid>
     </DataTemplate>
@@ -949,6 +954,7 @@
                         Grid.Column="0"
                         Style="{StaticResource SubtleIconButtonStyle}"
                         Command="{x:Bind ToggleMuteCommand}"
+                        ToolTipService.ToolTip="{x:Bind MuteTooltip, Mode=OneWay}"
                         AutomationProperties.Name="{x:Bind Title, Mode=OneWay}">
                         <FontIcon
                           Glyph="{x:Bind IsEffectivelyMuted, Mode=OneWay, Converter={StaticResource MuteGlyphConverter}}"
@@ -998,7 +1004,8 @@
                             Content="Solo"
                             Style="{StaticResource SoloToggleButtonStyle}"
                             IsChecked="{x:Bind IsSolo, Mode=OneWay}"
-                            Command="{x:Bind ToggleSoloCommand}" />
+                            Command="{x:Bind ToggleSoloCommand}"
+                            ToolTipService.ToolTip="{x:Bind SoloTooltip, Mode=OneWay}" />
 
                           <Button
                             Content="{x:Bind BoostBadgeText, Mode=OneWay}"
