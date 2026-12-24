@@ -43,6 +43,7 @@ public sealed record AudioEngineSettings
     public bool LaunchOnStartupMinimized { get; init; } = true;
     public bool ShowLevelMeters { get; init; } = true;
     public bool IsAdvancedMixerMode { get; init; }
+    public bool AutoCheckForUpdates { get; init; } = true;
 
     public double NominalLatencyMilliseconds =>
         SampleRateHz > MinimumSampleRateExclusive

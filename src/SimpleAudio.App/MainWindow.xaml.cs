@@ -115,6 +115,12 @@ public sealed partial class MainWindow : Window
         TrayIcon.Dispose();
     }
 
+    public static Visibility BoolToVisibility(bool isVisible) =>
+        isVisible ? Visibility.Visible : Visibility.Collapsed;
+
+    public static Visibility InverseBoolToVisibility(bool isHidden) =>
+        isHidden ? Visibility.Collapsed : Visibility.Visible;
+
     private void ToggleTrayFlyout()
     {
         _trayFlyoutController.ToggleFlyout();

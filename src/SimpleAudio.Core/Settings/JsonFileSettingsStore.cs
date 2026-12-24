@@ -12,6 +12,7 @@ public sealed class JsonFileSettingsStore : ISettingsStore, IDisposable
     private const int CurrentSchemaVersion = 1;
     private const int InitialConcurrencyCount = 1;
     private const int MaxConcurrencyCount = 1;
+    private const bool DefaultAutoCheckForUpdates = true;
     private const string TempFileExtension = ".tmp";
     private const string EmptySettingsMessage = "Settings document is empty.";
 
@@ -103,6 +104,7 @@ public sealed class JsonFileSettingsStore : ISettingsStore, IDisposable
                 LaunchOnStartupMinimized = dto.LaunchOnStartupMinimized,
                 ShowLevelMeters = dto.ShowLevelMeters,
                 IsAdvancedMixerMode = dto.IsAdvancedMixerMode,
+                AutoCheckForUpdates = dto.AutoCheckForUpdates ?? DefaultAutoCheckForUpdates,
             };
 
             OperationResult validation = settings.Validate();
@@ -155,7 +157,8 @@ public sealed class JsonFileSettingsStore : ISettingsStore, IDisposable
             settings.AutoReconnectUsb,
             settings.LaunchOnStartupMinimized,
             settings.ShowLevelMeters,
-            settings.IsAdvancedMixerMode);
+            settings.IsAdvancedMixerMode,
+            settings.AutoCheckForUpdates);
 
         string tempPath = $"{_filePath}.{Guid.NewGuid():N}{TempFileExtension}";
 

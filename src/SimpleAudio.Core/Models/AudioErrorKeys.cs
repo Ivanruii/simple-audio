@@ -24,4 +24,8 @@ public static class AudioErrorKeys
     public const string StartupRegistryUnavailable = "Error.StartupRegistryUnavailable";
     public const string ProcessPathUnavailable = "Error.ProcessPathUnavailable";
     public const string StartupRegistryFailed = "Error.StartupRegistryFailed";
+    public const string UpdateNotInstalled = "Error.UpdateNotInstalled";
+    public const string UpdateNotReady = "Error.UpdateNotReady";
+    public const string UpdateCheckFailed = "Error.UpdateCheckFailed";
+    public const string UpdateDownloadFailed = "Error.UpdateDownloadFailed";
 }

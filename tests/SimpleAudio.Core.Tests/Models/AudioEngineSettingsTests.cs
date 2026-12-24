@@ -19,7 +19,22 @@ public sealed class AudioEngineSettingsTests
         Assert.Equal(48_000, settings.SampleRateHz);
         Assert.Equal(256, settings.BufferSizeSamples);
         Assert.False(settings.IsAdvancedMixerMode);
+        Assert.True(settings.AutoCheckForUpdates);
         Assert.InRange(settings.NominalLatencyMilliseconds, 5.33, 5.34);
+    }
+
+    [Fact]
+    public void AutoCheckForUpdates_WhenDisabled_RemainsValid()
+    {
+        // Arrange
+        AudioEngineSettings settings = new() { AutoCheckForUpdates = false };
+
+        // Act
+        OperationResult validation = settings.Validate();
+
+        // Assert
+        Assert.True(validation.IsSuccess);
+        Assert.False(settings.AutoCheckForUpdates);
     }
 
     [Fact]

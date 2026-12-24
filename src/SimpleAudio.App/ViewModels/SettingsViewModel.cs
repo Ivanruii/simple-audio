@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SimpleAudio.App.Services;
@@ -37,10 +38,39 @@ public sealed partial class SettingsViewModel : ObservableObject
     private const string RunningStatusPrefix = "Funcionando correctamente · ";
     private const string RunningStatusSuffix = " cortes detectados";
 
+    private const string EmptyText = "";
+    private const string CompletedGlyph = "\uE930";
+    private const string DownloadGlyph = "\uE896";
+    private const string RefreshGlyph = "\uE72C";
+    private const string SyncGlyph = "\uE895";
+    private const string InfoGlyph = "\uE946";
+    private const string TimeFormatHoursMinutes = "HH:mm";
+    private const string UpToDateHeader = "Todo está actualizado";
+    private const string CheckingHeader = "Buscando actualizaciones…";
+    private const string AvailableHeaderPrefix = "Actualización disponible · v";
+    private const string DownloadingHeaderPrefix = "Descargando versión ";
+    private const string ReadyHeaderPrefix = "Actualización lista para instalar · v";
+    private const string UnavailableHeader = "Actualizaciones no disponibles";
+    private const string ErrorHeader = "No se pudo actualizar";
+    private const string InstalledVersionPrefix = "Versión instalada: ";
+    private const string LastCheckedSeparator = " · Última comprobación: hoy, ";
+    private const string CheckingDescription = "Comprobando nuevas versiones en GitHub Releases";
+    private const string DefaultReleaseSummary = "Mejoras de estabilidad en el motor de audio y correcciones";
+    private const string SummarySeparator = " · ";
+    private const string DownloadingDescriptionSuffix = " % completado · Puedes seguir usando la aplicación";
+    private const string ReadyDescription = "Reinicia la aplicación para completar la actualización";
+    private const string UnavailableDescriptionSuffix = " · Ejecución sin instalador de Velopack";
+    private const string DefaultErrorDescription = "Comprueba tu conexión e inténtalo de nuevo";
+    private const string CheckUpdatesButtonText = "Buscar actualizaciones";
+    private const string CheckingButtonText = "Buscando…";
+    private const string EllipsisSuffix = "…";
+    private const double ZeroProgress = 0.0;
+
     private readonly IAudioEngineService _engineService;
     private readonly AppSettingsCoordinator _settingsCoordinator;
     private readonly IStartupRegistrationService _startupRegistration;
     private readonly ISystemLauncher _systemLauncher;
+    private readonly IAppUpdateService _updateService;
     private readonly IUiDispatcher _uiDispatcher;
     private bool _isSyncing;
 
@@ -91,31 +121,83 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsRestarting { get; set; }
 
+    [ObservableProperty]
+    public partial bool AutoCheckForUpdates { get; set; }
+
+    [ObservableProperty]
+    public partial string UpdateHeader { get; set; }
+
+    [ObservableProperty]
+    public partial string UpdateDescription { get; set; }
+
+    [ObservableProperty]
+    public partial string UpdateIconGlyph { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsUpdateIconAccent { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsUpdateProgressVisible { get; set; }
+
+    [ObservableProperty]
+    public partial double UpdateDownloadProgress { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasReleaseNotes { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsCheckUpdatesButtonVisible { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsCheckUpdatesButtonEnabled { get; set; }
+
+    [ObservableProperty]
+    public partial string CheckUpdatesButtonLabel { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsDownloadUpdateButtonVisible { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsDownloadingButtonVisible { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsRestartUpdateButtonVisible { get; set; }
+
     public SettingsViewModel(
         IAudioEngineService engineService,
         AppSettingsCoordinator settingsCoordinator,
         IStartupRegistrationService startupRegistration,
         ISystemLauncher systemLauncher,
+        IAppUpdateService updateService,
         IUiDispatcher uiDispatcher)
     {
         ArgumentNullException.ThrowIfNull(engineService);
         ArgumentNullException.ThrowIfNull(settingsCoordinator);
         ArgumentNullException.ThrowIfNull(startupRegistration);
         ArgumentNullException.ThrowIfNull(systemLauncher);
+        ArgumentNullException.ThrowIfNull(updateService);
         ArgumentNullException.ThrowIfNull(uiDispatcher);
 
         _engineService = engineService;
         _settingsCoordinator = settingsCoordinator;
         _startupRegistration = startupRegistration;
         _systemLauncher = systemLauncher;
+        _updateService = updateService;
         _uiDispatcher = uiDispatcher;
 
         EngineStatusDescription = DefaultStatusDescription;
+        UpdateHeader = UpToDateHeader;
+        UpdateDescription = EmptyText;
+        UpdateIconGlyph = CompletedGlyph;
+        CheckUpdatesButtonLabel = CheckUpdatesButtonText;
+        UpdateDownloadProgress = ZeroProgress;
 
         _engineService.SettingsChanged += (_, settings) => _uiDispatcher.TryEnqueue(() => SyncFromSettings(settings));
         _engineService.TelemetryChanged += (_, telemetry) => _uiDispatcher.TryEnqueue(() => UpdateTelemetry(telemetry));
+        _updateService.StateChanged += (_, state) => _uiDispatcher.TryEnqueue(() => ApplyUpdateState(state));
         SyncFromSettings(_engineService.CurrentSettings);
         UpdateTelemetry(_engineService.GetTelemetry());
+        ApplyUpdateState(_updateService.CurrentState);
     }
 
     partial void OnSelectedSampleRateIndexChanged(int value) => PushSettings();
@@ -135,6 +217,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnShowLevelMetersChanged(bool value) => PushSettings();
     partial void OnIsAdvancedMixerModeChanged(bool value) => PushSettings();
+    partial void OnAutoCheckForUpdatesChanged(bool value) => PushSettings();
 
     [RelayCommand]
     private async Task RestartEngineAsync(CancellationToken cancellationToken)
@@ -154,6 +237,34 @@ public sealed partial class SettingsViewModel : ObservableObject
     private async Task OpenWindowsColorsAsync()
     {
         _ = await _systemLauncher.OpenWindowsColorsSettingsAsync();
+    }
+
+    [RelayCommand]
+    private async Task CheckForUpdatesAsync(CancellationToken cancellationToken)
+    {
+        _ = await _updateService.CheckForUpdatesAsync(cancellationToken);
+    }
+
+    [RelayCommand]
+    private async Task DownloadUpdateAsync(CancellationToken cancellationToken)
+    {
+        _ = await _updateService.DownloadUpdateAsync(cancellationToken);
+    }
+
+    [RelayCommand]
+    private void RestartAndUpdate()
+    {
+        _ = _updateService.ApplyUpdateAndRestart();
+    }
+
+    [RelayCommand]
+    private async Task OpenReleaseNotesAsync()
+    {
+        string? url = _updateService.CurrentState.ReleaseNotesUrl;
+        if (Uri.TryCreate(url, UriKind.Absolute, out Uri? releaseUri))
+        {
+            _ = await _systemLauncher.OpenExternalUriAsync(releaseUri);
+        }
     }
 
     private void SyncFromSettings(AudioEngineSettings settings)
@@ -182,6 +293,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             LaunchOnStartupMinimized = _startupRegistration.IsRegistered();
             ShowLevelMeters = settings.ShowLevelMeters;
             IsAdvancedMixerMode = settings.IsAdvancedMixerMode;
+            AutoCheckForUpdates = settings.AutoCheckForUpdates;
         }
         finally
         {
@@ -219,6 +331,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             LaunchOnStartupMinimized = LaunchOnStartupMinimized,
             ShowLevelMeters = ShowLevelMeters,
             IsAdvancedMixerMode = IsAdvancedMixerMode,
+            AutoCheckForUpdates = AutoCheckForUpdates,
         };
 
         _ = _settingsCoordinator.UpdateSettingsAsync(next);
@@ -233,5 +346,91 @@ public sealed partial class SettingsViewModel : ObservableObject
             EngineHealthState.Stopped => StoppedStatusDescription,
             _ => $"{RunningStatusPrefix}{telemetry.DropoutCount}{RunningStatusSuffix}",
         };
+    }
+
+    private void ApplyUpdateState(AppUpdateState state)
+    {
+        string targetVersion = state.AvailableVersion ?? AppUpdateState.UnknownVersionLabel;
+        string summary = string.IsNullOrWhiteSpace(state.ReleaseSummary)
+            ? DefaultReleaseSummary
+            : state.ReleaseSummary;
+
+        IsUpdateProgressVisible = false;
+        UpdateDownloadProgress = ZeroProgress;
+        HasReleaseNotes = false;
+        IsCheckUpdatesButtonVisible = false;
+        IsCheckUpdatesButtonEnabled = false;
+        CheckUpdatesButtonLabel = CheckUpdatesButtonText;
+        IsDownloadUpdateButtonVisible = false;
+        IsDownloadingButtonVisible = false;
+        IsRestartUpdateButtonVisible = false;
+        IsUpdateIconAccent = false;
+
+        switch (state.Status)
+        {
+            case AppUpdateStatus.Checking:
+                UpdateIconGlyph = SyncGlyph;
+                UpdateHeader = CheckingHeader;
+                UpdateDescription = $"{InstalledVersionPrefix}{state.CurrentVersion}{SummarySeparator}{CheckingDescription}";
+                IsCheckUpdatesButtonVisible = true;
+                IsCheckUpdatesButtonEnabled = false;
+                CheckUpdatesButtonLabel = CheckingButtonText;
+                break;
+
+            case AppUpdateStatus.Available:
+                UpdateIconGlyph = DownloadGlyph;
+                IsUpdateIconAccent = true;
+                UpdateHeader = $"{AvailableHeaderPrefix}{targetVersion}";
+                UpdateDescription = $"{InstalledVersionPrefix}{state.CurrentVersion}{SummarySeparator}{summary}";
+                HasReleaseNotes = !string.IsNullOrWhiteSpace(state.ReleaseNotesUrl);
+                IsDownloadUpdateButtonVisible = true;
+                break;
+
+            case AppUpdateStatus.Downloading:
+                UpdateIconGlyph = DownloadGlyph;
+                IsUpdateIconAccent = true;
+                UpdateHeader = $"{DownloadingHeaderPrefix}{targetVersion}{EllipsisSuffix}";
+                UpdateDescription = $"{state.DownloadProgressPercent}{DownloadingDescriptionSuffix}";
+                IsUpdateProgressVisible = true;
+                UpdateDownloadProgress = state.DownloadProgressPercent;
+                IsDownloadingButtonVisible = true;
+                break;
+
+            case AppUpdateStatus.ReadyToRestart:
+                UpdateIconGlyph = RefreshGlyph;
+                IsUpdateIconAccent = true;
+                UpdateHeader = $"{ReadyHeaderPrefix}{targetVersion}";
+                UpdateDescription = ReadyDescription;
+                IsRestartUpdateButtonVisible = true;
+                break;
+
+            case AppUpdateStatus.Unavailable:
+                UpdateIconGlyph = InfoGlyph;
+                UpdateHeader = UnavailableHeader;
+                UpdateDescription = $"{InstalledVersionPrefix}{state.CurrentVersion}{UnavailableDescriptionSuffix}";
+                IsCheckUpdatesButtonVisible = true;
+                IsCheckUpdatesButtonEnabled = true;
+                break;
+
+            case AppUpdateStatus.Error:
+                UpdateIconGlyph = InfoGlyph;
+                UpdateHeader = ErrorHeader;
+                UpdateDescription = string.IsNullOrWhiteSpace(state.ErrorMessage)
+                    ? DefaultErrorDescription
+                    : state.ErrorMessage;
+                IsCheckUpdatesButtonVisible = true;
+                IsCheckUpdatesButtonEnabled = true;
+                break;
+
+            default:
+                UpdateIconGlyph = CompletedGlyph;
+                UpdateHeader = UpToDateHeader;
+                UpdateDescription = state.LastCheckedAt is { } checkedAt
+                    ? $"{InstalledVersionPrefix}{state.CurrentVersion}{LastCheckedSeparator}{checkedAt.ToString(TimeFormatHoursMinutes, CultureInfo.InvariantCulture)}"
+                    : $"{InstalledVersionPrefix}{state.CurrentVersion}";
+                IsCheckUpdatesButtonVisible = true;
+                IsCheckUpdatesButtonEnabled = true;
+                break;
+        }
     }
 }

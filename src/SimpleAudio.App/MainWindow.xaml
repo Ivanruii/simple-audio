@@ -4,6 +4,7 @@
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:appcontrols="using:SimpleAudio.App.Controls"
+  xmlns:local="using:SimpleAudio.App"
   xmlns:tb="using:H.NotifyIcon">
   <Window.SystemBackdrop>
     <MicaBackdrop />
@@ -84,6 +85,97 @@
           </NavigationViewItem.Icon>
         </NavigationViewItem>
       </NavigationView.MenuItems>
+      <NavigationView.PaneFooter>
+        <Button
+          Margin="8,0,8,4"
+          Padding="12,10"
+          HorizontalAlignment="Stretch"
+          HorizontalContentAlignment="Stretch"
+          VerticalContentAlignment="Center"
+          Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+          BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+          BorderThickness="1"
+          CornerRadius="8"
+          Command="{x:Bind ViewModel.HandleUpdateAlertCommand}"
+          Visibility="{x:Bind local:MainWindow.BoolToVisibility(ViewModel.IsUpdateAlertVisible), Mode=OneWay}"
+          AutomationProperties.Name="Actualización disponible">
+          <StackPanel Spacing="6">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+
+              <FontIcon
+                Grid.Column="0"
+                Glyph="{x:Bind ViewModel.UpdateAlertIconGlyph, Mode=OneWay}"
+                FontSize="14"
+                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                VerticalAlignment="Center" />
+
+              <TextBlock
+                Grid.Column="1"
+                Text="{x:Bind ViewModel.UpdateAlertTitle, Mode=OneWay}"
+                FontSize="12"
+                FontWeight="SemiBold"
+                Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                TextTrimming="CharacterEllipsis"
+                VerticalAlignment="Center" />
+
+              <TextBlock
+                Grid.Column="2"
+                Text="{x:Bind ViewModel.UpdateDownloadPercentText, Mode=OneWay}"
+                FontSize="12"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                VerticalAlignment="Center"
+                Visibility="{x:Bind local:MainWindow.BoolToVisibility(ViewModel.IsUpdateDownloading), Mode=OneWay}" />
+            </Grid>
+
+            <Grid
+              Visibility="{x:Bind local:MainWindow.InverseBoolToVisibility(ViewModel.IsUpdateDownloading), Mode=OneWay}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+
+              <TextBlock
+                Grid.Column="0"
+                Text="{x:Bind ViewModel.UpdateAlertVersionText, Mode=OneWay}"
+                FontSize="12"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                VerticalAlignment="Center" />
+
+              <StackPanel
+                Grid.Column="1"
+                Orientation="Horizontal"
+                Spacing="2"
+                VerticalAlignment="Center">
+                <TextBlock
+                  Text="{x:Bind ViewModel.UpdateAlertActionText, Mode=OneWay}"
+                  FontSize="12"
+                  FontWeight="Medium"
+                  Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                  VerticalAlignment="Center" />
+                <FontIcon
+                  Glyph="&#xE76C;"
+                  FontSize="10"
+                  Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                  VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+
+            <ProgressBar
+              Minimum="0"
+              Maximum="100"
+              Value="{x:Bind ViewModel.UpdateDownloadProgress, Mode=OneWay}"
+              Height="3"
+              HorizontalAlignment="Stretch"
+              Visibility="{x:Bind local:MainWindow.BoolToVisibility(ViewModel.IsUpdateDownloading), Mode=OneWay}" />
+          </StackPanel>
+        </Button>
+      </NavigationView.PaneFooter>
+
       <NavigationView.FooterMenuItems>
         <NavigationViewItem Content="Ajustes" Tag="Settings">
           <NavigationViewItem.Icon>

@@ -77,6 +77,11 @@ public sealed partial class App : Application
         Exit();
     }
 
+    internal void PrepareForUpdateRestart()
+    {
+        _mainWindow?.PrepareForExit();
+    }
+
     private async Task InitializeAudioEngineAsync()
     {
         try
@@ -89,11 +94,30 @@ public sealed partial class App : Application
 
             IAudioEngineService engineService = _serviceProvider.GetRequiredService<IAudioEngineService>();
             await engineService.StartAsync();
+
+            if (engineService.CurrentSettings.AutoCheckForUpdates)
+            {
+                _ = CheckForUpdatesOnStartupAsync();
+            }
         }
         catch (Exception ex) when (ex is InvalidOperationException or IOException or UnauthorizedAccessException)
         {
             ILogger<App> logger = _serviceProvider.GetRequiredService<ILogger<App>>();
             LogStartupFailure(logger, ex.Message);
+        }
+    }
+
+    private async Task CheckForUpdatesOnStartupAsync()
+    {
+        try
+        {
+            IAppUpdateService updateService = _serviceProvider.GetRequiredService<IAppUpdateService>();
+            _ = await updateService.CheckForUpdatesAsync();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or IOException or HttpRequestException or TaskCanceledException)
+        {
+            ILogger<App> logger = _serviceProvider.GetRequiredService<ILogger<App>>();
+            LogStartupUpdateCheckFailure(logger, ex.Message);
         }
     }
 
@@ -168,4 +192,7 @@ public sealed partial class App : Application
 
     [LoggerMessage(EventId = 2001, Level = LogLevel.Error, Message = "Audio engine startup failed: {ErrorMessage}")]
     private static partial void LogStartupFailure(ILogger logger, string errorMessage);
+
+    [LoggerMessage(EventId = 2002, Level = LogLevel.Warning, Message = "Startup update check failed: {ErrorMessage}")]
+    private static partial void LogStartupUpdateCheckFailure(ILogger logger, string errorMessage);
 }
