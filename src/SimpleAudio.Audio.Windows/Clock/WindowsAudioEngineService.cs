@@ -230,6 +230,7 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
             DropoutCount = totalDropouts,
             ClockDriftPercent = ZeroClockDriftPercent,
             IsEqualizerApoAvailable = _equalizerApo.IsAvailable,
+            IsEqualizerApoWritable = _equalizerApo.IsWritable,
         };
     }
 
@@ -618,7 +619,7 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
         GainBoostBackendMode boostMode = CurrentSettings.GainBoostMode;
         bool allowApo = boostMode != GainBoostBackendMode.DspOnly;
         bool allowDsp = boostMode != GainBoostBackendMode.EqualizerApoOnly;
-        bool apoApplied = _equalizerApo.ApplyBoostRules(snapshot, allowApo);
+        EqualizerApoApplyResult apoResult = _equalizerApo.ApplyBoostRules(snapshot, allowApo);
 
         // 1. Apply output endpoint master volume & effective mute (honoring Solo and Global Mute)
         foreach (OutputBus output in snapshot.Outputs)
@@ -629,12 +630,13 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
             }
 
             bool effectivelyMuted = snapshot.IsOutputEffectivelyMuted(output.Id);
+            bool apoAppliedForOutput = apoResult.IsOutputApplied(output.Id);
             WriteEndpointVolumeSafe(
                 output.HardwareDeviceId,
                 output.Volume,
                 output.GainBoost,
                 effectivelyMuted,
-                allowDsp && !apoApplied);
+                allowDsp && !apoAppliedForOutput);
         }
 
         // 2. Apply physical input volume/mute & real per-application output routing + session volume/mute
@@ -645,12 +647,13 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
             if (source.Kind == AudioSourceKind.PhysicalInput && !string.IsNullOrWhiteSpace(source.HardwareDeviceId))
             {
                 bool effectivelyMuted = snapshot.IsSourceEffectivelyMuted(source.Id);
+                bool apoAppliedForSource = apoResult.IsSourceApplied(source.Id);
                 WriteEndpointVolumeSafe(
                     source.HardwareDeviceId,
                     source.Volume,
                     source.GainBoost,
                     effectivelyMuted,
-                    allowDsp && !apoApplied);
+                    allowDsp && !apoAppliedForSource);
                 continue;
             }
 
@@ -679,15 +682,20 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
         }
 
         // 3. Synchronize direct-monitoring bridges & Windows 11 per-process loopback multi-output mirrors
-        SyncStreamBridges(snapshot, allowDsp, apoApplied);
+        SyncStreamBridges(snapshot, allowDsp, apoResult);
     }
 
-    private void SyncStreamBridges(RoutingSnapshot snapshot, bool allowDsp = true, bool apoApplied = false)
+    private void SyncStreamBridges(
+        RoutingSnapshot snapshot,
+        bool allowDsp = true,
+        EqualizerApoApplyResult? apoResult = null)
     {
         if (_disposed)
         {
             return;
         }
+
+        apoResult ??= EqualizerApoApplyResult.None;
 
         HashSet<string> desiredKeys = [];
         int bufferSamples = CurrentSettings.BufferSizeSamples;
@@ -731,10 +739,12 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
                 }
                 else
                 {
-                    float sourceGain = allowDsp && !apoApplied
+                    bool apoAppliedForSource = apoResult.IsSourceApplied(source.Id);
+                    bool apoAppliedForTarget = apoResult.IsOutputApplied(target.Id);
+                    float sourceGain = allowDsp && !apoAppliedForSource
                         ? ChannelGainMath.ComputeEffectiveLinearGain(source.Volume, source.GainBoost)
                         : source.Volume.LinearGain;
-                    float targetGain = allowDsp && !apoApplied
+                    float targetGain = allowDsp && !apoAppliedForTarget
                         ? ChannelGainMath.ComputeEffectiveLinearGain(target.Volume, target.GainBoost)
                         : target.Volume.LinearGain;
                     gain = sourceGain * targetGain;
@@ -787,8 +797,12 @@ public sealed class WindowsAudioEngineService : IAudioEngineService, IDisposable
                 }
                 else
                 {
-                    float sourceBoost = allowDsp && !apoApplied ? source.GainBoost.LinearMultiplier : GainBoost.UnityLinearGain;
-                    float targetGain = allowDsp && !apoApplied
+                    bool apoAppliedForSource = apoResult.IsSourceApplied(source.Id);
+                    bool apoAppliedForTarget = apoResult.IsOutputApplied(secondaryTarget.Id);
+                    float sourceBoost = allowDsp && !apoAppliedForSource
+                        ? source.GainBoost.LinearMultiplier
+                        : GainBoost.UnityLinearGain;
+                    float targetGain = allowDsp && !apoAppliedForTarget
                         ? ChannelGainMath.ComputeEffectiveLinearGain(secondaryTarget.Volume, secondaryTarget.GainBoost)
                         : secondaryTarget.Volume.LinearGain;
                     gain = sourceBoost * targetGain;

@@ -41,6 +41,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private const string DefaultGainBoostDescription = "Motor híbrido (DSP con limitador suave + Equalizer APO) · Hasta +12 dB";
     private const string ApoDetectedGainBoostDescription = "Equalizer APO detectado · Amplificación directa + DSP con limitador suave hasta +12 dB";
+    private const string ApoReadOnlyGainBoostDescription = "Equalizer APO detectado sin permisos de escritura · Ejecuta como administrador o habilita escritura en EqualizerAPO\\config";
     private const string ApoMissingGainBoostDescription = "Equalizer APO no detectado · Usará DSP con limitador suave en puentes y canales compatibles";
 
     private const string DefaultStatusDescription = "Funcionando correctamente · 0 cortes detectados";
@@ -388,7 +389,9 @@ public sealed partial class SettingsViewModel : ObservableObject
             _ => $"{RunningStatusPrefix}{telemetry.DropoutCount}{RunningStatusSuffix}",
         };
         GainBoostDescription = telemetry.IsEqualizerApoAvailable
-            ? ApoDetectedGainBoostDescription
+            ? (telemetry.IsEqualizerApoWritable
+                ? ApoDetectedGainBoostDescription
+                : ApoReadOnlyGainBoostDescription)
             : ApoMissingGainBoostDescription;
     }
 

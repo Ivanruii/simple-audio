@@ -86,4 +86,5 @@ public sealed record AudioEngineTelemetry
     public long DropoutCount { get; init; }
     public double ClockDriftPercent { get; init; }
     public bool IsEqualizerApoAvailable { get; init; }
+    public bool IsEqualizerApoWritable { get; init; }
 }

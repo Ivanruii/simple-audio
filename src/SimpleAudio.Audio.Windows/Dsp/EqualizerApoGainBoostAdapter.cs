@@ -9,6 +9,35 @@ using SimpleAudio.Core.Routing;
 namespace SimpleAudio.Audio.Windows.Dsp;
 
 /// <summary>
+/// Per-target result of applying Equalizer APO +dB boost rules.
+/// </summary>
+public sealed class EqualizerApoApplyResult
+{
+    public static EqualizerApoApplyResult None { get; } = new(false, [], []);
+
+    private readonly HashSet<OutputBusId> _appliedOutputIds;
+    private readonly HashSet<SourceId> _appliedSourceIds;
+
+    public EqualizerApoApplyResult(
+        bool writeSucceeded,
+        HashSet<OutputBusId> appliedOutputIds,
+        HashSet<SourceId> appliedSourceIds)
+    {
+        WriteSucceeded = writeSucceeded;
+        _appliedOutputIds = appliedOutputIds;
+        _appliedSourceIds = appliedSourceIds;
+    }
+
+    public bool WriteSucceeded { get; }
+
+    public bool IsOutputApplied(OutputBusId outputId) =>
+        WriteSucceeded && _appliedOutputIds.Contains(outputId);
+
+    public bool IsSourceApplied(SourceId sourceId) =>
+        WriteSucceeded && _appliedSourceIds.Contains(sourceId);
+}
+
+/// <summary>
 /// Optional Equalizer APO integration adapter that writes managed per-device and per-process +dB preamp rules
 /// atomically without modifying unrelated user EQ configuration.
 /// </summary>
@@ -21,6 +50,7 @@ public sealed class EqualizerApoGainBoostAdapter : IDisposable
     private const string ManagedRulesFileName = "simple-audio-boost.txt";
     private const string IncludeDirectiveLine = "Include: simple-audio-boost.txt";
     private const string TempFileExtension = ".tmp";
+    private const string WriteProbePrefix = ".simple-audio-probe.";
     private const string ExecutableExtension = ".exe";
     private const string ManagedHeaderComment = "# Managed automatically by SimpleAudio. Changes are overwritten on mixer updates.";
     private const string DeviceDirectivePrefix = "Device: ";
@@ -37,6 +67,9 @@ public sealed class EqualizerApoGainBoostAdapter : IDisposable
     private readonly Lock _fileGate = new();
     private readonly string? _configDirectory;
     private string _lastWrittenContent = string.Empty;
+    private HashSet<OutputBusId> _lastAppliedOutputs = [];
+    private HashSet<SourceId> _lastAppliedSources = [];
+    private bool _isWritable;
     private bool _disposed;
 
     public EqualizerApoGainBoostAdapter(ILogger<EqualizerApoGainBoostAdapter> logger)
@@ -48,36 +81,46 @@ public sealed class EqualizerApoGainBoostAdapter : IDisposable
         if (!string.IsNullOrWhiteSpace(_configDirectory))
         {
             AudioLog.EqualizerApoDetected(_logger, _configDirectory);
+            _isWritable = ProbeDirectoryWritable(_configDirectory);
         }
     }
 
     public bool IsAvailable => !string.IsNullOrWhiteSpace(_configDirectory) && Directory.Exists(_configDirectory);
 
+    public bool IsWritable => IsAvailable && _isWritable;
+
     /// <summary>
     /// Writes active +dB boost rules into Equalizer APO when available and enabled.
-    /// Returns true when Equalizer APO accepted the current rules snapshot (including an active empty rule file when clearing).
+    /// Returns per-target rule status so DSP fallback remains active for targets not covered by Equalizer APO.
     /// </summary>
-    public bool ApplyBoostRules(RoutingSnapshot snapshot, bool isEnabled)
+    public EqualizerApoApplyResult ApplyBoostRules(RoutingSnapshot snapshot, bool isEnabled)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
 
         if (!isEnabled)
         {
             ClearRules();
-            return false;
+            return EqualizerApoApplyResult.None;
         }
 
         lock (_fileGate)
         {
             if (_disposed || !IsAvailable || string.IsNullOrWhiteSpace(_configDirectory))
             {
-                return false;
+                return EqualizerApoApplyResult.None;
             }
 
-            string rulesContent = BuildRulesContent(snapshot, out int activeRuleCount);
+            string rulesContent = BuildRulesContent(
+                snapshot,
+                out int activeRuleCount,
+                out HashSet<OutputBusId> appliedOutputs,
+                out HashSet<SourceId> appliedSources);
+
             if (string.Equals(rulesContent, _lastWrittenContent, StringComparison.Ordinal))
             {
-                return activeRuleCount > EmptyCount;
+                return _isWritable && activeRuleCount > EmptyCount
+                    ? new EqualizerApoApplyResult(true, _lastAppliedOutputs, _lastAppliedSources)
+                    : EqualizerApoApplyResult.None;
             }
 
             try
@@ -90,14 +133,25 @@ public sealed class EqualizerApoGainBoostAdapter : IDisposable
                     EnsureIncludeDirective(_configDirectory);
                 }
 
+                _isWritable = true;
                 _lastWrittenContent = rulesContent;
+                _lastAppliedOutputs = appliedOutputs;
+                _lastAppliedSources = appliedSources;
                 AudioLog.EqualizerApoRulesUpdated(_logger, activeRuleCount);
-                return activeRuleCount > EmptyCount;
+
+                return activeRuleCount > EmptyCount
+                    ? new EqualizerApoApplyResult(true, appliedOutputs, appliedSources)
+                    : EqualizerApoApplyResult.None;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
             {
+                if (ex is UnauthorizedAccessException or SecurityException)
+                {
+                    _isWritable = false;
+                }
+
                 AudioLog.EqualizerApoWriteWarning(_logger, ex.Message);
-                return false;
+                return EqualizerApoApplyResult.None;
             }
         }
     }
@@ -122,10 +176,18 @@ public sealed class EqualizerApoGainBoostAdapter : IDisposable
                 string emptyRules = $"{ManagedHeaderComment}{Environment.NewLine}";
                 WriteFileAtomic(managedPath, emptyRules);
                 _lastWrittenContent = string.Empty;
+                _lastAppliedOutputs = [];
+                _lastAppliedSources = [];
+                _isWritable = true;
                 AudioLog.EqualizerApoRulesUpdated(_logger, EmptyCount);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
             {
+                if (ex is UnauthorizedAccessException or SecurityException)
+                {
+                    _isWritable = false;
+                }
+
                 AudioLog.EqualizerApoWriteWarning(_logger, ex.Message);
             }
         }
@@ -172,11 +234,45 @@ public sealed class EqualizerApoGainBoostAdapter : IDisposable
         return null;
     }
 
-    private static string BuildRulesContent(RoutingSnapshot snapshot, out int activeRuleCount)
+    private static bool ProbeDirectoryWritable(string configDirectory)
+    {
+        string probePath = Path.Combine(configDirectory, $"{WriteProbePrefix}{Guid.NewGuid():N}{TempFileExtension}");
+        try
+        {
+            File.WriteAllText(probePath, string.Empty, Encoding.UTF8);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+        {
+            return false;
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(probePath))
+                {
+                    File.Delete(probePath);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SecurityException)
+            {
+                // Ignore cleanup failure for probe file.
+            }
+        }
+    }
+
+    private static string BuildRulesContent(
+        RoutingSnapshot snapshot,
+        out int activeRuleCount,
+        out HashSet<OutputBusId> appliedOutputs,
+        out HashSet<SourceId> appliedSources)
     {
         StringBuilder builder = new();
         builder.AppendLine(ManagedHeaderComment);
         activeRuleCount = EmptyCount;
+        appliedOutputs = [];
+        appliedSources = [];
 
         foreach (OutputBus output in snapshot.Outputs)
         {
@@ -194,6 +290,7 @@ public sealed class EqualizerApoGainBoostAdapter : IDisposable
             builder.Append(output.GainBoost.Decibels.ToString(OneDecimalFormat, CultureInfo.InvariantCulture));
             builder.AppendLine(DecibelsSuffix);
             builder.AppendLine();
+            appliedOutputs.Add(output.Id);
             activeRuleCount++;
         }
 
@@ -212,6 +309,7 @@ public sealed class EqualizerApoGainBoostAdapter : IDisposable
                 builder.Append(source.GainBoost.Decibels.ToString(OneDecimalFormat, CultureInfo.InvariantCulture));
                 builder.AppendLine(DecibelsSuffix);
                 builder.AppendLine();
+                appliedSources.Add(source.Id);
                 activeRuleCount++;
             }
             else if (source.Kind == AudioSourceKind.Application && !string.IsNullOrWhiteSpace(source.ProcessName))
@@ -229,6 +327,7 @@ public sealed class EqualizerApoGainBoostAdapter : IDisposable
                 builder.AppendLine(DecibelsSuffix);
                 builder.AppendLine(EndIfDirective);
                 builder.AppendLine();
+                appliedSources.Add(source.Id);
                 activeRuleCount++;
             }
         }
