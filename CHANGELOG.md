@@ -4,6 +4,13 @@ All notable changes to SimpleAudio are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.10](https://github.com/Ivanruii/simple-audio/compare/v0.1.9...v0.1.10) (2026-12-25)
+
+
+### Bug Fixes
+
+* **audio:** track per-target Equalizer APO rules and config write permissions ([ac8c96a](https://github.com/Ivanruii/simple-audio/commit/ac8c96ac35c57176582af24eb0cc92408d904398))
+
 ## [0.1.9](https://github.com/Ivanruii/simple-audio/compare/v0.1.8...v0.1.9) (2026-12-24)
 
 
