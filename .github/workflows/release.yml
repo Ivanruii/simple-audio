@@ -85,7 +85,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Cache NuGet packages
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
           key: nuget-win-x64-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
@@ -130,7 +130,7 @@ jobs:
 
       - name: Cache Velopack CLI (vpk)
         id: cache-vpk
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.dotnet/tools
           key: vpk-${{ runner.os }}-${{ env.VELOPACK_VERSION }}
